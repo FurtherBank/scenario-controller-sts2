@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "example-direct-run",
+  "gameVersion": "0.114.0",
+  "policy": {
+    "unmatched": "vanilla",
+    "conflict": "error",
+    "strictIds": true
+  },
+  "steps": [
+    {
+      "id": "first-question-mark",
+      "when": {
+        "act": 1,
+        "roomType": "unknown",
+        "visitIndex": 1
+      },
+      "set": {
+        "event": "hungry_for_mushrooms"
+      }
+    },
+    {
+      "id": "first-card-reward",
+      "when": {
+        "act": 1,
+        "roomType": "card_reward",
+        "visitIndex": 1
+      },
+      "set": {
+        "cards": [
+          "pommel_strike",
+          "shrug_it_off",
+          "inflame"
+        ]
+      }
+    },
+    {
+      "id": "first-shop",
+      "when": {
+        "act": 1,
+        "roomType": "shop",
+        "visitIndex": 1
+      },
+      "set": {
+        "shop": {
+          "cards": [
+            {
+              "id": "feel_no_pain",
+              "price": 80
+            },
+            {
+              "id": "true_grit",
+              "price": 55
+            }
+          ],
+          "relics": [
+            {
+              "id": "bag_of_marbles",
+              "price": 150
+            }
+          ],
+          "potions": [
+            {
+              "id": "fire_potion",
+              "price": 50
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

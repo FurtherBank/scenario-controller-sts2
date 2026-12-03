@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scenario Controller 地图编辑器</title>
+  <style>
+    :root { color-scheme: dark; --bg:#12100d; --panel:#221d17; --line:#6d624f; --text:#f4ead7; --muted:#b7aa93; --accent:#d7a15a; --chip:#312a21; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--text); font:15px "Source Sans 3", sans-serif; }
+    header { display:flex; justify-content:space-between; gap:16px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+    h1 { margin:0; font-size:22px; }
+    p { margin:4px 0 0; color:var(--muted); }
+    main { flex:1; min-height:0; display:grid; grid-template-columns:280px minmax(0, 1fr); }
+    .pane { min-height:0; overflow:auto; }
+    #mapPane { border-right:1px solid var(--line); padding:12px; }
+    #editorPane { padding:16px 18px 40px; }
+    form, .acts, .row, .filters { display:flex; gap:8px; align-items:end; flex-wrap:wrap; }
+    button, select, input { font:inherit; color:var(--text); background:var(--chip); border:1px solid var(--line); border-radius:6px; padding:7px 9px; }
+    button { cursor:pointer; }
+    button.active, button.primary { background:var(--accent); color:#22180d; border-color:var(--accent); }
+    label { display:grid; gap:4px; color:var(--muted); font-size:13px; }
+    .acts { margin:12px 0; }
+    svg { width:100%; height:auto; display:block; background:#1b1712; border:1px solid var(--line); border-radius:8px; }
+    .node { cursor:pointer; }
+    .node circle { fill:#3a3227; stroke:#d8c7a4; stroke-width:3; }
+    .node.selected circle { fill:var(--accent); stroke:#fff4df; }
+    .node.written circle { stroke:#8dcea0; }
+    .node text { font-size:24px; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+    .node image { pointer-events:none; }
+    path.edge { fill:none; stroke:#8d7d63; stroke-width:2; }
+    h2 { margin:0 0 12px; font-size:20px; }
+    .picker { margin-top:8px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; margin-top:10px; }
+    .card { display:grid; grid-template-columns:34px minmax(0,1fr); gap:7px; align-items:center; min-height:52px; padding:5px; border:1px solid var(--line); border-radius:8px; background:#1b1712; color:inherit; text-align:left; }
+    .card.selected { border-color:var(--accent); background:#3a2d1d; }
+    .card img, .mark { width:34px; height:34px; border-radius:6px; object-fit:contain; background:#120f0c; }
+    .mark { display:grid; place-items:center; font-size:22px; }
+    .card strong, .card small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .card small { color:var(--muted); }
+    .selected-list { display:grid; gap:8px; margin:12px 0; }
+    .selected-row { display:grid; grid-template-columns:minmax(0,1fr) 110px 32px; gap:8px; align-items:center; }
+    .scenario { width:100%; min-height:180px; resize:vertical; font:12px ui-monospace, monospace; color:var(--text); background:#120f0c; border:1px solid var(--line); border-radius:6px; padding:10px; }
+    .empty { color:var(--muted); padding:12px 0; }
+    .shelf { display:grid; gap:8px; margin:0 0 14px; }
+    .slot { display:grid; grid-template-columns:34px minmax(0,1fr); gap:7px; align-items:center; min-width:0; padding:6px; border:1px solid var(--line); border-radius:8px; background:#1b1712; text-align:left; }
+    .slot.active { border-color:var(--accent); background:#3a2d1d; }
+    .slot strong, .slot small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .slot small { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>地图剧本编辑器</h1>
+      <p>点左侧节点，在右侧按图片或名称选择这一格要出现的内容。</p>
+    </div>
+    <form id="seedForm">
+      <label>种子<input id="seed" value="EXAMPLE" required></label>
+      <label>进阶<input id="ascension" type="number" min="0" max="10" value="0"></label>
+      <button class="primary">生成地图</button>
+    </form>
+  </header>
+  <main>
+    <section id="mapPane" class="pane">
+      <div class="acts" id="acts"></div>
+      <svg id="map" viewBox="0 0 760 980"></svg>
+    </section>
+    <section id="editorPane" class="pane">
+      <h2 id="selection">先生成地图，再选择节点</h2>
+      <div class="row">
+        <label>覆盖类型<select id="kind"><option value="event">❓ 问号事件</option><option value="encounter">👹 敌人遭遇</option><option value="cards">🃏 卡牌奖励</option><option value="shop">🪙 商店</option><option value="ancient">🏛️ 先古之民</option><option value="bossReward">💠 Boss 遗物</option></select></label>
+        <button id="saveNode" class="primary">写入节点</button>
+        <button id="clearNode">清空节点</button>
+        <button id="download">下载剧本</button>
+      </div>
+      <div id="singlePicker"></div>
+      <div id="shopEditor" hidden>
+      </div>
+      <h3>当前剧本</h3>
+      <textarea id="scenario" class="scenario" readonly></textarea>
+    </section>
+  </main>
+  <script>
+    const state = { map:null, catalog:null, act:0, selected:null, steps:[], shopFocus:{ bucket:"cards", index:0 }, shopFilters:{}, selection:{ event:null, encounter:null, ancient:null, ancientSlots:[null,null,null], boss:null, secondBoss:null, bossRelics:[], cards:[], shop:emptyShop() } };
+    const roomMarks = { unknown:"❓", shop:"🪙", treasure:"📦", restsite:"🔥", monster:"⚔️", elite:"💀", boss:"👑", ancient:"🏛️" };
+    const poolNames = { ironclad:"铁甲战士", silent:"静默猎手", defect:"故障机器人", necrobinder:"死灵法师", regent:"摄政王", colorless:"无色", curse:"诅咒", status:"状态", fool:"愚者", shared:"通用", overgrowth:"密林", underdocks:"暗港", hive:"巢穴", glory:"荣耀", ancient:"先古", monster:"普通", elite:"精英", boss:"首领", neow:"涅奥", darv:"达尔夫", vakuu:"瓦库", tezcatara:"特兹卡塔拉", pael:"佩尔", orobas:"奥罗巴斯", tanx:"坦克斯", nonupeipe:"诺奴佩普" };
+    const typeNames = { attack:"攻击", skill:"技能", power:"能力", status:"状态", curse:"诅咒" };
+    const rarityNames = { common:"普通", uncommon:"罕见", rare:"稀有", shop:"商店", ancient:"先古", event:"事件", starter:"初始", standard:"普通货架" };
+    const shopLayout = [
+      { title:"角色牌", columns:5, slots:[
+        { bucket:"cards", index:0, label:"攻击牌", catalog:"cards", type:"attack", price:75 },
+        { bucket:"cards", index:1, label:"攻击牌", catalog:"cards", type:"attack", price:75 },
+        { bucket:"cards", index:2, label:"技能牌", catalog:"cards", type:"skill", price:75 },
+        { bucket:"cards", index:3, label:"技能牌", catalog:"cards", type:"skill", price:75 },
+        { bucket:"cards", index:4, label:"能力牌", catalog:"cards", type:"power", price:100 }
+      ]},
+      { title:"无色牌", columns:2, slots:[
+        { bucket:"cards", index:5, label:"罕见无色牌", catalog:"cards", pool:"colorless", rarity:"uncommon", price:90 },
+        { bucket:"cards", index:6, label:"稀有无色牌", catalog:"cards", pool:"colorless", rarity:"rare", price:180 }
+      ]},
+      { title:"遗物", columns:3, slots:[
+        { bucket:"relics", index:0, label:"遗物 1", catalog:"relics", rarity:"standard", price:150 },
+        { bucket:"relics", index:1, label:"遗物 2", catalog:"relics", rarity:"standard", price:250 },
+        { bucket:"relics", index:2, label:"遗物 3 · 商店遗物", catalog:"relics", rarity:"shop", price:150 }
+      ]},
+      { title:"药水", columns:3, slots:[
+        { bucket:"potions", index:0, label:"药水 1", catalog:"potions", price:50 },
+        { bucket:"potions", index:1, label:"药水 2", catalog:"potions", price:50 },
+        { bucket:"potions", index:2, label:"药水 3", catalog:"potions", price:50 }
+      ]}
+    ];
+
+    document.querySelector("#seedForm").addEventListener("submit", async event => { event.preventDefault(); await loadMap(); });
+    document.querySelector("#kind").addEventListener("change", renderEditor);
+    document.querySelector("#saveNode").addEventListener("click", saveNode);
+    document.querySelector("#clearNode").addEventListener("click", clearNode);
+    document.querySelector("#download").addEventListener("click", downloadScenario);
+    loadCatalog();
+
+    async function loadCatalog() {
+      const response = await fetch("/api/catalog");
+      state.catalog = await response.json();
+      renderEditor();
+    }
+
+    async function loadMap() {
+      const seed = document.querySelector("#seed").value.trim();
+      const ascension = document.querySelector("#ascension").value;
+      const response = await fetch(`/api/map?seed=${encodeURIComponent(seed)}&ascension=${ascension}`);
+      if (!response.ok) throw new Error(await response.text());
+      state.map = await response.json();
+      state.act = 0;
+      state.selected = null;
+      renderActs();
+      renderMap();
+      renderEditor();
+      renderScenario();
+    }
+
+    function renderActs() {
+      const root = document.querySelector("#acts");
+      root.replaceChildren();
+      state.map.acts.forEach((act, index) => {
+        const button = document.createElement("button");
+        button.textContent = `第 ${act.act} 幕 · ${poolNames[act.id] || act.id}`;
+        button.className = index === state.act ? "active" : "";
+        button.onclick = () => { state.act = index; state.selected = null; renderActs(); renderMap(); renderEditor(); };
+        root.append(button);
+      });
+    }
+
+    function renderMap() {
+      const svg = document.querySelector("#map");
+      svg.replaceChildren();
+      const act = state.map.acts[state.act];
+      const rows = Math.max(...act.nodes.map(node => node.row));
+      const columns = Math.max(...act.nodes.map(node => node.column));
+      const position = node => [70 + node.column * 620 / columns, 70 + (rows - node.row) * 860 / rows];
+      const byKey = new Map(act.nodes.map(node => [`${node.row},${node.column}`, node]));
+      for (const node of act.nodes) for (const next of node.next) {
+        const child = byKey.get(`${next.row},${next.column}`);
+        if (!child) continue;
+        const [x1, y1] = position(node), [x2, y2] = position(child);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("class", "edge");
+        path.setAttribute("d", `M${x1} ${y1} L${x2} ${y2}`);
+        svg.append(path);
+      }
+      for (const node of act.nodes) {
+        const [x, y] = position(node);
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.classList.add("node");
+        if (state.selected === node) group.classList.add("selected");
+        if (stepFor(node)) group.classList.add("written");
+        group.onclick = () => { state.selected = node; loadNodeIntoSelection(); renderMap(); renderEditor(); };
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", x); circle.setAttribute("cy", y); circle.setAttribute("r", 28);
+        group.append(circle);
+        const portrait = mapPortrait(node);
+        if (portrait) {
+          const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+          image.setAttribute("href", portrait);
+          image.setAttribute("x", x - 22); image.setAttribute("y", y - 22);
+          image.setAttribute("width", 44); image.setAttribute("height", 44);
+          group.append(image);
+        } else {
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("x", x); text.setAttribute("y", y); text.textContent = roomMarks[node.roomType] || "❓";
+          group.append(text);
+        }
+        svg.append(group);
+      }
+    }
+
+    function currentActNumber() { return state.map.acts[state.act].act; }
+    function stepId(node) { return `act${currentActNumber()}-r${node.row}-c${node.column}`; }
+    function stepFor(node) { return state.steps.find(step => step.id === stepId(node)); }
+
+    function loadNodeIntoSelection() {
+      const step = stepFor(state.selected);
+      const room = state.selected.roomType;
+      const kind = step ? (step.set.boss || step.set.secondBoss || step.set.bossRelics ? "bossReward" : step.set.ancient ? "ancient" : Object.keys(step.set)[0]) : room === "shop" ? "shop" : room === "ancient" ? "ancient" : room === "boss" ? "bossReward" : room === "unknown" ? "event" : room === "monster" || room === "elite" ? "encounter" : "cards";
+      document.querySelector("#kind").value = kind;
+      const act = state.map.acts[state.act];
+      state.selection = {
+        event: step?.set.event || null,
+        encounter: step?.set.encounter || (room === "boss" ? act.boss : null),
+        ancient: step?.set.ancient || act.ancient,
+        boss: step?.set.boss || act.boss,
+        secondBoss: step?.set.secondBoss || act.secondBoss,
+        bossRelics: step?.set.bossRelics || [],
+        ancientSlots: step?.set.ancientSlots || [null, null, null],
+        cards: step?.set.cards || [],
+        shop: normalizeShop(step?.set.shop)
+      };
+    }
+
+    function renderEditor() {
+      const node = state.selected;
+      const act = state.map?.acts[state.act];
+      const chapter = act ? (poolNames[act.id] || act.id) : "";
+      const planned = act ? `种子 Boss ${displayName("encounters", act.boss)}${act.secondBoss ? " / " + displayName("encounters", act.secondBoss) : ""}，种子先古 ${displayName("events", act.ancient)}` : "";
+      document.querySelector("#selection").textContent = node ? `第 ${currentActNumber()} 幕 · ${chapter} · 第 ${node.row} 行第 ${node.column} 列 · ${roomMarks[node.roomType] || ""} ${node.roomType}` : (act ? `第 ${act.act} 幕 · ${chapter}。${planned}` : "先生成地图，再选择节点");
+      const kind = document.querySelector("#kind").value;
+      document.querySelector("#shopEditor").hidden = kind !== "shop";
+      const single = document.querySelector("#singlePicker");
+      single.replaceChildren();
+      if (!state.catalog || !node) return;
+      if (kind === "event") single.append(picker("选择事件", "events", "events", state.selection.event, value => state.selection.event = value, false));
+      if (kind === "encounter") single.append(picker("选择遭遇", "encounters", "encounters", state.selection.encounter, value => state.selection.encounter = value, false, false, state.map.acts[state.act].id));
+      if (kind === "cards") single.append(picker("选择卡牌奖励", "cards", "cards", state.selection.cards, value => state.selection.cards = value, true));
+      if (kind === "ancient") {
+        single.append(picker("选择先古之民", "ancients", "events", state.selection.ancient, value => { state.selection.ancient = value; state.selection.ancientSlots = [null, null, null]; renderEditor(); }, false, false, "", "ancient"));
+        const offer = ancientOffer(state.selection.ancient);
+        offer.slots.forEach((slot, index) => single.append(picker(`${offer.label} ${index + 1} 号位`, slot, "relics", state.selection.ancientSlots[index], value => state.selection.ancientSlots[index] = value, false)));
+      }
+      if (kind === "bossReward") {
+        single.append(picker("替换种子 Boss", "bosses", "encounters", state.selection.boss, value => state.selection.boss = value, false, false, "", "mapIcons"));
+        if (state.map.acts[state.act].secondBoss) single.append(picker("替换第二 Boss", "bosses", "encounters", state.selection.secondBoss, value => state.selection.secondBoss = value, false, false, "", "mapIcons"));
+        single.append(picker("选择 Boss 掉落遗物", "relics", "relics", state.selection.bossRelics, value => state.selection.bossRelics = value, true));
+      }
+      if (kind === "shop") {
+        const root=document.querySelector("#shopEditor");
+        root.replaceChildren();
+        for (const section of shopLayout) {
+          const heading=document.createElement("h3"); heading.textContent=section.title;
+          const shelf=document.createElement("div"); shelf.className="shelf"; shelf.style.gridTemplateColumns=`repeat(${section.columns}, minmax(0,1fr))`;
+          section.slots.forEach(slot => shelf.append(shopSlot(slot)));
+          root.append(heading, shelf);
+        }
+        const focus=currentShopSlot();
+        const chosen=state.selection.shop[focus.bucket][focus.index];
+        root.append(picker(focus.label, focus.catalog, focus.catalog, chosen?.id || null, value => {
+          state.selection.shop[focus.bucket][focus.index] = value ? { id:value, price:chosen?.price ?? focus.price } : null;
+          renderEditor();
+        }, false, false, shopFilter(focus, "pool", focus.pool || ""), "", shopFilter(focus, "type", focus.type || ""), shopFilter(focus, "rarity", focus.rarity || "")));
+        const priceRow=document.createElement("div"); priceRow.className="selected-row";
+        const priceLabel=document.createElement("span"); priceLabel.textContent="当前货位价格";
+        const price=document.createElement("input"); price.type="number"; price.min="0"; price.value=chosen?.price ?? focus.price; price.disabled=!chosen;
+        price.onchange=() => { if (chosen) chosen.price=Number(price.value); };
+        priceRow.append(priceLabel, price); root.append(priceRow);
+      }
+    }
+
+    function mountShop(id, title, catalogKey, bucket) {
+      const root = document.querySelector("#" + id);
+      root.replaceChildren(picker(title, catalogKey, catalogKey, state.selection.shop[bucket].map(item => item.id), values => {
+        state.selection.shop[bucket] = values.map(value => ({ id:value, price: state.selection.shop[bucket].find(item => item.id === value)?.price ?? defaultPrice(bucket) }));
+      }, true, true));
+    }
+
+    function emptyShop() { return { cards:Array(7).fill(null), relics:Array(3).fill(null), potions:Array(3).fill(null) }; }
+    function normalizeShop(shop) {
+      const result=emptyShop();
+      for (const bucket of ["cards","relics","potions"]) (shop?.[bucket] || []).forEach((item,index) => { if (index < result[bucket].length && item?.id) result[bucket][index]={ id:item.id, price:item.price }; });
+      return result;
+    }
+    function shopSlots() { return shopLayout.flatMap(section => section.slots); }
+    function currentShopSlot() { return shopSlots().find(slot => slot.bucket===state.shopFocus.bucket && slot.index===state.shopFocus.index) || shopSlots()[0]; }
+    function shopFilter(slot, field, fallback) { const key=`${slot.bucket}:${slot.index}:${field}`; return state.shopFilters[key] ?? fallback; }
+    function shopHasSelection() { return ["cards","relics","potions"].some(bucket => state.selection.shop[bucket].some(Boolean)); }
+    function shopSlot(slot) {
+      const button=document.createElement("button"); button.className="slot"+(currentShopSlot()===slot ? " active" : "");
+      const item=state.selection.shop[slot.bucket][slot.index];
+      const label=document.createElement("small"); label.textContent=slot.label;
+      const title=document.createElement("strong"); title.textContent=item ? displayName(slot.catalog, item.id) : "种子默认";
+      const meta=document.createElement("small"); meta.textContent=item ? `${item.price} 金币` : "未定制";
+      const content=document.createElement("span"); content.append(label, title, meta); button.append(item ? visual(slot.catalog, item.id) : Object.assign(document.createElement("span"), { className:"mark", textContent:"＋" }), content);
+      button.onclick=() => { state.shopFocus={ bucket:slot.bucket, index:slot.index }; renderEditor(); };
+      return button;
+    }
+    function defaultPrice(bucket) { return bucket === "relics" ? 150 : bucket === "potions" ? 50 : 75; }
+
+    function picker(title, catalogKey, nameKey, selected, onChange, multiple, priced = false, defaultPool = "", imageKey = "", defaultType = "", defaultRarity = "") {
+      const selectedValues = new Set(Array.isArray(selected) ? selected : selected ? [selected] : []);
+      const wrap = document.createElement("div");
+      wrap.className = "picker";
+      const filters = document.createElement("div");
+      filters.className = "filters";
+      const search = document.createElement("input");
+      search.placeholder = `检索${title}`;
+      const pool = document.createElement("select");
+      pool.append(new Option("全部来源", ""));
+      if (defaultPool) pool.value = defaultPool;
+      const source = catalogSource(catalogKey);
+      const pools = [...new Set(source.map(item => item.pool))];
+      pools.forEach(value => pool.append(new Option(poolNames[value] || value, value)));
+      if (defaultPool && [...pool.options].some(option => option.value === defaultPool)) pool.value = defaultPool;
+      const type = document.createElement("select");
+      type.append(new Option("全部类型", ""));
+      [...new Set(source.map(item => item.type).filter(Boolean))].forEach(value => type.append(new Option(typeNames[value] || value, value)));
+      if (defaultType && [...type.options].some(option => option.value === defaultType)) type.value = defaultType;
+      const rarity = document.createElement("select");
+      rarity.append(new Option("全部稀有度", ""));
+      if (defaultRarity === "standard") rarity.append(new Option("普通货架", "standard"));
+      [...new Set(source.map(item => item.rarity).filter(Boolean))].forEach(value => rarity.append(new Option(rarityNames[value] || value, value)));
+      if (defaultRarity && [...rarity.options].some(option => option.value === defaultRarity)) rarity.value = defaultRarity;
+      filters.append(search, pool);
+      if (type.options.length > 1) filters.append(type);
+      if (rarity.options.length > 1) filters.append(rarity);
+      const chosen = document.createElement("div");
+      chosen.className = "selected-list";
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      wrap.append(filters, chosen, grid);
+
+      function rememberFilters() {
+        const focus=currentShopSlot();
+        if (document.querySelector("#kind").value !== "shop") return;
+        state.shopFilters[`${focus.bucket}:${focus.index}:pool`]=pool.value;
+        state.shopFilters[`${focus.bucket}:${focus.index}:type`]=type.value;
+        state.shopFilters[`${focus.bucket}:${focus.index}:rarity`]=rarity.value;
+      }
+      function emit() {
+        const values = [...selectedValues];
+        onChange(multiple ? values : values[0] || null);
+        if (priced) renderChosen();
+      }
+      function renderChosen() {
+        chosen.replaceChildren();
+        if (!priced) return;
+        for (const id of selectedValues) {
+          const row = document.createElement("div");
+          row.className = "selected-row";
+          const name = document.createElement("span");
+          name.textContent = displayName(nameKey, id);
+          const price = document.createElement("input");
+          price.type = "number"; price.min = "0"; price.value = state.selection.shop[catalogKey].find(item => item.id === id)?.price ?? defaultPrice(catalogKey);
+          price.onchange = () => { const item = state.selection.shop[catalogKey].find(entry => entry.id === id); if (item) item.price = Number(price.value); };
+          const remove = document.createElement("button");
+          remove.textContent = "×";
+          remove.onclick = () => { selectedValues.delete(id); emit(); renderGrid(); };
+          row.append(name, price, remove); chosen.append(row);
+        }
+      }
+      function renderGrid() {
+        const query = search.value.trim().toLowerCase();
+        const items = catalogSource(catalogKey).filter(item => {
+          const name = displayName(nameKey, item.id).toLowerCase();
+          return (!pool.value || item.pool === pool.value) && (!type.value || item.type === type.value) && (!rarity.value || (rarity.value === "standard" ? ["common","uncommon","rare"].includes(item.rarity) : item.rarity === rarity.value)) && (!query || item.id.toLowerCase().includes(query) || name.includes(query));
+        }).slice(0, 180);
+        grid.replaceChildren();
+        if (!items.length) { const empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "没有匹配内容"; grid.append(empty); return; }
+        for (const item of items) {
+          const button = document.createElement("button");
+          button.className = "card" + (selectedValues.has(item.id) ? " selected" : "");
+          button.append(visual(imageKey || catalogKey, item.id), textBlock(nameKey, item));
+          button.onclick = () => {
+            if (!multiple) selectedValues.clear();
+            if (selectedValues.has(item.id)) selectedValues.delete(item.id); else selectedValues.add(item.id);
+            emit(); renderGrid();
+          };
+          grid.append(button);
+        }
+      }
+      search.oninput = renderGrid; pool.onchange = () => { rememberFilters(); renderGrid(); }; type.onchange = () => { rememberFilters(); renderGrid(); }; rarity.onchange = () => { rememberFilters(); renderGrid(); };
+      renderChosen(); renderGrid();
+      return wrap;
+    }
+
+    function catalogSource(catalogKey) {
+      if (catalogKey === "ancients") return state.catalog.ancients;
+      if (catalogKey === "bosses") return state.catalog.encounters.filter(item => item.rarity === "boss");
+      const relicSets = {
+        neow: ["CURSED_PEARL","DOWSING_ROD","HEFTY_TABLET","LARGE_CAPSULE","LEAFY_POULTICE","NEOWS_BONES","NEOWS_SACRIFICE","PRECARIOUS_SHEARS","SILKEN_TRESS","SILVER_CRUCIBLE","ARCANE_SCROLL","BOOMING_CONCH","FISHING_ROD","GOLDEN_PEARL","KALEIDOSCOPE","LEAD_PAPERWEIGHT","LOST_COFFER","MASSIVE_SCROLL","NEOWS_TORMENT","NEW_LEAF","PHIAL_HOLSTER","PRECISE_SCISSORS","SCROLL_BOXES","WINGED_BOOTS","LAVA_ROCK","NEOWS_TALISMAN","NUTRITIOUS_OYSTER","POMANDER","SMALL_CAPSULE","STONE_HUMIDIFIER"],
+        darv: ["ASTROLABE","BLACK_STAR","CALLING_BELL","EMPTY_CAGE","PANDORAS_BOX","RUNIC_PYRAMID","SNECKO_EYE","ECTOPLASM","SOZU","PHILOSOPHERS_STONE","VELVET_CHOKER","DUSTY_TOME"],
+        "vakuu-1": ["BLOOD_SOAKED_ROSE","WHISPERING_EARRING","FIDDLE"],
+        "vakuu-2": ["PRESERVED_FOG","SERE_TALON","DISTINGUISHED_CAPE"],
+        "vakuu-3": ["CHOICES_PARADOX","MUSIC_BOX","LORDS_PARASOL","JEWELED_MASK"],
+        "tezcatara-1": ["VERY_HOT_COCOA","YUMMY_COOKIE","NUTRITIOUS_SOUP"],
+        "tezcatara-2": ["BIIIG_HUG","STORYBOOK","TOASTY_MITTENS"],
+        "tezcatara-3": ["GOLDEN_COMPASS","PUMPKIN_CANDLE","TOY_BOX","SEAL_OF_GOLD"],
+        "pael-1": ["PAELS_FLESH","PAELS_HORN","PAELS_TEARS"],
+        "pael-2": ["PAELS_WING","PAELS_CLAW","PAELS_TOOTH","PAELS_GROWTH"],
+        "pael-3": ["PAELS_EYE","PAELS_BLOOD","PAELS_LEGION"],
+        "orobas-1": ["ELECTRIC_SHRYMP","GLASS_EYE","PRISMATIC_GEM","SEA_GLASS"],
+        "orobas-2": ["ALCHEMICAL_COFFER","DRIFTWOOD","RADIANT_PEARL","SAND_CASTLE"],
+        "orobas-3": ["TOUCH_OF_OROBAS","ARCHAIC_TOOTH"],
+        tanx: ["CLAWS","CROSSBOW","IRON_CLUB","MEAT_CLEAVER","SAI","SPIKED_GAUNTLETS","TANXS_WHISTLE","THROWING_AXE","WAR_HAMMER","TRI_BOOMERANG"],
+        nonupeipe: ["BLESSED_ANTLER","BRILLIANT_SCARF","DELICATE_FROND","DIAMOND_DIADEM","FUR_COAT","GLITTER","JEWELRY_BOX","LOOMING_FRUIT","SIGNET_RING","BEAUTIFUL_BRACELET"],
+      };
+      if (relicSets[catalogKey]) {
+        const ids = new Set(relicSets[catalogKey]);
+        return state.catalog.relics.filter(item => ids.has(item.id)).map(item => ({ ...item, pool: catalogKey.split("-")[0] }));
+      }
+      return state.catalog[catalogKey];
+    }
+
+    function textBlock(nameKey, item) {
+      const block = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = displayName(nameKey, item.id);
+      const meta = document.createElement("small");
+      meta.textContent = [poolNames[item.pool] || item.pool, rarityNames[item.rarity] || item.rarity, typeNames[item.type] || item.type].filter(Boolean).join(" · ");
+      block.append(title, meta); return block;
+    }
+
+    function visual(catalogKey, id) {
+      const imageKey = catalogKey === "mapIcons" || catalogKey === "ancients" ? "mapIcons" : catalogKey === "bosses" ? "encounters" : catalogKey;
+      const image = state.catalog.images[imageKey]?.[id.toLowerCase()];
+      if (!image) {
+        const mark = document.createElement("span");
+        mark.className = "mark";
+        const nameKey = catalogKey === "ancients" ? "events" : catalogKey === "bosses" ? "encounters" : catalogKey;
+        mark.textContent = catalogKey === "relics" ? "💠" : catalogKey === "events" || catalogKey === "ancients" || catalogKey === "mapIcons" ? "🏛️" : "⚔️";
+        mark.title = displayName(nameKey, id);
+        return mark;
+      }
+      const img = document.createElement("img");
+      img.alt = "";
+      img.referrerPolicy = "no-referrer";
+      img.src = image;
+      img.onerror = () => { const mark=document.createElement("span"); mark.className="mark"; mark.textContent="🖼️"; mark.title=displayName(nameKey,id); img.replaceWith(mark); };
+      return img;
+    }
+
+    function displayName(nameKey, id) {
+      return state.catalog.names[nameKey]?.[id.toLowerCase()] || id.toLowerCase().replaceAll("_", " ");
+    }
+
+    function saveNode() {
+      const node = state.selected;
+      if (!node) return;
+      const kind = document.querySelector("#kind").value;
+      const set = {};
+      if (kind === "event" && state.selection.event) set.event = state.selection.event;
+      if (kind === "encounter" && state.selection.encounter) set.encounter = state.selection.encounter;
+      if (kind === "cards" && state.selection.cards.length) set.cards = state.selection.cards;
+      if (kind === "shop" && shopHasSelection()) set.shop = state.selection.shop;
+      if (kind === "ancient" && state.selection.ancient) {
+        set.ancient = state.selection.ancient;
+        const slots = state.selection.ancientSlots.filter(Boolean);
+        if (slots.length) set.ancientSlots = state.selection.ancientSlots;
+      }
+      if (kind === "bossReward") {
+        if (state.selection.boss) set.boss = state.selection.boss;
+        if (state.selection.secondBoss) set.secondBoss = state.selection.secondBoss;
+        if (state.selection.bossRelics.length) set.bossRelics = state.selection.bossRelics;
+      }
+      if (!Object.keys(set).length) return;
+      const id = stepId(node);
+      state.steps = state.steps.filter(step => step.id !== id);
+      state.steps.push({ id, when:{ act: currentActNumber(), row: node.row, column: node.column, roomType: node.roomType }, set });
+      renderMap(); renderScenario();
+    }
+
+    function clearNode() {
+      if (!state.selected) return;
+      state.steps = state.steps.filter(step => step.id !== stepId(state.selected));
+      loadNodeIntoSelection();
+      renderMap(); renderEditor(); renderScenario();
+    }
+
+    function mapPortrait(node) {
+      const step = stepFor(node);
+      const act = state.map.acts[state.act];
+      const bossRows = act.nodes.filter(item => item.roomType === "boss").map(item => item.row).sort((a,b)=>a-b);
+      const id = node.roomType === "ancient"
+        ? (step?.set.ancient || act.ancient)
+        : node.roomType === "boss"
+          ? (node.row === bossRows.at(-1) && (step?.set.secondBoss || act.secondBoss) ? (step?.set.secondBoss || act.secondBoss) : (step?.set.boss || act.boss))
+          : "";
+      return state.catalog?.images.mapIcons?.[id.toLowerCase()] || "";
+    }
+
+    function ancientOffer(id) {
+      const offers = {
+        NEOW: ["neow", "neow", "neow"],
+        DARV: ["darv", "darv", "darv"],
+        VAKUU: ["vakuu-1", "vakuu-2", "vakuu-3"],
+        TEZCATARA: ["tezcatara-1", "tezcatara-2", "tezcatara-3"],
+        PAEL: ["pael-1", "pael-2", "pael-3"],
+        OROBAS: ["orobas-1", "orobas-2", "orobas-3"],
+        TANX: ["tanx", "tanx", "tanx"],
+        NONUPEIPE: ["nonupeipe", "nonupeipe", "nonupeipe"],
+      };
+      return { label: displayName("events", id || ""), slots: offers[id] || ["relics", "relics", "relics"] };
+    }
+
+    function scenarioDocument() {
+      return { schemaVersion:1, id:`seed-${state.map?.seed || "draft"}`, gameVersion:"0.114.0", policy:{ unmatched:"vanilla", conflict:"error", strictIds:true }, steps: state.steps };
+    }
+    function renderScenario() { document.querySelector("#scenario").value = JSON.stringify(scenarioDocument(), null, 2); }
+    function downloadScenario() {
+      const blob = new Blob([JSON.stringify(scenarioDocument(), null, 2)], { type:"application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob); link.download = "active.json"; link.click();
+    }
+  </script>
+</body>
+</html>

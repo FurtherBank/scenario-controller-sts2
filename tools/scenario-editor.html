@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scenario Controller 地图编辑器</title>
+  <style>
+    :root { color-scheme: dark; --bg:#15130f; --panel:#241f18; --line:#6d624f; --text:#f4ead7; --muted:#b7aa93; --accent:#d7a15a; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px "Source Sans 3", sans-serif; }
+    header, main { padding:20px; }
+    header { display:flex; justify-content:space-between; gap:20px; border-bottom:1px solid var(--line); }
+    h1 { margin:0 0 6px; font-size:28px; }
+    p { margin:0; color:var(--muted); }
+    main { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:20px; }
+    section, aside { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; }
+    .acts { display:flex; gap:8px; margin-bottom:16px; }
+    button, select, input { font:inherit; color:var(--text); background:#312a21; border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+    button { cursor:pointer; }
+    button.active { background:var(--accent); color:#22180d; border-color:var(--accent); }
+    svg { width:100%; height:auto; background:#1b1712; border-radius:8px; }
+    .node { cursor:pointer; }
+    .node circle { fill:#3a3227; stroke:#d8c7a4; stroke-width:2; }
+    .node.selected circle { fill:var(--accent); stroke:#fff4df; }
+    .node text { fill:var(--text); font-size:12px; text-anchor:middle; pointer-events:none; }
+    path { fill:none; stroke:#8d7d63; stroke-width:2; }
+    label { display:grid; gap:6px; margin:12px 0; color:var(--muted); }
+    textarea { width:100%; min-height:280px; resize:vertical; font:13px ui-monospace, monospace; color:var(--text); background:#120f0c; border:1px solid var(--line); border-radius:6px; padding:10px; }
+    .row { display:flex; gap:8px; }
+    .row > * { flex:1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>地图剧本编辑器</h1>
+      <p>先导出种子地图，再点节点设置该节点的事件、敌人、卡牌或商店。</p>
+    </div>
+    <label>地图 JSON<input id="mapFile" type="file" accept="application/json"></label>
+  </header>
+  <main>
+    <section>
+      <div class="acts" id="acts"></div>
+      <svg id="map" viewBox="0 0 760 980"></svg>
+    </section>
+    <aside>
+      <h2 id="selection">未选择节点</h2>
+      <label>覆盖类型<select id="kind"><option value="event">问号事件</option><option value="encounter">敌人遭遇</option><option value="cards">卡牌奖励</option><option value="shop">商店</option></select></label>
+      <label>内容 ID<textarea id="value" placeholder="事件或敌人填一个 ID；卡牌每行一个；商店每行写 id price"></textarea></label>
+      <div class="row"><button id="saveNode">写入节点</button><button id="download">下载剧本</button></div>
+      <label>当前剧本<textarea id="scenario" readonly></textarea></label>
+    </aside>
+  </main>
+  <script>
+    const state = { map:null, act:0, selected:null, steps:[] };
+    const names = { unknown:"?", shop:"$", treasure:"箱", restsite:"火", monster:"战", elite:"精", boss:"王", ancient:"古" };
+    const mapFile = document.querySelector("#mapFile");
+    mapFile.addEventListener("change", async () => {
+      state.map = JSON.parse(await mapFile.files[0].text());
+      state.act = 0; renderActs(); renderMap(); renderScenario();
+    });
+    document.querySelector("#saveNode").addEventListener("click", saveNode);
+    document.querySelector("#download").addEventListener("click", downloadScenario);
+
+    function renderActs() {
+      const root = document.querySelector("#acts");
+      root.replaceChildren();
+      state.map.Acts.forEach((act, index) => {
+        const button = document.createElement("button");
+        button.textContent = `第 ${act.Act} 幕`;
+        button.className = index === state.act ? "active" : "";
+        button.onclick = () => { state.act = index; state.selected = null; renderActs(); renderMap(); };
+        root.append(button);
+      });
+    }
+
+    function renderMap() {
+      const svg = document.querySelector("#map");
+      svg.replaceChildren();
+      const act = state.map.Acts[state.act];
+      const rows = Math.max(...act.Nodes.map(node => node.Row));
+      const columns = Math.max(...act.Nodes.map(node => node.Column));
+      const position = node => [70 + node.Column * 620 / columns, 80 + (rows - node.Row) * 820 / rows];
+      const byKey = new Map(act.Nodes.map(node => [`${node.Row},${node.Column}`, node]));
+      for (const node of act.Nodes) for (const next of node.Next) {
+        const child = byKey.get(`${next.Row},${next.Column}`);
+        if (!child) continue;
+        const [x1,y1] = position(node), [x2,y2] = position(child);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M${x1} ${y1} L${x2} ${y2}`);
+        svg.append(path);
+      }
+      for (const node of act.Nodes) {
+        const [x,y] = position(node);
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.classList.add("node");
+        if (state.selected === node) group.classList.add("selected");
+        group.onclick = () => { state.selected = node; renderMap(); showSelection(); };
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", x); circle.setAttribute("cy", y); circle.setAttribute("r", 22);
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", x); text.setAttribute("y", y + 4); text.textContent = names[node.RoomType] || node.RoomType;
+        group.append(circle, text); svg.append(group);
+      }
+    }
+
+    function showSelection() {
+      const node = state.selected;
+      document.querySelector("#selection").textContent = `第 ${state.map.Acts[state.act].Act} 幕，第 ${node.Row} 行第 ${node.Column} 列，${node.RoomType}`;
+      document.querySelector("#kind").value = node.RoomType === "shop" ? "shop" : node.RoomType === "unknown" ? "event" : "encounter";
+    }
+
+    function saveNode() {
+      const node = state.selected;
+      if (!node) return;
+      const kind = document.querySelector("#kind").value;
+      const lines = document.querySelector("#value").value.split(/\n+/).map(line => line.trim()).filter(Boolean);
+      const set = {};
+      if (kind === "event") set.event = lines[0];
+      if (kind === "encounter") set.encounter = lines[0];
+      if (kind === "cards") set.cards = lines;
+      if (kind === "shop") set.shop = parseShop(lines);
+      const act = state.map.Acts[state.act].Act;
+      const id = `act${act}-r${node.Row}-c${node.Column}`;
+      state.steps = state.steps.filter(step => step.id !== id);
+      state.steps.push({ id, when:{ act, row:node.Row, column:node.Column, roomType:node.RoomType }, set });
+      renderScenario();
+    }
+
+    function parseShop(lines) {
+      const shop = { cards:[], relics:[], potions:[] };
+      for (const line of lines) {
+        const [bucket, id, price] = line.split(/\s+/);
+        shop[bucket].push({ id, price:Number(price) });
+      }
+      return shop;
+    }
+
+    function scenarioDocument() {
+      return { schemaVersion:1, id:`seed-${state.map.Seed}`, gameVersion:"0.114.0", policy:{ unmatched:"vanilla", conflict:"error", strictIds:true }, steps:state.steps };
+    }
+    function renderScenario() { document.querySelector("#scenario").value = JSON.stringify(scenarioDocument(), null, 2); }
+    function downloadScenario() {
+      const blob = new Blob([JSON.stringify(scenarioDocument(), null, 2)], { type:"application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob); link.download = "active.json"; link.click();
+    }
+  </script>
+</body>
+</html>

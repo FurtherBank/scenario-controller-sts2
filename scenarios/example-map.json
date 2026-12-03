@@ -1,0 +1,2178 @@
+{
+  "Seed": "EXAMPLE",
+  "Acts": [
+    {
+      "Act": 1,
+      "Id": "overgrowth",
+      "Nodes": [
+        {
+          "Row": 1,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 3
+            },
+            {
+              "Row": 2,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 1,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 2
+            },
+            {
+              "Row": 3,
+              "Column": 3
+            },
+            {
+              "Row": 3,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 5,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 4
+            },
+            {
+              "Row": 3,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 3,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 4,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 3
+            },
+            {
+              "Row": 4,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 5
+            },
+            {
+              "Row": 4,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 2,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 5,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 4
+            },
+            {
+              "Row": 5,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 6,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 3
+            },
+            {
+              "Row": 6,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 5
+            },
+            {
+              "Row": 6,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 3,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 6,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 0
+            },
+            {
+              "Row": 8,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 4,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 3
+            },
+            {
+              "Row": 8,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 0,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 3,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 0,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 2,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 2
+            },
+            {
+              "Row": 10,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 5,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 4
+            },
+            {
+              "Row": 10,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 0,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 0
+            },
+            {
+              "Row": 11,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 1,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 4,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 4
+            },
+            {
+              "Row": 12,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 0,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 1,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 4,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 5,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 6,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 0
+            },
+            {
+              "Row": 14,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 2,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 1
+            },
+            {
+              "Row": 14,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 4
+            },
+            {
+              "Row": 14,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 0,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 1,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 4,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 5,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 6,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 0,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 1,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 3,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 4,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 6,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Act": 2,
+      "Id": "underdocks",
+      "Nodes": [
+        {
+          "Row": 1,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 1,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 1
+            },
+            {
+              "Row": 2,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 1,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 0,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 5
+            },
+            {
+              "Row": 3,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 3,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 5,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 5
+            },
+            {
+              "Row": 4,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 0
+            },
+            {
+              "Row": 5,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 3,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 5
+            },
+            {
+              "Row": 5,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 6,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 0,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 1,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 5
+            },
+            {
+              "Row": 6,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 2,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 4,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 4
+            },
+            {
+              "Row": 7,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 0,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 2,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 6,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 0,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 4
+            },
+            {
+              "Row": 9,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 6,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 5
+            },
+            {
+              "Row": 9,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 0,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 2,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 4,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 5,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 4
+            },
+            {
+              "Row": 10,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 6,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 4,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 5,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 5
+            },
+            {
+              "Row": 11,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 2,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 5,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 6,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 0,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 4,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 4
+            },
+            {
+              "Row": 13,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 2,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 5
+            },
+            {
+              "Row": 14,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 3,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 1,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 3,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 15,
+          "Column": 5,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 16,
+              "Column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Act": 3,
+      "Id": "hive",
+      "Nodes": [
+        {
+          "Row": 1,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 0
+            },
+            {
+              "Row": 2,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 1,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 1,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 2,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 0
+            },
+            {
+              "Row": 3,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 2,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 2,
+          "Column": 5,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 3,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 0,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 0
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 1,
+          "RoomType": "shop",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 4,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 3
+            },
+            {
+              "Row": 4,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 3,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 4,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 0,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 1
+            },
+            {
+              "Row": 5,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 4,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 4,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 5,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 2,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 5,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 5,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 6,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 4,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 6,
+          "Column": 6,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 7,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 1,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 1
+            },
+            {
+              "Row": 8,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 4
+            },
+            {
+              "Row": 8,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 7,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 8,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 1,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 2,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 2
+            },
+            {
+              "Row": 9,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 4,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 5,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 8,
+          "Column": 6,
+          "RoomType": "treasure",
+          "Next": [
+            {
+              "Row": 9,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 1,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 2,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 3,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 5,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 5
+            }
+          ]
+        },
+        {
+          "Row": 9,
+          "Column": 6,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 10,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 2
+            },
+            {
+              "Row": 11,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 5,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 10,
+          "Column": 6,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 11,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 2
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 3,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 2
+            },
+            {
+              "Row": 12,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 11,
+          "Column": 6,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 12,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 2,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 1
+            },
+            {
+              "Row": 13,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 4,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 12,
+          "Column": 6,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 13,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 1,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 1
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 3,
+          "RoomType": "unknown",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 4,
+          "RoomType": "elite",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 4
+            }
+          ]
+        },
+        {
+          "Row": 13,
+          "Column": 6,
+          "RoomType": "monster",
+          "Next": [
+            {
+              "Row": 14,
+              "Column": 6
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 1,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 4,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 3
+            }
+          ]
+        },
+        {
+          "Row": 14,
+          "Column": 6,
+          "RoomType": "restsite",
+          "Next": [
+            {
+              "Row": 15,
+              "Column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

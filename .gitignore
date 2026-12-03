@@ -1,0 +1,10 @@
+bin/
+obj/
+.godot/
+.vs/
+*.user
+local.props
+.DS_Store
+dist/
+__pycache__/
+*.pyc

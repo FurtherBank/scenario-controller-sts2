@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <Sts2DataDir>/path/to/Slay the Spire 2/data_sts2_macos_arm64</Sts2DataDir>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-workspace.local/sts2/scenario-controller.schema.json",
+  "title": "Slay the Spire 2 Scenario Controller document",
+  "type": "object",
+  "required": ["schemaVersion", "id", "policy", "steps"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "gameVersion": { "type": "string" },
+    "policy": {
+      "type": "object",
+      "required": ["unmatched", "conflict", "strictIds"],
+      "properties": {
+        "unmatched": { "enum": ["vanilla", "error"] },
+        "conflict": { "enum": ["error", "first"] },
+        "strictIds": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "steps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/step" }
+    }
+  },
+  "$defs": {
+    "match": {
+      "type": "object",
+      "properties": {
+        "act": { "type": "integer", "minimum": 1 },
+        "floor": { "type": "integer", "minimum": 0 },
+        "row": { "type": "integer", "minimum": 0 },
+        "column": { "type": "integer", "minimum": 0 },
+        "roomType": { "enum": ["unknown", "event", "monster", "elite", "boss", "card_reward", "shop", "treasure", "restsite", "ancient"] },
+        "visitIndex": { "type": "integer", "minimum": 1 },
+        "event": { "type": "string" },
+        "selectedOption": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "price"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "price": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "set": {
+      "type": "object",
+      "properties": {
+        "roomType": { "enum": ["monster", "elite", "restsite", "unknown", "shop", "treasure"] },
+        "event": { "type": "string" },
+        "encounter": { "type": "string" },
+        "cards": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "potion": { "type": ["string", "null"] },
+        "clearPotion": { "type": "boolean" },
+        "relic": { "type": "string" },
+        "shop": {
+          "type": "object",
+          "properties": {
+            "cards": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/item" }, { "type": "null" }] } },
+            "relics": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/item" }, { "type": "null" }] } },
+            "potions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/item" }, { "type": "null" }] } }
+          },
+          "additionalProperties": false
+        },
+        "ancient": { "type": "string" },
+        "ancientSlots": { "type": "array", "items": { "type": ["string", "null"] } },
+        "boss": { "type": "string" },
+        "secondBoss": { "type": "string" },
+        "bossRelics": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "when", "set"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "when": { "$ref": "#/$defs/match" },
+        "set": { "$ref": "#/$defs/set" },
+        "branches": { "type": "array", "items": { "$ref": "#/$defs/branch" } }
+      },
+      "additionalProperties": false
+    },
+    "branch": {
+      "type": "object",
+      "required": ["when", "then"],
+      "properties": {
+        "when": { "$ref": "#/$defs/match" },
+        "then": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}
