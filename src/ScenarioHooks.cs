@@ -616,13 +616,8 @@ public sealed class ScenarioHooks : AbstractModel
     [HarmonyPatch]
     private static class EventChoiceRandomizationPatch
     {
-        private static IEnumerable<MethodBase> TargetMethods()
-        {
-            var type = AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Events.TinkerTime");
-            var method = type?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .FirstOrDefault(candidate => candidate.Name == "RiderChosen");
-            if (method != null) yield return method;
-        }
+        private static MethodBase? TargetMethod() =>
+            AccessTools.Method(AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Events.TinkerTime"), "RiderChosen");
 
         private static void Prefix(object[] __args)
         {
@@ -636,13 +631,8 @@ public sealed class ScenarioHooks : AbstractModel
     [HarmonyPatch]
     private static class NeowsBonesRelicPoolPatch
     {
-        private static IEnumerable<MethodBase> TargetMethods()
-        {
-            var type = AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Relics.NeowsBones");
-            var method = type?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .FirstOrDefault(candidate => candidate.Name == "GetValidRelics");
-            if (method != null) yield return method;
-        }
+        private static MethodBase? TargetMethod() =>
+            AccessTools.Method(AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Relics.NeowsBones"), "GetValidRelics");
 
         private static void Postfix(ref IEnumerable<RelicModel> __result)
         {
