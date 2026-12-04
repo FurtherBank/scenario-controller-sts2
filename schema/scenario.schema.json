@@ -282,7 +282,7 @@
     "set": {
       "type": "object",
       "title": "节点覆写内容（Set）",
-      "description": "定义命中节点后要执行的全部覆写项。遵循「先节点类型，再按该类型定制各部分内容」的组合规则：\n- 常规节点改型：通过 roomType 改为 monster/elite/restsite/unknown/shop/treasure（先古与首领禁止改型）。\n- 小怪节点（monster）：可组合 encounter（小怪池）、cards（3 槽卡牌奖励）、potion 或 clearPotion（药水三态）。\n- 精英节点（elite）：可组合 encounter（精英池）、cards（3 槽卡牌奖励）、potion 或 clearPotion（药水三态）、relic（精英遗物）。\n- 首领节点（boss）：可组合 boss / encounter（主首领）、secondBoss（A10 第三幕双首领）；第一/二幕首领还可组合 cards（3 槽稀有卡牌奖励）与 potion / clearPotion；第三幕首领没有稀有卡牌与药水覆盖项。\n- 问号节点（unknown）：通过 unknownOutcome 决定结果子类型（省略=默认随机、event=纯事件、monster=默认小怪、shop=商店、treasure=宝箱）。默认随机与纯事件可配 event；默认小怪可同时配 encounter/cards/potion/clearPotion 与佛珠手链兜底 event；商店配 shop；宝箱配 relic。\n- 商店节点（shop）：配置 shop 13 格固定货架。\n- 宝箱节点（treasure）：配置 relic 指定宝箱遗物。\n- 先古节点（ancient）：配置 ancient 与 ancientSlots（3 槽遗物祝福）。\n- 火堆节点（restsite）：无掉落覆写项，仅在由其它节点改型为火堆时写入 roomType: \"restsite\"。",
+      "description": "定义命中节点后要执行的全部覆写项。遵循「先节点类型，再按该类型定制各部分内容」的组合规则：\n- 常规节点改型：通过 roomType 改为 monster/elite/restsite/unknown/shop/treasure（先古与首领禁止改型）。\n- 小怪节点（monster）：可组合 encounter（小怪池）、cards（3 槽卡牌奖励）、potion 或 clearPotion（药水三态）。\n- 精英节点（elite）：可组合 encounter（精英池）、cards（3 槽卡牌奖励）、potion 或 clearPotion（药水三态）、relic（精英遗物）。\n- 首领节点（boss）：可组合 boss / encounter（主首领）、secondBoss（A10 第三幕双首领）；第一/二幕首领还可组合 cards（3 槽稀有卡牌奖励）与 potion / clearPotion；第三幕首领没有稀有卡牌与药水覆盖项。\n- 问号节点（unknown）：通过 unknownOutcome 决定结果子类型（省略=默认随机、event=纯事件、monster=默认小怪、shop=商店、treasure=宝箱）。默认随机与纯事件可配 event；默认小怪可同时配 encounter/cards/potion/clearPotion 与佛珠手链兜底 event；商店配 shop；宝箱配 relic。\n- 商店节点（shop）：配置 shop 13 格固定货架。\n- 宝箱节点（treasure）：配置 relic 指定宝箱遗物。\n- 先古节点（ancient）：配置 ancient 与 ancientSlots（3 槽遗物祝福）。\n- 火堆节点（restsite）：无掉落覆写项，仅在由其它节点改型为火堆时写入 roomType: \"restsite\"。\n- 事件随机化节点（eventRandomization）：覆盖事件内部随机遗物/卡牌/药水/诅咒牌/玩偶池，以及 Tinker Time、Trial、Museum of Torture 的随机选项。",
       "additionalProperties": false,
       "minProperties": 1,
       "properties": {
@@ -373,6 +373,10 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "eventRandomization": {
+          "$ref": "#/$defs/eventRandomization",
+          "description": "事件内部随机结果与随机选项覆盖。与 set.event 一起使用，在替换出的事件模型上生效。"
         }
       },
       "allOf": [
@@ -539,6 +543,107 @@
           "items": {
             "$ref": "#/$defs/step"
           }
+        }
+      }
+    },
+    "eventRandomization": {
+      "type": "object",
+      "title": "事件随机结果与随机选项定义（EventRandomization）",
+      "description": "覆盖事件或特殊遗物内部与玩家当前状态无关的随机池。字段省略或为空时保持原版随机。",
+      "additionalProperties": false,
+      "properties": {
+        "relics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "随机遗物候选池"
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "随机卡牌候选池"
+        },
+        "potions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "随机药水候选池"
+        },
+        "curses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "随机诅咒牌候选池"
+        },
+        "dolls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "玩偶室玩偶遗物候选池"
+        },
+        "tinkerTimeType": {
+          "type": "string",
+          "enum": [
+            "ATTACK",
+            "SKILL",
+            "POWER"
+          ],
+          "title": "Tinker Time 牌类型"
+        },
+        "tinkerTimeRiders": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "enum": [
+              "SAPPING",
+              "VIOLENCE",
+              "CHOKING",
+              "ENERGIZED",
+              "WISDOM",
+              "CHAOS",
+              "EXPERTISE",
+              "CURIOUS",
+              "IMPROVEMENT"
+            ]
+          },
+          "title": "Tinker Time rider 候选池"
+        },
+        "trialCase": {
+          "type": "string",
+          "enum": [
+            "MERCHANT",
+            "NOBLE",
+            "NONDESCRIPT"
+          ],
+          "title": "Trial 判局对象"
+        },
+        "museumExhibit": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Museum of Torture 展品键"
         }
       }
     }

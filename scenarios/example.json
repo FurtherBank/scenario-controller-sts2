@@ -67,6 +67,23 @@
           ]
         }
       }
+    },
+    {
+      "id": "act2-doll-room-randomization",
+      "when": {
+        "act": 2,
+        "event": "DOLL_ROOM",
+        "roomType": "unknown"
+      },
+      "set": {
+        "eventRandomization": {
+          "dolls": [
+            "DAUGHTER_OF_THE_WIND",
+            "FABLE",
+            "MR_STRUGGLES"
+          ]
+        }
+      }
     }
   ]
 }

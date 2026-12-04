@@ -15,6 +15,10 @@ MUTABLE_ROOM_TYPES = {"monster", "elite", "restsite", "unknown", "shop", "treasu
 MATCH_ROOM_TYPES = set(SCHEMA["$defs"]["nodeRoomType"]["enum"])
 UNKNOWN_OUTCOMES = set(SCHEMA["$defs"]["unknownOutcomeType"]["enum"])
 SET_FIELDS = set(SCHEMA["$defs"]["set"]["properties"].keys())
+EVENT_RANDOM_FIELDS = set(SCHEMA["$defs"]["eventRandomization"]["properties"].keys())
+TINKER_TYPES = {"ATTACK", "SKILL", "POWER"}
+TINKER_RIDERS = {"SAPPING", "VIOLENCE", "CHOKING", "ENERGIZED", "WISDOM", "CHAOS", "EXPERTISE", "CURIOUS", "IMPROVEMENT"}
+TRIAL_CASES = {"MERCHANT", "NOBLE", "NONDESCRIPT"}
 WHEN_FIELDS = set(SCHEMA["$defs"]["match"]["properties"].keys())
 TOP_FIELDS = set(SCHEMA["properties"].keys())
 
@@ -133,6 +137,41 @@ def validate_step(step: dict, path: str, idx: dict, errors: list[str], warnings:
                 errors.append(f"{field_path}: 未知 {cat} ID '{value}'")
             return None
         return idx[cat][key]
+
+    if "eventRandomization" in s:
+        er = s["eventRandomization"]
+        if not isinstance(er, dict):
+            errors.append(f"{path}.set.eventRandomization: 必须是对象")
+        else:
+            extra_er = set(er.keys()) - EVENT_RANDOM_FIELDS
+            if extra_er:
+                errors.append(f"{path}.set.eventRandomization: 存在未定义字段 {sorted(extra_er)}")
+            for field, category in (("relics", "relics"), ("cards", "cards"), ("potions", "potions"), ("curses", "cards"), ("dolls", "relics")):
+                values = er.get(field)
+                if values is None:
+                    continue
+                if not isinstance(values, list) or not values or len(values) > (3 if field == "dolls" else 20):
+                    errors.append(f"{path}.set.eventRandomization.{field}: 必须是非空且长度不超过 {3 if field == 'dolls' else 20} 的数组")
+                    continue
+                for i, value in enumerate(values):
+                    if not isinstance(value, str) or not value.strip():
+                        errors.append(f"{path}.set.eventRandomization.{field}[{i}]: 必须是非空字符串")
+                    else:
+                        check_id(category, value, f"{path}.set.eventRandomization.{field}[{i}]")
+            if er.get("tinkerTimeType") is not None and er["tinkerTimeType"].upper() not in TINKER_TYPES:
+                errors.append(f"{path}.set.eventRandomization.tinkerTimeType: 非法值 '{er['tinkerTimeType']}'")
+            riders = er.get("tinkerTimeRiders")
+            if riders is not None:
+                if not isinstance(riders, list) or not riders or len(riders) > 3:
+                    errors.append(f"{path}.set.eventRandomization.tinkerTimeRiders: 必须是长度 1~3 的数组")
+                else:
+                    for i, rider in enumerate(riders):
+                        if not isinstance(rider, str) or rider.upper() not in TINKER_RIDERS:
+                            errors.append(f"{path}.set.eventRandomization.tinkerTimeRiders[{i}]: 非法值 '{rider}'")
+            if er.get("trialCase") is not None and er["trialCase"].upper() not in TRIAL_CASES:
+                errors.append(f"{path}.set.eventRandomization.trialCase: 非法值 '{er['trialCase']}'")
+            if er.get("museumExhibit") is not None and (not isinstance(er["museumExhibit"], str) or not er["museumExhibit"].strip()):
+                errors.append(f"{path}.set.eventRandomization.museumExhibit: 必须是非空字符串")
 
     if s.get("encounter"):
         enc = check_id("encounters", s["encounter"], f"{path}.set.encounter")

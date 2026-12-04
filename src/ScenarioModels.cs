@@ -44,6 +44,7 @@ public sealed class ScenarioSet
     public string? RoomType { get; set; }
     public string? UnknownOutcome { get; set; }
     public string? Event { get; set; }
+    public ScenarioEventRandomization? EventRandomization { get; set; }
     public string? Encounter { get; set; }
     public List<string?>? Cards { get; set; }
     public string? Potion { get; set; }
@@ -55,6 +56,19 @@ public sealed class ScenarioSet
     public string? Boss { get; set; }
     public string? SecondBoss { get; set; }
     public List<string>? BossRelics { get; set; }
+}
+
+public sealed class ScenarioEventRandomization
+{
+    public List<string>? Relics { get; set; }
+    public List<string>? Cards { get; set; }
+    public List<string>? Potions { get; set; }
+    public List<string>? Curses { get; set; }
+    public List<string>? Dolls { get; set; }
+    public string? TinkerTimeType { get; set; }
+    public List<string>? TinkerTimeRiders { get; set; }
+    public string? TrialCase { get; set; }
+    public string? MuseumExhibit { get; set; }
 }
 
 public sealed class ShopPlan

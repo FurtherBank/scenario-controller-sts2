@@ -5,7 +5,7 @@
 ## 已实现
 
 - 运行时读取 `active.json`，游戏运行中替换文件会自动重新加载。
-- `ModifyNextEvent` 替换问号事件。
+- `ModifyNextEvent` 替换问号事件，并可覆盖事件内部随机遗物、卡牌、药水、诅咒牌、玩偶及随机选项。
 - `BeforeRoomEntered` 替换战斗房间的 `Encounter`。
 - `TryModifyCardRewardOptions` 替换卡牌奖励候选。
 - `ModifyMerchantCardPool` 和 `ModifyMerchantCardCreationResults` 替换商店卡牌。
@@ -14,6 +14,26 @@
 - JSON schema、示例剧本、导入目录和离线校验脚本。
 
 当前版本按本机游戏 `v0.114.0` 的 `sts2.dll` 编译，构建没有警告或错误。游戏启动日志已确认 Mod 被加载，运行中的 `active.json` 改名测试已确认热加载生效。
+
+## 事件随机化
+
+在命中事件的步骤中，把 `eventRandomization` 与 `event` 放在同一个 `set` 内即可定义事件内部随机点。候选池使用 `catalog.json` 中的 ID，省略字段时保留游戏原版随机。
+
+```json
+{
+  "when": { "act": 2, "roomType": "unknown", "visitIndex": 1 },
+  "set": {
+    "event": "DOLL_ROOM",
+    "eventRandomization": {
+      "dolls": ["DAUGHTER_OF_WIND", "FABLE", "MR_STRUGGLES"]
+    }
+  }
+}
+```
+
+支持的配置包括随机遗物 `relics`、随机卡牌 `cards`、随机药水 `potions`、随机诅咒牌 `curses`、玩偶室候选 `dolls`、打造时间的 `tinkerTimeType` 与 `tinkerTimeRiders`、审判对象 `trialCase` 和酷刑博物馆展品 `museumExhibit`。事件的金币、生命、已有遗物或牌组前置条件仍由游戏原版处理。
+
+事件内部字段依赖当前游戏程序集版本。若字段不存在或不可写，Mod 会保留原版随机并写入日志。更新游戏版本后需要重新编译并检查日志。
 
 ## 文件位置
 

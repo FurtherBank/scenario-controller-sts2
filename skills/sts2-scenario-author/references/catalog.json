@@ -9989,6 +9989,51 @@
       "acts": null,
       "cost": null,
       "multiplayer": false
+    },
+    {
+      "id": "DAUGHTER_OF_THE_WIND",
+      "pool": "event",
+      "rarity": "event",
+      "type": null,
+      "image": null,
+      "pools": [
+        "event"
+      ],
+      "acts": [
+        2
+      ],
+      "cost": null,
+      "multiplayer": false
+    },
+    {
+      "id": "FABLE",
+      "pool": "event",
+      "rarity": "event",
+      "type": null,
+      "image": null,
+      "pools": [
+        "event"
+      ],
+      "acts": [
+        2
+      ],
+      "cost": null,
+      "multiplayer": false
+    },
+    {
+      "id": "MR_STRUGGLES",
+      "pool": "event",
+      "rarity": "event",
+      "type": null,
+      "image": null,
+      "pools": [
+        "event"
+      ],
+      "acts": [
+        2
+      ],
+      "cost": null,
+      "multiplayer": false
     }
   ],
   "potions": [
@@ -13695,7 +13740,8 @@
       "wongo_customer_appreciation_badge": "旺购客户感恩徽章",
       "wuppy": "瓦皮",
       "wuppy_strong": "强壮的瓦皮",
-      "yummy_cookie": "美味饼干"
+      "yummy_cookie": "美味饼干",
+      "fable": "寓言"
     },
     "potions": {
       "ambergris": "龙涎香",

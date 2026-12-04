@@ -133,3 +133,30 @@ python3 <SKILL_DIR>/scripts/validate_scenario.py validate <剧本路径.json>
 
 - 默认写入仓库工作区剧本文件：`scenarios/active.json`（除非用户指定了其他路径）。
 - 若用户希望立即在游戏内热加载生效，同步复制到 Mod 监听的热加载路径（macOS：`~/Library/Application Support/SlayTheSpire2/ScenarioController/scenarios/active.json`；Windows：`%APPDATA%\SlayTheSpire2\ScenarioController\scenarios\active.json`，由 `ScenarioStore` 监听），并告知可在本地编辑器 `http://127.0.0.1:5179` 中可视化查看与微调。
+
+### 事件内部随机化（`set.eventRandomization`）
+
+事件替换通过 `set.event` 完成，事件内部随机结果通过同一步的 `set.eventRandomization` 完成。省略字段或使用空数组时保留原版随机。候选池字段使用全量目录中的 Model ID，按原事件的同类产物池继续筛选。
+
+- `relics`：事件选项或特殊遗物产生的随机遗物候选池。
+- `cards`：随机卡牌候选池。
+- `potions`：随机药水候选池。
+- `curses`：涅奥骨骰等随机诅咒牌候选池，仍使用卡牌 Model ID。
+- `dolls`：玩偶室候选玩偶遗物，最多 3 个。玩偶室的随机、二选一、三选一均从该池取样。
+- `tinkerTimeType`：Tinker Time 的牌类型，取 `ATTACK`、`SKILL` 或 `POWER`。
+- `tinkerTimeRiders`：Tinker Time rider 候选池，最多 3 个，使用 `SAPPING`、`VIOLENCE`、`CHOKING`、`ENERGIZED`、`WISDOM`、`CHAOS`、`EXPERTISE`、`CURIOUS`、`IMPROVEMENT`。
+- `trialCase`：审判对象，取 `MERCHANT`、`NOBLE` 或 `NONDESCRIPT`。
+- `museumExhibit`：酷刑博物馆展品键，使用游戏事件模型的展品键。
+
+Wiki 中可观察到的随机产物来源还包括 This or That、Ranwid、Relic Trader、Punch Off、Luminous Choir、圆桌茶会、无休之处、旺购百货、脑蛭、满屋芝士、被寄生的自动机械、药水快递员、传说是真的、水泉、低语空谷、战痕累累的训练假人、垃圾堆、战争史学家等。它们按产物类别读取 `relics`、`cards` 或 `potions`。配置只覆盖与玩家当前状态无关的候选池，依赖金币、生命、已有遗物或牌组可用性的选项仍由游戏原版判定。
+
+示例：
+
+```json
+{
+  "event": "doll_room",
+  "eventRandomization": {
+    "dolls": ["DAUGHTER_OF_WIND", "FABLE", "MR_STRUGGLES"]
+  }
+}
+```

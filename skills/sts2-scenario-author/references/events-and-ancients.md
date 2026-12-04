@@ -104,3 +104,20 @@
 | 诺奴佩普 | `NONUPEIPE` | 第 3 幕 | 赐福鹿角(`BLESSED_ANTLER`)、艳丽围巾(`BRILLIANT_SCARF`)、娇嫩蕨草(`DELICATE_FROND`)、钻石头冠(`DIAMOND_DIADEM`)、皮草大衣(`FUR_COAT`)、亮片(`GLITTER`)、珠宝盒(`JEWELRY_BOX`)、布质果实(`LOOMING_FRUIT`)、图章戒指(`SIGNET_RING`)、华美手镯(`BEAUTIFUL_BRACELET`) |
 | 坦克斯 | `TANX` | 第 3 幕 | 利爪(`CLAWS`)、十字弓(`CROSSBOW`)、铁棒(`IRON_CLUB`)、切肉刀(`MEAT_CLEAVER`)、钗(`SAI`)、带刺手甲(`SPIKED_GAUNTLETS`)、坦克斯的哨子(`TANXS_WHISTLE`)、投斧(`THROWING_AXE`)、战锤(`WAR_HAMMER`)、三刃回旋镖(`TRI_BOOMERANG`) |
 | 瓦库 | `VAKUU` | 第 3 幕 | 血染玫瑰(`BLOOD_SOAKED_ROSE`)、低语耳环(`WHISPERING_EARRING`)、小提琴(`FIDDLE`)、腌制活雾(`PRESERVED_FOG`)、原初之爪(`SERE_TALON`)、卓越斗篷(`DISTINGUISHED_CAPE`)、选择悖论(`CHOICES_PARADOX`)、音乐盒(`MUSIC_BOX`)、领主阳伞(`LORDS_PARASOL`)、宝石面具(`JEWELED_MASK`) |
+
+## 可定义的事件内部随机点
+
+`set.eventRandomization` 只覆盖事件或特殊遗物内部的无状态随机候选池，不改变选项是否因金币、生命、牌组或已有物品而锁定。
+
+| 类别 | 字段 | Wiki/游戏行为示例 |
+| --- | --- | --- |
+| 随机遗物 | `relics` | 这个还是那个、Ranwid、遗物交换商、重拳出击、冷光合唱团、圆桌茶会、无休之处、旺购百货、审判·商人有罪、垃圾堆的遗忘遗物 |
+| 随机卡牌 | `cards` | 脑蛭、满屋芝士、被寄生的自动机械、无尽传送带的随机无色牌 |
+| 随机药水 | `potions` | 战痕累累的训练假人、药水快递员、传说是真的、战争史学家付袭、水泉、低语空谷 |
+| 随机诅咒牌 | `curses` | 涅奥骨骰 |
+| 玩偶候选 | `dolls` | 玩偶室的随机、二选一、三选一 |
+| 随机事件选项 | `tinkerTimeType`、`tinkerTimeRiders` | 打造时间（疯狂科学）的牌类型和 rider |
+| 随机判局对象 | `trialCase` | 审判的商人、贵族或无名者 |
+| 随机展品 | `museumExhibit` | 酷刑博物馆的展品 |
+
+字段 ID 必须来自 `catalog.json`，枚举型事件键必须使用 Schema 中列出的英文键。未配置时保持原版候选池。
