@@ -270,7 +270,12 @@ public sealed class ScenarioHooks : AbstractModel
 
     private static List<T> BuildModels<T>(IEnumerable<string> ids) where T : AbstractModel
     {
-        return ids.Select(id => ModelDb.GetById<T>(new ModelId(ModelId.SlugifyCategory<T>(), id.ToUpperInvariant())).ToMutable()).ToList();
+        return ids.Select(id =>
+        {
+            var model = ModelDb.GetById<T>(new ModelId(ModelId.SlugifyCategory<T>(), id.ToUpperInvariant()));
+            var mutable = model.GetType().GetMethod("ToMutable", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.Invoke(model, null);
+            return (T)(mutable ?? model);
+        }).ToList();
     }
 
     private static void SetEnumPoolMember(object target, string[] names, IEnumerable<string> values, string label)
