@@ -95,7 +95,7 @@ internal sealed class MapCatalog
                 foreach (var card in model.AllCards)
                 {
                     if (!seen.Add(card.Id.Entry)) continue;
-                    cards.Add(new ContentResponse(card.Id.Entry, pool, card.Rarity.ToString().ToLowerInvariant(), card.Type.ToString().ToLowerInvariant(), null));
+                    cards.Add(new ContentResponse(card.Id.Entry, pool, card.Rarity.ToString().ToLowerInvariant(), card.Type.ToString().ToLowerInvariant(), null, null, null, null, card.IsMultiplayerOnly));
                 }
             }
             return cards;
@@ -120,13 +120,14 @@ internal sealed class MapCatalog
                 foreach (var relic in model.AllRelics)
                 {
                     if (!seen.Add(relic.Id.Entry)) continue;
-                    relics.Add(new ContentResponse(relic.Id.Entry, pool, relic.Rarity.ToString().ToLowerInvariant(), null, null));
+                    int? cost = relic.MerchantCost is > 0 and < 100000 ? relic.MerchantCost : null;
+                    relics.Add(new ContentResponse(relic.Id.Entry, pool, relic.Rarity.ToString().ToLowerInvariant(), null, null, null, null, cost));
                 }
             }
             foreach (var relic in ModelDb.All<RelicModel>().Where(relic => relic.Rarity == RelicRarity.Ancient))
             {
                 if (!seen.Add(relic.Id.Entry)) continue;
-                relics.Add(new ContentResponse(relic.Id.Entry, "ancient", "ancient", null, null));
+                relics.Add(new ContentResponse(relic.Id.Entry, "ancient", "ancient", null, null, null, null, null));
             }
             return relics;
         }
@@ -158,6 +159,35 @@ internal sealed class MapCatalog
 
         static IReadOnlyList<ContentResponse> Events()
         {
+            var sharedActs = new Dictionary<string, int[]>
+            {
+                ["THE_LEGENDS_WERE_TRUE"] = [1],
+                ["BRAIN_LEECH"] = [1, 2],
+                ["ROOM_FULL_OF_CHEESE"] = [1, 2],
+                ["TEA_MASTER"] = [1, 2],
+                ["DOLL_ROOM"] = [2],
+                ["MUSEUM_OF_TORTURE"] = [2],
+                ["STONE_OF_ALL_TIME"] = [2],
+                ["WELCOME_TO_WONGOS"] = [2],
+                ["CRYSTAL_SPHERE"] = [2, 3],
+                ["FAKE_MERCHANT"] = [2, 3],
+                ["POTION_COURIER"] = [2, 3],
+                ["RANWID_THE_ELDER"] = [2, 3],
+                ["RELIC_TRADER"] = [2, 3],
+                ["SYMBIOTE"] = [2, 3],
+                ["SELF_HELP_BOOK"] = [1, 2, 3],
+                ["SLIPPERY_BRIDGE"] = [1, 2, 3],
+                ["THE_FUTURE_OF_POTIONS"] = [1, 2, 3],
+                ["THIS_OR_THAT"] = [1, 2, 3],
+                ["WAR_HISTORIAN_REPY"] = [],
+            };
+            var poolActs = new Dictionary<string, int>
+            {
+                ["overgrowth"] = 1,
+                ["underdocks"] = 1,
+                ["hive"] = 2,
+                ["glory"] = 3,
+            };
             var pools = new (string Pool, IReadOnlyList<Type> Types)[]
             {
                 ("shared", SharedEventPool.All),
@@ -180,23 +210,44 @@ internal sealed class MapCatalog
                     if (!entry.Pools.Contains(pool)) entry.Pools.Add(pool);
                 }
             }
-            return byId.Select(kvp => new ContentResponse(
-                kvp.Key,
-                kvp.Value.PrimaryPool,
-                kvp.Value.Pools.Contains("shared") ? "shared" : "act",
-                null,
-                null,
-                kvp.Value.Pools)).ToList();
+            return byId.Select(kvp =>
+            {
+                var isShared = kvp.Value.Pools.Contains("shared");
+                int[] acts = isShared
+                    ? (sharedActs.TryGetValue(kvp.Key, out var sa) ? sa : [1, 2, 3])
+                    : kvp.Value.Pools.Where(p => poolActs.ContainsKey(p)).Select(p => poolActs[p]).Distinct().Order().ToArray();
+                return new ContentResponse(
+                    kvp.Key,
+                    kvp.Value.PrimaryPool,
+                    isShared ? "shared" : "act",
+                    null,
+                    null,
+                    kvp.Value.Pools,
+                    acts);
+            }).ToList();
         }
 
         static IReadOnlyList<ContentResponse> Ancients()
         {
-            Type[] types =
+            (Type Type, int[] Acts)[] entries =
             [
-                typeof(Neow), typeof(Darv), typeof(Orobas), typeof(Pael), typeof(Tezcatara),
-                typeof(Nonupeipe), typeof(Tanx), typeof(Vakuu),
+                (typeof(Neow), [1]),
+                (typeof(Darv), [2, 3]),
+                (typeof(Orobas), [2]),
+                (typeof(Pael), [2]),
+                (typeof(Tezcatara), [2]),
+                (typeof(Nonupeipe), [3]),
+                (typeof(Tanx), [3]),
+                (typeof(Vakuu), [3]),
             ];
-            return types.Select(type => new ContentResponse(ModelDb.GetId(type).Entry, "ancient", null, null, null)).ToArray();
+            return entries.Select(entry => new ContentResponse(
+                ModelDb.GetId(entry.Type).Entry,
+                "ancient",
+                null,
+                null,
+                null,
+                null,
+                entry.Acts)).ToArray();
         }
 
         static IReadOnlyList<ContentResponse> Encounters()
@@ -298,4 +349,13 @@ internal sealed record CatalogResponse(
     IReadOnlyList<ContentResponse> Encounters,
     Dictionary<string, Dictionary<string, string>> Names,
     Dictionary<string, Dictionary<string, string>> Images);
-internal sealed record ContentResponse(string Id, string Pool, string? Rarity, string? Type, string? Image, IReadOnlyList<string>? Pools = null);
+internal sealed record ContentResponse(
+    string Id,
+    string Pool,
+    string? Rarity,
+    string? Type,
+    string? Image,
+    IReadOnlyList<string>? Pools = null,
+    IReadOnlyList<int>? Acts = null,
+    int? Cost = null,
+    bool Multiplayer = false);

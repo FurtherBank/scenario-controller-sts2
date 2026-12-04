@@ -1,99 +1,814 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ai-workspace.local/sts2/scenario-controller.schema.json",
-  "title": "Slay the Spire 2 Scenario Controller document",
+  "title": "杀戮尖塔 2 剧本控制器文档（Scenario Controller Document）",
+  "description": "用于定义《杀戮尖塔 2》单局节点覆写剧本（active.json）的完整 Schema。组织模型遵循「匹配地图节点（when） → 覆写节点类型（set.roomType，可选） → 按节点结构覆写各部分内容（set.*）」。未填写的节点或未填写的局部槽位，在游戏运行时一律沿用当前种子的原版随机生成结果。",
+  "$comment": "ID 大小写规范：Mod 运行时在查表前统一将所有模型 ID 转为大写（ToUpperInvariant），因此文档中填写小写 snake_case 或大写 SNAKE_CASE 均可，编辑器默认导出大写（如 AGGRESSION、AKABEKO、AROMA_OF_CHAOS）。",
   "type": "object",
-  "required": ["schemaVersion", "id", "policy", "steps"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "policy",
+    "steps"
+  ],
+  "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "id": { "type": "string", "minLength": 1 },
-    "gameVersion": { "type": "string" },
+    "$schema": {
+      "type": "string",
+      "description": "可选的 JSON Schema 引用路径，便于编辑器自动补全与校验。"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "title": "Schema 版本号",
+      "description": "当前固定为 1。"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "title": "剧本唯一标识",
+      "description": "当前剧本的逻辑 ID（如 seed-EXAMPLE），用于运行状态持久化与热加载识别。"
+    },
+    "gameVersion": {
+      "type": "string",
+      "title": "目标游戏版本",
+      "description": "编写或导出本剧本时对应的《杀戮尖塔 2》游戏版本号（如 0.114.0）。"
+    },
     "policy": {
-      "type": "object",
-      "required": ["unmatched", "conflict", "strictIds"],
-      "properties": {
-        "unmatched": { "enum": ["vanilla", "error"] },
-        "conflict": { "enum": ["error", "first"] },
-        "strictIds": { "type": "boolean" }
-      },
-      "additionalProperties": false
+      "$ref": "#/$defs/policy"
     },
     "steps": {
       "type": "array",
-      "items": { "$ref": "#/$defs/step" }
+      "title": "剧本步骤列表",
+      "description": "按节点或访问顺序编排的覆写步骤集合。每个步骤的 id 必须在当前文档内唯一；命中并执行完毕后会被记入 AppliedStepIds，避免重复消费。",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
     }
   },
   "$defs": {
+    "policy": {
+      "type": "object",
+      "title": "执行策略（Policy）",
+      "description": "控制剧本引擎在未命中、多条命中或模型 ID 校验失败时的运行时行为。",
+      "required": [
+        "unmatched",
+        "conflict",
+        "strictIds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "unmatched": {
+          "type": "string",
+          "enum": [
+            "vanilla",
+            "error"
+          ],
+          "title": "未命中策略",
+          "description": "vanilla：当前房间没有匹配到任何剧本步骤时沿用游戏原版逻辑；error：未命中时直接抛出异常（用于全剧本严格回归测试）。"
+        },
+        "conflict": {
+          "type": "string",
+          "enum": [
+            "error",
+            "first"
+          ],
+          "title": "多条命中冲突策略",
+          "description": "error：同一时机同时命中多个未消费步骤时报错；first：按 steps 数组顺序取第一条生效。"
+        },
+        "strictIds": {
+          "type": "boolean",
+          "title": "严格 ID 校验",
+          "description": "为 true 时，若卡牌/遗物/药水/事件/遭遇 ID 在当前游戏 ModelDb 中不存在则立刻报错，防止静默回退。"
+        }
+      }
+    },
+    "nodeRoomType": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "event",
+        "monster",
+        "elite",
+        "boss",
+        "card_reward",
+        "shop",
+        "treasure",
+        "restsite",
+        "ancient"
+      ],
+      "title": "匹配用节点/房间类型",
+      "description": "用于在 when 中声明触发该步骤的原始节点或房间类型：monster（小怪💀）、elite（精英👿）、restsite（火堆🔥）、unknown（问号❔）、shop（商店🪙）、treasure（宝箱🎁）、ancient（先古🏛️）、boss（首领👑）；另保留 event 与 card_reward 以兼容旧版按访问顺序触发的剧本。"
+    },
+    "mutableRoomType": {
+      "type": "string",
+      "enum": [
+        "monster",
+        "elite",
+        "restsite",
+        "unknown",
+        "shop",
+        "treasure"
+      ],
+      "title": "可改型的常规节点类型",
+      "description": "允许通过 set.roomType 互相覆盖的 6 种常规地图节点类型：monster（小怪）、elite（精英）、restsite（火堆）、unknown（问号）、shop（商店）、treasure（宝箱）。先古（ancient）与首领（boss）属于幕次固定结构，既不可作为改型目标，也不可被改型为其它类型。"
+    },
+    "unknownOutcomeType": {
+      "type": "string",
+      "enum": [
+        "event",
+        "monster",
+        "shop",
+        "treasure"
+      ],
+      "title": "问号房结果子类型",
+      "description": "用于覆写问号节点（unknown）进入时 RollRoomTypeFor 的结果。省略此字段表示「默认随机」；显式指定时：event=纯事件、monster=默认小怪（若玩家持有佛珠手链，游戏内会转为普通事件，可同时配 set.event 兜底）、shop=问号商店、treasure=问号宝箱。"
+    },
     "match": {
       "type": "object",
+      "title": "节点匹配条件（When）",
+      "description": "描述该步骤在何种局面下生效。所有已填写字段取逻辑与（AND）；未填写字段视为通配。地图编辑器导出的步骤通常使用 act + row + column + roomType（原始节点类型）精确定位到具体地图格。",
+      "additionalProperties": false,
       "properties": {
-        "act": { "type": "integer", "minimum": 1 },
-        "floor": { "type": "integer", "minimum": 0 },
-        "row": { "type": "integer", "minimum": 0 },
-        "column": { "type": "integer", "minimum": 0 },
-        "roomType": { "enum": ["unknown", "event", "monster", "elite", "boss", "card_reward", "shop", "treasure", "restsite", "ancient"] },
-        "visitIndex": { "type": "integer", "minimum": 1 },
-        "event": { "type": "string" },
-        "selectedOption": { "type": "string" }
-      },
-      "additionalProperties": false
+        "act": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "title": "幕次（Act）",
+          "description": "1=第一幕（密林 Overgrowth / 暗港 Underdocks），2=第二幕（巢穴 Hive），3=第三幕（荣耀 Glory）。"
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0,
+          "title": "幕内层数（ActFloor）",
+          "description": "按幕内层数匹配（从 0 开始）。按地图坐标（row/column）定位时通常省略。"
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "title": "地图行号（Row）",
+          "description": "地图节点所在行号（0 为起点/先古所在行，向上递增至首领行）。"
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0,
+          "title": "地图列号（Column）",
+          "description": "地图节点所在列号（从左到右从 0 开始）。"
+        },
+        "roomType": {
+          "$ref": "#/$defs/nodeRoomType",
+          "description": "触发时的原始地图节点类型或房间类型。注意：若本步骤使用了 set.roomType 改型，when.roomType 仍应写地图种子原本的类型，Mod 会在 EnterMapCoord 阶段先按原类型匹配改型，随后在房间内按 (act, row, column) 坐标继续匹配后续内容覆写。"
+        },
+        "visitIndex": {
+          "type": "integer",
+          "minimum": 1,
+          "title": "同类房间第 N 次访问",
+          "description": "不绑定具体地图坐标时，按本局第 N 次进入同类房间触发（从 1 开始计数）。"
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "title": "前置事件 ID",
+          "description": "用于事件选项分支（branches）或特定事件上下文匹配。"
+        },
+        "selectedOption": {
+          "type": "string",
+          "minLength": 1,
+          "title": "已选事件选项 ID",
+          "description": "用于事件选项分支（branches），当玩家在指定事件中选择了该选项后激活后续步骤。"
+        }
+      }
     },
-    "item": {
+    "shopItem": {
       "type": "object",
-      "required": ["id", "price"],
+      "title": "商店货位商品（ShopItem）",
+      "description": "单个商店货位的定制商品。省略 price 或设为 null 时，Mod 在替换模型后调用游戏原版 CalcCost() 生成官方随机价；显式填写非负整数 price 时，直接覆写该货位售价。",
+      "$comment": "官方定价参考规则（供人工编写或校验参考）：\n1. 卡牌：普通基准 50、罕见基准 75、稀有基准 150；无色牌额外 ×1.15（四舍五入，罕见无色 86、稀有无色 173）；售价在基准价 ±5% 波动（角色牌还会随机抽 1 格半价，约基准×0.95~1.05 后整除 2）。\n2. 遗物：普通基准 175、罕见基准 225、稀有基准 275、商店专属基准 200（假遗物 50）；售价在基准价 ±15% 波动。\n3. 药水：普通基准 50、罕见基准 75、稀有基准 100；售价在基准价 ±5% 波动。",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "price": { "type": "integer", "minimum": 0 }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "title": "商品模型 ID",
+          "description": "卡牌、遗物或药水的 ModelDb ID（大小写不敏感）。"
+        },
+        "price": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "title": "自定义售价（可选）",
+          "description": "不填或为 null 表示使用游戏官方随机定价；填写 >= 0 的整数则强制覆写该货位金币售价。"
+        }
+      }
+    },
+    "shopPlan": {
+      "type": "object",
+      "title": "商店 13 格固定货架（ShopPlan）",
+      "description": "对应《杀戮尖塔 2》商店固定货架排布。三个数组均按游戏内货位索引顺序一一映射；任意位置填 null（或数组末尾省略）时，该货位保持种子原版随机生成的商品与价格。任意货位均可跨类别摆放（如攻击牌位放技能牌）。",
+      "additionalProperties": false,
+      "properties": {
+        "cards": {
+          "type": "array",
+          "maxItems": 7,
+          "title": "卡牌货架（最多 7 格）",
+          "description": "按索引 0~6 依次对应：0=攻击牌 1、1=攻击牌 2、2=技能牌 1、3=技能牌 2、4=能力牌、5=罕见无色牌、6=稀有无色牌。空位填 null 保留原版。",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/shopItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "relics": {
+          "type": "array",
+          "maxItems": 3,
+          "title": "遗物货架（最多 3 格）",
+          "description": "按索引 0~2 依次对应：0=普通货架遗物 1（原版普通/罕见/稀有）、1=普通货架遗物 2（原版普通/罕见/稀有）、2=商店专属遗物（RelicRarity.Shop）。空位填 null 保留原版。",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/shopItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "potions": {
+          "type": "array",
+          "maxItems": 3,
+          "title": "药水货架（最多 3 格）",
+          "description": "按索引 0~2 依次对应药水 1、药水 2、药水 3。空位填 null 保留原版。",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/shopItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "cardRewardSlots": {
+      "type": "array",
+      "minItems": 1,
+      "title": "卡牌奖励槽位列表",
+      "description": "按索引依次对应战斗结束后的卡牌奖励位置（常规为 3 个位置：[位置1, 位置2, 位置3]）。任意槽位填 null 表示该位置沿用种子原版生成；填非空卡牌 ID 则替换对应位置的候选牌。首领（第一/二幕）默认为稀有卡牌池，第三幕首领不适用此字段。",
+      "$comment": "至少应包含一个非空卡牌 ID（全 null 数组无实际覆写意义）。也允许超过 3 项以兼容特殊遗物增加选牌数的场景。",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1
       },
-      "additionalProperties": false
+      "contains": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "set": {
       "type": "object",
-      "properties": {
-        "roomType": { "enum": ["monster", "elite", "restsite", "unknown", "shop", "treasure"] },
-        "event": { "type": "string" },
-        "encounter": { "type": "string" },
-        "cards": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "potion": { "type": ["string", "null"] },
-        "clearPotion": { "type": "boolean" },
-        "relic": { "type": "string" },
-        "shop": {
-          "type": "object",
-          "properties": {
-            "cards": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/item" }, { "type": "null" }] } },
-            "relics": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/item" }, { "type": "null" }] } },
-            "potions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/item" }, { "type": "null" }] } }
-          },
-          "additionalProperties": false
-        },
-        "ancient": { "type": "string" },
-        "ancientSlots": { "type": "array", "items": { "type": ["string", "null"] } },
-        "boss": { "type": "string" },
-        "secondBoss": { "type": "string" },
-        "bossRelics": { "type": "array", "items": { "type": "string" } }
-      },
+      "title": "节点覆写内容（Set）",
+      "description": "定义命中节点后要执行的全部覆写项。遵循「先节点类型，再按该类型定制各部分内容」的组合规则：\n- 常规节点改型：通过 roomType 改为 monster/elite/restsite/unknown/shop/treasure（先古与首领禁止改型）。\n- 小怪节点（monster）：可组合 encounter（小怪池）、cards（3 槽卡牌奖励）、potion 或 clearPotion（药水三态）。\n- 精英节点（elite）：可组合 encounter（精英池）、cards（3 槽卡牌奖励）、potion 或 clearPotion（药水三态）、relic（精英遗物）。\n- 首领节点（boss）：可组合 boss / encounter（主首领）、secondBoss（A10 第三幕双首领）；第一/二幕首领还可组合 cards（3 槽稀有卡牌奖励）与 potion / clearPotion；第三幕首领没有稀有卡牌与药水覆盖项。\n- 问号节点（unknown）：通过 unknownOutcome 决定结果子类型（省略=默认随机、event=纯事件、monster=默认小怪、shop=商店、treasure=宝箱）。默认随机与纯事件可配 event；默认小怪可同时配 encounter/cards/potion/clearPotion 与佛珠手链兜底 event；商店配 shop；宝箱配 relic。\n- 商店节点（shop）：配置 shop 13 格固定货架。\n- 宝箱节点（treasure）：配置 relic 指定宝箱遗物。\n- 先古节点（ancient）：配置 ancient 与 ancientSlots（3 槽遗物祝福）。\n- 火堆节点（restsite）：无掉落覆写项，仅在由其它节点改型为火堆时写入 roomType: \"restsite\"。",
       "additionalProperties": false,
-      "minProperties": 1
+      "minProperties": 1,
+      "properties": {
+        "roomType": {
+          "$ref": "#/$defs/mutableRoomType",
+          "description": "覆盖地图节点的房间类型（仅对非先古、非首领节点生效）。Mod 会在 RunManager.EnterMapCoord 时改写 MapPoint.PointType。跨怪池（如小怪改精英）必须先用此字段改节点类型。"
+        },
+        "unknownOutcome": {
+          "$ref": "#/$defs/unknownOutcomeType",
+          "description": "仅用于问号节点（原生 unknown 或经 roomType 改为 unknown 的节点），覆写进入问号房时掷出的房间子类型。省略表示保持游戏原版随机概率。"
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "title": "事件 ID",
+          "description": "指定问号节点触发的事件 ID（含章节专属事件与通用事件）。当问号子类型为 monster（默认小怪）时，此字段作为玩家持有佛珠手链将小怪转为普通事件时的兜底事件。",
+          "$comment": "通用事件按官方 IsAllowed 规则存在幕次限制：仅第 1 幕（THE_LEGENDS_WERE_TRUE）；第 1/2 幕（BRAIN_LEECH、ROOM_FULL_OF_CHEESE、TEA_MASTER）；仅第 2 幕（DOLL_ROOM、MUSEUM_OF_TORTURE、STONE_OF_ALL_TIME、WELCOME_TO_WONGOS）；第 2/3 幕（CRYSTAL_SPHERE、FAKE_MERCHANT、POTION_COURIER、RANWID_THE_ELDER、RELIC_TRADER、SYMBIOTE）；全 3 幕（SELF_HELP_BOOK、SLIPPERY_BRIDGE、THE_FUTURE_OF_POTIONS、THIS_OR_THAT）。"
+        },
+        "encounter": {
+          "type": "string",
+          "minLength": 1,
+          "title": "敌人队伍 ID",
+          "description": "指定战斗节点遭遇的敌人队伍 ID。小怪/精英/首领严格分池、不可跨池替换（小怪节点仅选小怪池，精英节点仅选精英池，首领节点仅选首领池），但允许同级别下跨章节主题（密林/暗港/巢穴/荣耀）选择。"
+        },
+        "cards": {
+          "$ref": "#/$defs/cardRewardSlots"
+        },
+        "potion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "title": "指定药水奖励 ID",
+          "description": "强制战斗结束后掉落指定药水。省略或 null 表示不指定（沿用种子默认）；若希望明确无药水掉落，请使用 clearPotion: true（两者互斥）。第三幕首领不适用。"
+        },
+        "clearPotion": {
+          "type": "boolean",
+          "title": "明确无药水掉落",
+          "description": "为 true 时移除本次战斗的药水掉落奖励（即使原版概率掷出了药水也清空）。与非空 potion 互斥。第三幕首领不适用。"
+        },
+        "relic": {
+          "type": "string",
+          "minLength": 1,
+          "title": "遗物奖励 ID",
+          "description": "用于精英节点（elite）覆写精英战掉落遗物，或用于宝箱节点（treasure / 问号子类型 treasure）覆写宝箱开出的遗物。"
+        },
+        "shop": {
+          "$ref": "#/$defs/shopPlan"
+        },
+        "ancient": {
+          "type": "string",
+          "minLength": 1,
+          "title": "先古之民 ID",
+          "description": "用于先古节点（ancient），覆写本幕出场的先古之民。常规幕次分布：第 1 幕（NEOW）；第 2 幕（DARV、OROBAS、PAEL、TEZCATARA）；第 3 幕（DARV、NONUPEIPE、TANX、VAKUU）。"
+        },
+        "ancientSlots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "title": "先古祝福遗物槽位（3 格）",
+          "description": "对应先古之民提供的 3 个遗物祝福选项槽位（索引 0~2）。留空位填 null 沿用种子原版生成。",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "boss": {
+          "type": "string",
+          "minLength": 1,
+          "title": "主首领队伍 ID",
+          "description": "用于首领节点（boss），覆写本幕主首领（编辑器通常同时写入 encounter 与 boss 以保证运行时兼容）。"
+        },
+        "secondBoss": {
+          "type": "string",
+          "minLength": 1,
+          "title": "第二首领队伍 ID（A10 第三幕双首领）",
+          "description": "进阶 10（DoubleBoss）下第三幕存在第二首领节点时，覆写第二首领的队伍 ID。"
+        },
+        "bossRelics": {
+          "type": "array",
+          "title": "旧版兼容：首领遗物列表",
+          "description": "保留字段，用于兼容早期导出的首领遗物剧本；新剧本中第三幕首领不设战利品覆写项，第一/二幕首领使用 cards 与 potion/clearPotion。",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "约束 1：clearPotion 为 true 时，禁止同时指定非空 potion。",
+          "if": {
+            "properties": {
+              "clearPotion": {
+                "const": true
+              }
+            },
+            "required": [
+              "clearPotion"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "potion"
+              ],
+              "properties": {
+                "potion": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "step": {
       "type": "object",
-      "required": ["id", "when", "set"],
+      "title": "单个剧本步骤（Step）",
+      "description": "将一条节点匹配条件（when）映射到对应的覆写内容（set），并可选挂载事件选择后的条件分支（branches）。",
+      "required": [
+        "id",
+        "when",
+        "set"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "when": { "$ref": "#/$defs/match" },
-        "set": { "$ref": "#/$defs/set" },
-        "branches": { "type": "array", "items": { "$ref": "#/$defs/branch" } }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "title": "步骤唯一 ID",
+          "description": "文档内唯一标识。地图编辑器按坐标生成格式为 act{幕}-r{行}-c{列}（例如 act1-r2-c4）。"
+        },
+        "when": {
+          "$ref": "#/$defs/match"
+        },
+        "set": {
+          "$ref": "#/$defs/set"
+        },
+        "branches": {
+          "type": "array",
+          "title": "条件分支列表（可选）",
+          "description": "用于在特定事件选项或局面条件成立后动态追加后续步骤。",
+          "items": {
+            "$ref": "#/$defs/branch"
+          }
+        }
       },
-      "additionalProperties": false
+      "allOf": [
+        {
+          "$comment": "约束 2：先古（ancient）与首领（boss）属于幕次固定节点，禁止通过 set.roomType 改型。",
+          "if": {
+            "properties": {
+              "when": {
+                "properties": {
+                  "roomType": {
+                    "enum": [
+                      "ancient",
+                      "boss"
+                    ]
+                  }
+                },
+                "required": [
+                  "roomType"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "set": {
+                "not": {
+                  "required": [
+                    "roomType"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "约束 3：第三幕首领（act=3 且 roomType=boss）通关即结束，禁止配置稀有卡牌奖励（cards）与药水奖励（potion / clearPotion）。",
+          "if": {
+            "properties": {
+              "when": {
+                "properties": {
+                  "act": {
+                    "const": 3
+                  },
+                  "roomType": {
+                    "const": "boss"
+                  }
+                },
+                "required": [
+                  "act",
+                  "roomType"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "set": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "cards"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "potion"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "clearPotion"
+                      ],
+                      "properties": {
+                        "clearPotion": {
+                          "const": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "branch": {
       "type": "object",
-      "required": ["when", "then"],
+      "title": "条件分支（Branch）",
+      "description": "当 when 条件满足（常见为事件选项 selectedOption 命中）时，激活 then 中的子步骤序列。",
+      "required": [
+        "when",
+        "then"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "when": { "$ref": "#/$defs/match" },
-        "then": { "type": "array", "items": { "$ref": "#/$defs/step" } }
-      },
-      "additionalProperties": false
+        "when": {
+          "$ref": "#/$defs/match"
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
     }
-  }
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "comprehensive-all-customization-cases",
+      "gameVersion": "0.114.0",
+      "policy": {
+        "unmatched": "vanilla",
+        "conflict": "error",
+        "strictIds": true
+      },
+      "steps": [
+        {
+          "id": "case1-monster-partial-cards-and-no-potion",
+          "when": {
+            "act": 1,
+            "row": 1,
+            "column": 0,
+            "roomType": "monster"
+          },
+          "set": {
+            "encounter": "CUBEX_CONSTRUCT_NORMAL",
+            "cards": [
+              null,
+              "AGGRESSION",
+              null
+            ],
+            "clearPotion": true
+          }
+        },
+        {
+          "id": "case2-morph-monster-to-elite-with-full-loot",
+          "when": {
+            "act": 1,
+            "row": 3,
+            "column": 2,
+            "roomType": "monster"
+          },
+          "set": {
+            "roomType": "elite",
+            "encounter": "BYGONE_EFFIGY_ELITE",
+            "cards": [
+              "POMMEL_STRIKE",
+              null,
+              "SHRUG_IT_OFF"
+            ],
+            "potion": "FIRE_POTION",
+            "relic": "AKABEKO"
+          }
+        },
+        {
+          "id": "case3-unknown-default-random-event",
+          "when": {
+            "act": 1,
+            "row": 2,
+            "column": 1,
+            "roomType": "unknown"
+          },
+          "set": {
+            "event": "THE_LEGENDS_WERE_TRUE"
+          }
+        },
+        {
+          "id": "case4-unknown-pure-event",
+          "when": {
+            "act": 1,
+            "row": 4,
+            "column": 1,
+            "roomType": "unknown"
+          },
+          "set": {
+            "unknownOutcome": "event",
+            "event": "AROMA_OF_CHAOS"
+          }
+        },
+        {
+          "id": "case5-unknown-monster-with-juzu-bracelet-fallback-event",
+          "when": {
+            "act": 1,
+            "row": 5,
+            "column": 2,
+            "roomType": "unknown"
+          },
+          "set": {
+            "unknownOutcome": "monster",
+            "encounter": "CUBEX_CONSTRUCT_NORMAL",
+            "cards": [
+              "ANGER",
+              null,
+              null
+            ],
+            "potion": "BLOCK_POTION",
+            "event": "SELF_HELP_BOOK"
+          }
+        },
+        {
+          "id": "case6-unknown-shop",
+          "when": {
+            "act": 1,
+            "row": 6,
+            "column": 3,
+            "roomType": "unknown"
+          },
+          "set": {
+            "unknownOutcome": "shop",
+            "shop": {
+              "cards": [
+                {
+                  "id": "FEEL_NO_PAIN"
+                },
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "relics": [
+                null,
+                null,
+                null
+              ],
+              "potions": [
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        {
+          "id": "case7-unknown-treasure",
+          "when": {
+            "act": 1,
+            "row": 7,
+            "column": 3,
+            "roomType": "unknown"
+          },
+          "set": {
+            "unknownOutcome": "treasure",
+            "relic": "ANCHOR"
+          }
+        },
+        {
+          "id": "case8-shop-13-slots-default-and-custom-price",
+          "when": {
+            "act": 1,
+            "row": 8,
+            "column": 4,
+            "roomType": "shop"
+          },
+          "set": {
+            "shop": {
+              "cards": [
+                {
+                  "id": "POMMEL_STRIKE"
+                },
+                null,
+                {
+                  "id": "SHRUG_IT_OFF",
+                  "price": 50
+                },
+                null,
+                {
+                  "id": "INFLAME"
+                },
+                null,
+                {
+                  "id": "ALCHEMIZE",
+                  "price": 170
+                }
+              ],
+              "relics": [
+                {
+                  "id": "AKABEKO"
+                },
+                null,
+                {
+                  "id": "MEMBERSHIP_CARD",
+                  "price": 180
+                }
+              ],
+              "potions": [
+                {
+                  "id": "FIRE_POTION"
+                },
+                null,
+                null
+              ]
+            }
+          }
+        },
+        {
+          "id": "case9-treasure-custom-relic",
+          "when": {
+            "act": 1,
+            "row": 9,
+            "column": 1,
+            "roomType": "treasure"
+          },
+          "set": {
+            "relic": "BAG_OF_MARBLES"
+          }
+        },
+        {
+          "id": "case10-morph-unknown-to-restsite",
+          "when": {
+            "act": 1,
+            "row": 10,
+            "column": 2,
+            "roomType": "unknown"
+          },
+          "set": {
+            "roomType": "restsite"
+          }
+        },
+        {
+          "id": "case11-act1-boss-with-rare-cards-and-potion",
+          "when": {
+            "act": 1,
+            "row": 16,
+            "column": 3,
+            "roomType": "boss"
+          },
+          "set": {
+            "boss": "CEREMONIAL_BEAST_BOSS",
+            "encounter": "CEREMONIAL_BEAST_BOSS",
+            "cards": [
+              "AGGRESSION",
+              "BARRICADE",
+              "BRAND"
+            ],
+            "potion": "SWIFT_POTION"
+          }
+        },
+        {
+          "id": "case12-act2-ancient-with-3-blessing-slots",
+          "when": {
+            "act": 2,
+            "row": 0,
+            "column": 3,
+            "roomType": "ancient"
+          },
+          "set": {
+            "ancient": "TEZCATARA",
+            "ancientSlots": [
+              "VERY_HOT_COCOA",
+              null,
+              "GOLDEN_COMPASS"
+            ]
+          }
+        },
+        {
+          "id": "case13-act3-double-boss-no-cards-or-potion",
+          "when": {
+            "act": 3,
+            "row": 16,
+            "column": 3,
+            "roomType": "boss"
+          },
+          "set": {
+            "boss": "TEST_SUBJECT_BOSS",
+            "encounter": "TEST_SUBJECT_BOSS",
+            "secondBoss": "QUEEN_BOSS"
+          }
+        }
+      ]
+    }
+  ]
 }

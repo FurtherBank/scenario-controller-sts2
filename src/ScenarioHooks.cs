@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Merchant;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Map;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Modding;
@@ -58,6 +59,60 @@ public sealed class ScenarioHooks : AbstractModel
                 point.PointType = targetPointType;
                 MainFile.Logger.Info($"Overrode map point ({coord.row},{coord.col}) from {originalRoomType} to {targetRoomType}.");
             }
+        }
+    }
+
+    [HarmonyPatch(typeof(RunManager), "RollRoomTypeFor")]
+    private static class RollRoomTypeForPatch
+    {
+        private static void Postfix(MapPointType pointType, ref RoomType __result)
+        {
+            if (pointType != MapPointType.Unknown) return;
+            var coord = CurrentMapCoordinate();
+            var decision = PeekCoordinateAware(new RunContext
+            {
+                Act = MainFile.Runtime.CurrentAct,
+                Floor = MainFile.Runtime.CurrentFloor,
+                Row = coord.Row,
+                Column = coord.Column,
+                RoomType = "unknown"
+            });
+            var outcome = decision?.Set.UnknownOutcome?.ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(outcome)) return;
+            __result = outcome switch
+            {
+                "event" => RoomType.Event,
+                "monster" => RoomType.Monster,
+                "shop" => RoomType.Shop,
+                "treasure" => RoomType.Treasure,
+                _ => __result
+            };
+            MainFile.Logger.Info($"Overrode unknown room outcome at ({coord.Row},{coord.Column}) to {__result}.");
+        }
+    }
+
+    [HarmonyPatch(typeof(TreasureRoomRelicSynchronizer), nameof(TreasureRoomRelicSynchronizer.BeginRelicPicking))]
+    private static class TreasureRelicPatch
+    {
+        private static void Postfix(TreasureRoomRelicSynchronizer __instance)
+        {
+            var coord = CurrentMapCoordinate();
+            var decision = PeekCoordinateAware(new RunContext
+            {
+                Act = MainFile.Runtime.CurrentAct,
+                Floor = MainFile.Runtime.CurrentFloor,
+                Row = coord.Row,
+                Column = coord.Column,
+                RoomType = "treasure"
+            });
+            if (decision?.Set.Relic is not { Length: > 0 } relicId) return;
+            var field = __instance.GetType().GetField("_currentRelics", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field?.GetValue(__instance) is not List<RelicModel> relics || relics.Count == 0) return;
+            var model = ModelDb.GetById<RelicModel>(new ModelId(
+                ModelId.SlugifyCategory<RelicModel>(), relicId.ToUpperInvariant())).ToMutable();
+            relics[0] = model;
+            MainFile.Runtime.Engine.MarkApplied(decision.Step.Id);
+            MainFile.Logger.Info($"Applied treasure relic '{relicId}' at ({coord.Row},{coord.Column}).");
         }
     }
 
@@ -122,7 +177,7 @@ public sealed class ScenarioHooks : AbstractModel
     }
 
     private static bool HasDeferredCombatRewards(ScenarioSet set) =>
-        (set.Cards is { Count: > 0 }) ||
+        (set.Cards != null && set.Cards.Any(id => !string.IsNullOrWhiteSpace(id))) ||
         !string.IsNullOrWhiteSpace(set.Potion) ||
         set.ClearPotion ||
         !string.IsNullOrWhiteSpace(set.Relic);
@@ -219,7 +274,7 @@ public sealed class ScenarioHooks : AbstractModel
             Column = coordinate.Column,
             RoomType = ""
         });
-        var decision = coordDecision?.Set.Cards is { Count: > 0 }
+        var decision = coordDecision?.Set.Cards != null && coordDecision.Set.Cards.Any(id => !string.IsNullOrWhiteSpace(id))
             ? coordDecision
             : MainFile.Runtime.Engine.Resolve(new RunContext
         {
@@ -230,17 +285,22 @@ public sealed class ScenarioHooks : AbstractModel
             RoomType = "card_reward",
             VisitIndex = MainFile.Runtime.Engine.UpcomingVisit("card_reward")
         });
-        if (decision?.Set.Cards is not { Count: > 0 } cards)
+        if (decision?.Set.Cards is not { Count: > 0 } cards || !cards.Any(id => !string.IsNullOrWhiteSpace(id)))
             return false;
 
-        cardRewardOptions.Clear();
-        foreach (var cardId in cards)
+        for (var i = 0; i < cards.Count; i++)
         {
+            var cardId = cards[i];
+            if (string.IsNullOrWhiteSpace(cardId)) continue;
             var canonical = ModelDb.GetById<CardModel>(new ModelId(
                 ModelId.SlugifyCategory<CardModel>(), cardId.ToUpperInvariant()));
-            cardRewardOptions.Add(new CardCreationResult(player.RunState.CreateCard(canonical, player)));
+            var result = new CardCreationResult(player.RunState.CreateCard(canonical, player));
+            if (i < cardRewardOptions.Count)
+                cardRewardOptions[i] = result;
+            else
+                cardRewardOptions.Add(result);
         }
-        MainFile.Logger.Info($"Applied card reward [{string.Join(", ", cards)}].");
+        MainFile.Logger.Info($"Applied card reward [{string.Join(", ", cards.Select(c => c ?? "<vanilla>"))}].");
         return true;
     }
 
@@ -313,7 +373,7 @@ public sealed class ScenarioHooks : AbstractModel
         var item = desired.Cards.Concat(desired.Relics).Concat(desired.Potions)
             .Where(x => x != null)
             .FirstOrDefault(x => string.Equals(x!.Id, id, StringComparison.OrdinalIgnoreCase));
-        return item == null ? cost : item.Price;
+        return item?.Price ?? cost;
     }
 
     private static string? ReadEntryId(MerchantEntry entry)

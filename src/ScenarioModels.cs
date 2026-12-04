@@ -42,9 +42,10 @@ public sealed class ScenarioMatch
 public sealed class ScenarioSet
 {
     public string? RoomType { get; set; }
+    public string? UnknownOutcome { get; set; }
     public string? Event { get; set; }
     public string? Encounter { get; set; }
-    public List<string>? Cards { get; set; }
+    public List<string?>? Cards { get; set; }
     public string? Potion { get; set; }
     public bool ClearPotion { get; set; }
     public string? Relic { get; set; }
@@ -66,7 +67,7 @@ public sealed class ShopPlan
 public sealed class ShopItem
 {
     public string Id { get; set; } = "";
-    public int Price { get; set; }
+    public int? Price { get; set; }
 }
 
 public sealed class ScenarioBranch

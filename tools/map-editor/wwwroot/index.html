@@ -57,6 +57,7 @@
       border-radius: 7px;
       padding: 6px 10px;
     }
+    input[type="checkbox"] { width: 16px; height: 16px; padding: 0; accent-color: var(--accent); cursor: pointer; }
     input:focus, select:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
     button { cursor: pointer; transition: background 0.12s, border-color 0.12s; }
     button:hover:not(:disabled) { border-color: var(--accent); }
@@ -212,6 +213,18 @@
     .type-pill.active { background: var(--accent); color: #20160a; border-color: var(--accent); font-weight: 600; }
     .type-pill.origin:not(.active) { border-style: dashed; border-color: var(--line-strong); }
 
+    .subtype-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .subtype-bar .label { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+
     .summary-strip {
       display: flex;
       gap: 8px;
@@ -268,6 +281,15 @@
     .mode-btn { padding: 6px 12px; background: var(--surface-2); border: 1px solid var(--line); }
     .mode-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
+    .section-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-toolbar h4 { margin: 0; font-size: 13px; color: var(--text); }
+
     .picker { display: flex; flex-direction: column; gap: 10px; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .filters input[type="search"] { min-width: 210px; flex: 1; max-width: 320px; }
@@ -283,7 +305,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
       gap: 8px;
     }
     .card {
@@ -311,6 +333,19 @@
     .card strong, .card small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .card strong { font-size: 13px; }
     .card small { color: var(--muted); font-size: 11px; }
+    .card-title-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .card-title-row strong { flex: 0 1 auto; min-width: 0; }
+    .mp-tag {
+      flex: 0 0 auto;
+      font-size: 10px;
+      line-height: 1.2;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(155, 118, 224, 0.22);
+      border: 1px solid rgba(176, 142, 240, 0.65);
+      color: #d7c2ff;
+      font-weight: 600;
+    }
 
     .ordered-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .chip-item {
@@ -332,18 +367,39 @@
       display: grid;
       gap: 3px;
       min-width: 0;
+      overflow: hidden;
       padding: 7px;
       border: 1px solid var(--line);
       border-radius: 8px;
       background: var(--surface-2);
       text-align: left;
     }
+    .slot img, .slot .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: #120f0c;
+      display: grid;
+      place-items: center;
+    }
     .slot.active { border-color: var(--accent); background: #36291a; }
     .slot.filled:not(.active) { border-color: rgba(123, 199, 147, 0.6); }
     .slot strong, .slot small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .slot small { color: var(--muted); font-size: 11px; }
-    .price-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; }
-    .price-bar input { width: 100px; }
+    .price-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .price-bar input[type="number"] { width: 96px; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+    .ref-price { font-size: 12px; color: var(--info); background: var(--info-soft); border: 1px solid rgba(122, 178, 224, 0.35); padding: 3px 8px; border-radius: 6px; }
 
     details.drawer {
       background: var(--surface);
@@ -391,7 +447,7 @@
     </div>
     <form id="seedForm" class="run-bar">
       <label class="field">本局种子<input id="seed" value="EXAMPLE" required></label>
-      <label class="field">进阶等级<input id="ascension" type="number" min="0" max="10" value="0" style="width:76px"></label>
+      <label class="field">进阶等级<input id="ascension" type="number" min="0" max="10" value="10" style="width:76px"></label>
       <button type="submit" class="primary">生成地图</button>
       <button type="button" id="download">导出 active.json</button>
     </form>
@@ -438,6 +494,7 @@
             <div class="title"><span class="layer-step">2</span>节点内容覆写</div>
             <div class="hint" id="contentHint">未覆写的部分继续沿用种子原版生成</div>
           </div>
+          <div id="unknownSubtypeHost"></div>
           <div class="summary-strip" id="summaryStrip"></div>
           <div class="part-tabs" id="partTabs"></div>
           <div class="part-panel" id="partPanel"></div>
@@ -457,17 +514,26 @@
 
   <script>
     const NODE_TYPES = [
-      { id: "monster", label: "小怪", icon: "⚔️", mutable: true },
-      { id: "elite", label: "精英", icon: "💀", mutable: true },
+      { id: "monster", label: "小怪", icon: "💀", mutable: true },
+      { id: "elite", label: "精英", icon: "👿", mutable: true },
       { id: "restsite", label: "火堆", icon: "🔥", mutable: true },
-      { id: "unknown", label: "问号", icon: "❓", mutable: true },
+      { id: "unknown", label: "问号", icon: "❔", mutable: true },
       { id: "shop", label: "商店", icon: "🪙", mutable: true },
-      { id: "treasure", label: "宝箱", icon: "📦", mutable: true },
+      { id: "treasure", label: "宝箱", icon: "🎁", mutable: true },
       { id: "ancient", label: "先古", icon: "🏛️", mutable: false },
       { id: "boss", label: "首领", icon: "👑", mutable: false },
     ];
     const MUTABLE_NODE_TYPES = NODE_TYPES.filter(item => item.mutable);
     const NODE_TYPE_MAP = Object.fromEntries(NODE_TYPES.map(item => [item.id, item]));
+
+    const UNKNOWN_OUTCOMES = [
+      { id: "default", label: "默认随机", icon: "❔" },
+      { id: "event", label: "纯事件", icon: "📜" },
+      { id: "monster", label: "默认小怪", icon: "💀" },
+      { id: "shop", label: "商店", icon: "🪙" },
+      { id: "treasure", label: "宝箱", icon: "🎁" },
+    ];
+    const UNKNOWN_OUTCOME_MAP = Object.fromEntries(UNKNOWN_OUTCOMES.map(item => [item.id, item]));
 
     const ACT_THEMES = {
       overgrowth: { act: 1, title: "第一幕 · 密林", short: "密林" },
@@ -524,25 +590,25 @@
 
     const SHOP_LAYOUT = [
       { title: "角色牌货架", columns: 5, slots: [
-        { bucket: "cards", index: 0, label: "攻击牌 1", catalog: "cards", type: "attack", price: 75 },
-        { bucket: "cards", index: 1, label: "攻击牌 2", catalog: "cards", type: "attack", price: 75 },
-        { bucket: "cards", index: 2, label: "技能牌 1", catalog: "cards", type: "skill", price: 75 },
-        { bucket: "cards", index: 3, label: "技能牌 2", catalog: "cards", type: "skill", price: 75 },
-        { bucket: "cards", index: 4, label: "能力牌", catalog: "cards", type: "power", price: 100 },
+        { bucket: "cards", index: 0, label: "攻击牌 1", catalog: "cards", type: "attack", fallbackPrice: 75 },
+        { bucket: "cards", index: 1, label: "攻击牌 2", catalog: "cards", type: "attack", fallbackPrice: 75 },
+        { bucket: "cards", index: 2, label: "技能牌 1", catalog: "cards", type: "skill", fallbackPrice: 75 },
+        { bucket: "cards", index: 3, label: "技能牌 2", catalog: "cards", type: "skill", fallbackPrice: 75 },
+        { bucket: "cards", index: 4, label: "能力牌", catalog: "cards", type: "power", fallbackPrice: 100 },
       ]},
       { title: "无色牌货架", columns: 2, slots: [
-        { bucket: "cards", index: 5, label: "罕见无色牌", catalog: "cards", pool: "colorless", rarity: "uncommon", price: 90 },
-        { bucket: "cards", index: 6, label: "稀有无色牌", catalog: "cards", pool: "colorless", rarity: "rare", price: 180 },
+        { bucket: "cards", index: 5, label: "罕见无色牌", catalog: "cards", pool: "colorless", rarity: "uncommon", fallbackPrice: 86 },
+        { bucket: "cards", index: 6, label: "稀有无色牌", catalog: "cards", pool: "colorless", rarity: "rare", fallbackPrice: 173 },
       ]},
       { title: "遗物货架", columns: 3, slots: [
-        { bucket: "relics", index: 0, label: "普通遗物 1", catalog: "relics", rarity: "standard", price: 150 },
-        { bucket: "relics", index: 1, label: "普通遗物 2", catalog: "relics", rarity: "standard", price: 250 },
-        { bucket: "relics", index: 2, label: "商店专属遗物", catalog: "relics", rarity: "shop", price: 150 },
+        { bucket: "relics", index: 0, label: "普通遗物 1", catalog: "relics", rarity: "standard", fallbackPrice: 175 },
+        { bucket: "relics", index: 1, label: "普通遗物 2", catalog: "relics", rarity: "standard", fallbackPrice: 225 },
+        { bucket: "relics", index: 2, label: "商店专属遗物", catalog: "relics", rarity: "shop", fallbackPrice: 200 },
       ]},
       { title: "药水货架", columns: 3, slots: [
-        { bucket: "potions", index: 0, label: "药水 1", catalog: "potions", price: 50 },
-        { bucket: "potions", index: 1, label: "药水 2", catalog: "potions", price: 50 },
-        { bucket: "potions", index: 2, label: "药水 3", catalog: "potions", price: 50 },
+        { bucket: "potions", index: 0, label: "药水 1", catalog: "potions", fallbackPrice: 50 },
+        { bucket: "potions", index: 1, label: "药水 2", catalog: "potions", fallbackPrice: 50 },
+        { bucket: "potions", index: 2, label: "药水 3", catalog: "potions", fallbackPrice: 50 },
       ]},
     ];
 
@@ -553,12 +619,31 @@
       selected: null,
       steps: [],
       activePart: null,
+      cardSlotFocus: 0,
       shopFocus: { bucket: "cards", index: 0 },
       shopFilters: {},
+      shopIncludeMultiplayer: false,
       eventThemeFilter: null,
       encounterThemeFilter: null,
+      ancientActFilter: null,
       draft: null,
     };
+
+    function emptyCardSlots() {
+      return [null, null, null];
+    }
+
+    function normalizeCardSlots(cards) {
+      const result = emptyCardSlots();
+      (cards || []).slice(0, 3).forEach((id, idx) => {
+        result[idx] = id || null;
+      });
+      return result;
+    }
+
+    function cardSlotsFilledCount(cards) {
+      return (cards || []).filter(Boolean).length;
+    }
 
     function emptyShop() {
       return { cards: Array(7).fill(null), relics: Array(3).fill(null), potions: Array(3).fill(null) };
@@ -569,7 +654,8 @@
       for (const bucket of ["cards", "relics", "potions"]) {
         (shop?.[bucket] || []).forEach((item, index) => {
           if (index < result[bucket].length && item?.id) {
-            result[bucket][index] = { id: item.id, price: item.price };
+            const hasPrice = item.price !== null && item.price !== undefined && item.price !== "";
+            result[bucket][index] = { id: item.id, price: hasPrice ? Number(item.price) : null };
           }
         });
       }
@@ -579,8 +665,9 @@
     function emptyDraft(node, act) {
       return {
         roomType: node.roomType,
+        unknownOutcome: "default", // default | event | monster | shop | treasure
         encounter: null,
-        cards: [],
+        cards: emptyCardSlots(),
         potionMode: "default", // default | none | custom
         potion: null,
         relic: null,
@@ -648,8 +735,11 @@
         if (node.roomType !== "ancient" && node.roomType !== "boss" && s.roomType && NODE_TYPE_MAP[s.roomType]?.mutable) {
           draft.roomType = s.roomType;
         }
+        if (s.unknownOutcome && UNKNOWN_OUTCOME_MAP[s.unknownOutcome]) {
+          draft.unknownOutcome = s.unknownOutcome;
+        }
         if (s.encounter) draft.encounter = s.encounter;
-        if (s.cards) draft.cards = [...s.cards];
+        if (s.cards) draft.cards = normalizeCardSlots(s.cards);
         if (s.clearPotion) {
           draft.potionMode = "none";
           draft.potion = null;
@@ -668,51 +758,71 @@
       state.draft = draft;
       state.eventThemeFilter = act.id;
       state.encounterThemeFilter = act.id;
+      state.ancientActFilter = String(act.act);
+      state.cardSlotFocus = 0;
       state.shopFocus = { bucket: "cards", index: 0 };
-      const parts = partsForNode(draft.roomType, act.act);
+      const parts = partsForDraft(draft, act.act);
       state.activePart = parts[0]?.id || null;
     }
 
-    function partsForNode(roomType, actNumber) {
+    function partsForDraft(draft, actNumber) {
+      const roomType = draft.roomType;
       if (roomType === "monster") {
         return [
-          { id: "encounter", label: "敌人队伍", group: "小怪池" },
-          { id: "cards", label: "卡牌奖励", group: "战利品" },
-          { id: "potion", label: "药水奖励", group: "战利品" },
+          { id: "encounter", label: "敌人队伍" },
+          { id: "cards", label: "卡牌奖励" },
+          { id: "potion", label: "药水奖励" },
         ];
       }
       if (roomType === "elite") {
         return [
-          { id: "encounter", label: "精英队伍", group: "精英池" },
-          { id: "cards", label: "卡牌奖励", group: "战利品" },
-          { id: "potion", label: "药水奖励", group: "战利品" },
-          { id: "relic", label: "遗物奖励", group: "战利品" },
+          { id: "encounter", label: "精英队伍" },
+          { id: "cards", label: "卡牌奖励" },
+          { id: "potion", label: "药水奖励" },
+          { id: "relic", label: "遗物奖励" },
         ];
       }
       if (roomType === "boss") {
         if (actNumber === 3) {
-          return [{ id: "boss", label: "首领队伍", group: "第三幕首领" }];
+          return [{ id: "boss", label: "首领队伍" }];
         }
         return [
-          { id: "boss", label: "首领队伍", group: "首领池" },
-          { id: "rareCards", label: "稀有卡牌奖励", group: "战利品" },
-          { id: "potion", label: "药水奖励", group: "战利品" },
+          { id: "boss", label: "首领队伍" },
+          { id: "rareCards", label: "稀有卡牌奖励" },
+          { id: "potion", label: "药水奖励" },
         ];
       }
       if (roomType === "unknown") {
-        return [{ id: "event", label: "问号事件", group: "事件池" }];
+        const sub = draft.unknownOutcome || "default";
+        if (sub === "default" || sub === "event") {
+          return [{ id: "event", label: "问号事件" }];
+        }
+        if (sub === "monster") {
+          return [
+            { id: "encounter", label: "小怪队伍" },
+            { id: "cards", label: "卡牌奖励" },
+            { id: "potion", label: "药水奖励" },
+            { id: "event", label: "佛珠手链事件" },
+          ];
+        }
+        if (sub === "shop") {
+          return [{ id: "shop", label: "商店货架" }];
+        }
+        if (sub === "treasure") {
+          return [{ id: "treasureRelic", label: "宝箱遗物" }];
+        }
       }
       if (roomType === "shop") {
-        return [{ id: "shop", label: "商店货架", group: "13 格固定货位" }];
-      }
-      if (roomType === "ancient") {
-        return [{ id: "ancient", label: "先古之民与遗物", group: "先古祝福" }];
-      }
-      if (roomType === "restsite") {
-        return [{ id: "restsite", label: "火堆说明", group: "休息处" }];
+        return [{ id: "shop", label: "商店货架" }];
       }
       if (roomType === "treasure") {
-        return [{ id: "treasure", label: "宝箱说明", group: "宝箱房" }];
+        return [{ id: "treasureRelic", label: "宝箱遗物" }];
+      }
+      if (roomType === "ancient") {
+        return [{ id: "ancient", label: "先古之民与遗物" }];
+      }
+      if (roomType === "restsite") {
+        return [{ id: "restsite", label: "火堆说明" }];
       }
       return [];
     }
@@ -814,7 +924,7 @@
           const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
           text.setAttribute("x", x);
           text.setAttribute("y", y);
-          text.textContent = NODE_TYPE_MAP[shownType]?.icon || "❓";
+          text.textContent = NODE_TYPE_MAP[shownType]?.icon || "❔";
           group.append(text);
         }
         svg.append(group);
@@ -870,6 +980,13 @@
         badge.textContent = `已改型：${originMeta.label} → ${currentMeta.label}`;
         crumbTitle.append(badge);
       }
+      if (draft.roomType === "unknown" && draft.unknownOutcome !== "default") {
+        const subMeta = UNKNOWN_OUTCOME_MAP[draft.unknownOutcome];
+        const badge = document.createElement("span");
+        badge.className = "badge accent";
+        badge.textContent = `问号子类型：${subMeta.label}`;
+        crumbTitle.append(badge);
+      }
       if (saved) {
         const badge = document.createElement("span");
         badge.className = "badge ok";
@@ -878,6 +995,7 @@
       }
 
       renderTypeLayer(node, draft, act);
+      renderUnknownSubtypeBar(draft, act);
       renderSummaryStrip(node, draft, act);
       renderPartTabsAndPanel(node, draft, act);
     }
@@ -910,18 +1028,45 @@
           if (draft.roomType === item.id) return;
           const prevType = draft.roomType;
           draft.roomType = item.id;
-          // 切换敌人类节点时清空不兼容的遭遇队伍，避免跨池残留
           if (prevType !== item.id && ["monster", "elite"].includes(item.id)) {
             draft.encounter = null;
           }
-          if (item.id !== "elite") draft.relic = null;
-          const parts = partsForNode(draft.roomType, act.act);
+          if (item.id !== "elite" && item.id !== "treasure" && item.id !== "unknown") draft.relic = null;
+          const parts = partsForDraft(draft, act.act);
           state.activePart = parts[0]?.id || null;
           renderMap();
           renderEditor();
         };
         strip.append(pill);
       }
+    }
+
+    function renderUnknownSubtypeBar(draft, act) {
+      const host = document.querySelector("#unknownSubtypeHost");
+      host.replaceChildren();
+      if (draft.roomType !== "unknown") return;
+
+      const bar = document.createElement("div");
+      bar.className = "subtype-bar";
+      const label = document.createElement("span");
+      label.className = "label";
+      label.textContent = "问号结果子类型";
+      bar.append(label);
+
+      for (const item of UNKNOWN_OUTCOMES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mode-btn" + (draft.unknownOutcome === item.id ? " active" : "");
+        btn.textContent = `${item.icon} ${item.label}`;
+        btn.onclick = () => {
+          draft.unknownOutcome = item.id;
+          const parts = partsForDraft(draft, act.act);
+          state.activePart = parts[0]?.id || null;
+          renderEditor();
+        };
+        bar.append(btn);
+      }
+      host.append(bar);
     }
 
     function renderSummaryStrip(node, draft, act) {
@@ -932,12 +1077,9 @@
 
       if (rt === "monster" || rt === "elite") {
         items.push({ label: rt === "elite" ? "精英队伍" : "小怪队伍", value: draft.encounter ? displayName("encounters", draft.encounter) : "种子默认", filled: Boolean(draft.encounter) });
-        items.push({ label: "卡牌奖励", value: draft.cards.length ? `${draft.cards.length} 张` : "种子默认", filled: draft.cards.length > 0 });
-        items.push({
-          label: "药水奖励",
-          value: draft.potionMode === "none" ? "明确无药水" : (draft.potionMode === "custom" && draft.potion ? displayName("potions", draft.potion) : "种子默认"),
-          filled: draft.potionMode === "none" || (draft.potionMode === "custom" && Boolean(draft.potion)),
-        });
+        const cCount = cardSlotsFilledCount(draft.cards);
+        items.push({ label: "卡牌奖励", value: cCount ? `已定 ${cCount} / 3 位` : "种子默认", filled: cCount > 0 });
+        items.push(potionSummaryItem(draft));
         if (rt === "elite") {
           items.push({ label: "遗物奖励", value: draft.relic ? displayName("relics", draft.relic) : "种子默认", filled: Boolean(draft.relic) });
         }
@@ -949,24 +1091,38 @@
         if (act.act === 3) {
           items.push({ label: "战利品", value: "第三幕首领无稀有卡牌与药水覆盖项", filled: false });
         } else {
-          items.push({ label: "稀有卡牌奖励", value: draft.cards.length ? `${draft.cards.length} 张` : "种子默认", filled: draft.cards.length > 0 });
-          items.push({
-            label: "药水奖励",
-            value: draft.potionMode === "none" ? "明确无药水" : (draft.potionMode === "custom" && draft.potion ? displayName("potions", draft.potion) : "种子默认"),
-            filled: draft.potionMode === "none" || (draft.potionMode === "custom" && Boolean(draft.potion)),
-          });
+          const cCount = cardSlotsFilledCount(draft.cards);
+          items.push({ label: "稀有卡牌奖励", value: cCount ? `已定 ${cCount} / 3 位` : "种子默认", filled: cCount > 0 });
+          items.push(potionSummaryItem(draft));
         }
       } else if (rt === "unknown") {
-        items.push({ label: "事件", value: draft.event ? displayName("events", draft.event) : "种子默认", filled: Boolean(draft.event) });
+        const sub = draft.unknownOutcome || "default";
+        items.push({ label: "问号子类型", value: UNKNOWN_OUTCOME_MAP[sub].label, filled: sub !== "default" });
+        if (sub === "default" || sub === "event") {
+          items.push({ label: "事件", value: draft.event ? displayName("events", draft.event) : "种子默认", filled: Boolean(draft.event) });
+        } else if (sub === "monster") {
+          items.push({ label: "小怪队伍", value: draft.encounter ? displayName("encounters", draft.encounter) : "种子默认", filled: Boolean(draft.encounter) });
+          const cCount = cardSlotsFilledCount(draft.cards);
+          items.push({ label: "卡牌奖励", value: cCount ? `已定 ${cCount} / 3 位` : "种子默认", filled: cCount > 0 });
+          items.push(potionSummaryItem(draft));
+          items.push({ label: "佛珠手链事件", value: draft.event ? displayName("events", draft.event) : "种子默认", filled: Boolean(draft.event) });
+        } else if (sub === "shop") {
+          const count = shopFilledCount(draft);
+          items.push({ label: "已定制货位", value: count ? `${count} / 13 格` : "全部沿用种子默认", filled: count > 0 });
+        } else if (sub === "treasure") {
+          items.push({ label: "宝箱遗物", value: draft.relic ? displayName("relics", draft.relic) : "种子默认", filled: Boolean(draft.relic) });
+        }
       } else if (rt === "shop") {
-        const count = ["cards", "relics", "potions"].reduce((acc, k) => acc + draft.shop[k].filter(Boolean).length, 0);
+        const count = shopFilledCount(draft);
         items.push({ label: "已定制货位", value: count ? `${count} / 13 格` : "全部沿用种子默认", filled: count > 0 });
+      } else if (rt === "treasure") {
+        items.push({ label: "宝箱遗物", value: draft.relic ? displayName("relics", draft.relic) : "种子默认", filled: Boolean(draft.relic) });
       } else if (rt === "ancient") {
         const slotCount = draft.ancientSlots.filter(Boolean).length;
         items.push({ label: "先古之民", value: draft.ancient ? displayName("events", draft.ancient) : "种子默认", filled: Boolean(draft.ancient && draft.ancient !== act.ancient) });
         items.push({ label: "遗物祝福槽", value: slotCount ? `已选 ${slotCount} / 3` : "种子默认", filled: slotCount > 0 });
       } else {
-        items.push({ label: "房间内容", value: rt === "restsite" ? "火堆无额外掉落覆写" : "宝箱房按默认逻辑生成", filled: draft.roomType !== node.roomType });
+        items.push({ label: "房间内容", value: "火堆无额外掉落覆写", filled: draft.roomType !== node.roomType });
       }
 
       for (const item of items) {
@@ -975,6 +1131,18 @@
         chip.innerHTML = `<b>${item.label}</b><span>${escapeHtml(item.value)}</span>`;
         strip.append(chip);
       }
+    }
+
+    function potionSummaryItem(draft) {
+      return {
+        label: "药水奖励",
+        value: draft.potionMode === "none" ? "明确无药水" : (draft.potionMode === "custom" && draft.potion ? displayName("potions", draft.potion) : "种子默认"),
+        filled: draft.potionMode === "none" || (draft.potionMode === "custom" && Boolean(draft.potion)),
+      };
+    }
+
+    function shopFilledCount(draft) {
+      return ["cards", "relics", "potions"].reduce((acc, k) => acc + draft.shop[k].filter(Boolean).length, 0);
     }
 
     function renderPartTabsAndPanel(node, draft, act) {
@@ -987,7 +1155,7 @@
         return;
       }
 
-      const parts = partsForNode(draft.roomType, act.act);
+      const parts = partsForDraft(draft, act.act);
       if (!parts.some(p => p.id === state.activePart)) {
         state.activePart = parts[0]?.id || null;
       }
@@ -1012,28 +1180,31 @@
       }
 
       const active = state.activePart;
-      if (active === "encounter") renderEncounterPart(panelEl, draft, act, draft.roomType);
+      if (active === "encounter") renderEncounterPart(panelEl, draft, act, draft.roomType === "elite" ? "elite" : "monster");
       else if (active === "boss") renderBossPart(panelEl, draft, act);
       else if (active === "cards") renderCardsPart(panelEl, draft, false);
       else if (active === "rareCards") renderCardsPart(panelEl, draft, true);
       else if (active === "potion") renderPotionPart(panelEl, draft);
-      else if (active === "relic") renderRelicPart(panelEl, draft);
+      else if (active === "relic") renderRelicPart(panelEl, draft, "精英战斗胜利后的遗物奖励。留空则沿用种子原版掉落。");
+      else if (active === "treasureRelic") renderRelicPart(panelEl, draft, "指定打开宝箱后获得的遗物。留空则沿用种子原版宝箱遗物。");
       else if (active === "event") renderEventPart(panelEl, draft, act);
       else if (active === "shop") renderShopPart(panelEl, draft);
-      else if (active === "ancient") renderAncientPart(panelEl, draft);
-      else if (active === "restsite") panelEl.append(note("火堆节点提供休息/锻造，没有可覆写的敌人或掉落槽位。如果你希望这一格改为小怪、精英、问号或商店，直接在上方「1. 节点类型」切换即可。"));
-      else if (active === "treasure") panelEl.append(note("宝箱节点目前沿用原版宝箱生成。若想改成其它类型节点，请在上方「1. 节点类型」直接切换。"));
+      else if (active === "ancient") renderAncientPart(panelEl, draft, act);
+      else if (active === "restsite") panelEl.append(note("火堆节点提供休息/锻造，没有可覆写的敌人或掉落槽位。如果你希望这一格改为小怪、精英、问号、商店或宝箱，直接在上方「1. 节点类型」切换即可。"));
     }
 
     function partBadge(partId, draft, act) {
       if (partId === "encounter") return draft.encounter ? "已选" : "";
       if (partId === "boss") return (draft.boss && draft.boss !== act.boss) || (draft.secondBoss && draft.secondBoss !== act.secondBoss) ? "已改" : "";
-      if (partId === "cards" || partId === "rareCards") return draft.cards.length ? `${draft.cards.length}` : "";
+      if (partId === "cards" || partId === "rareCards") {
+        const cCount = cardSlotsFilledCount(draft.cards);
+        return cCount ? `${cCount}/3` : "";
+      }
       if (partId === "potion") return draft.potionMode === "none" ? "无" : (draft.potionMode === "custom" && draft.potion ? "已选" : "");
-      if (partId === "relic") return draft.relic ? "已选" : "";
+      if (partId === "relic" || partId === "treasureRelic") return draft.relic ? "已选" : "";
       if (partId === "event") return draft.event ? "已选" : "";
       if (partId === "shop") {
-        const count = ["cards", "relics", "potions"].reduce((acc, k) => acc + draft.shop[k].filter(Boolean).length, 0);
+        const count = shopFilledCount(draft);
         return count ? `${count}/13` : "";
       }
       if (partId === "ancient") {
@@ -1045,7 +1216,10 @@
 
     function renderEncounterPart(panel, draft, act, tier) {
       const tierName = tier === "elite" ? "精英" : "小怪";
-      panel.append(note(`仅展示【${tierName}怪池】队伍，不可跨怪池选择（若要换成其它级别敌人，请先在上方切换节点类型）。默认筛选当前章节主题「${ACT_THEMES[act.id]?.title || act.id}」，也可切换至其它章节怪池。`));
+      const extraHint = draft.roomType === "unknown"
+        ? "问号房命中「默认小怪」时将遭遇此处配置的小怪队伍（若持有佛珠手链，则自动转为右侧「佛珠手链事件」中配置的普通事件）。"
+        : `仅展示【${tierName}怪池】队伍，不可跨怪池选择（若要换成其它级别敌人，请先在上方切换节点类型）。默认筛选当前章节主题「${ACT_THEMES[act.id]?.title || act.id}」，也可切换至其它章节怪池。`;
+      panel.append(note(extraHint));
       const source = state.catalog.encounters.filter(item => item.rarity === tier);
       panel.append(buildPicker({
         title: `${tierName}队伍`,
@@ -1117,46 +1291,81 @@
 
     function renderCardsPart(panel, draft, rareOnlyDefault) {
       panel.append(note(rareOnlyDefault
-        ? "首领战利品的稀有卡牌奖励（默认筛选「稀有」稀有度，也可按需放宽筛选）。点击卡牌按顺序加入奖励列表。"
-        : "战斗结束后的卡牌奖励候选池。点击卡牌按顺序加入奖励列表，不选则沿用种子默认。"));
+        ? "首领战利品的 3 个稀有卡牌奖励位均可单独定制（默认筛选「稀有」稀有度，也可手动放宽）。留空位沿用种子原版生成。"
+        : "战斗结束后的 3 个卡牌奖励位均可单独定制。点击任意位置后在下方选牌，留空位沿用种子原版生成。"));
 
-      const chips = document.createElement("div");
-      chips.className = "ordered-chips";
-      if (!draft.cards.length) {
-        const empty = document.createElement("span");
-        empty.style.color = "var(--muted)";
-        empty.style.fontSize = "12px";
-        empty.textContent = "当前未指定卡牌奖励（沿用种子默认）";
-        chips.append(empty);
-      } else {
-        draft.cards.forEach((id, idx) => {
-          const item = document.createElement("span");
-          item.className = "chip-item";
-          item.textContent = `${idx + 1}. ${displayName("cards", id)}`;
-          const rm = document.createElement("button");
-          rm.type = "button";
-          rm.textContent = "×";
-          rm.onclick = () => {
-            draft.cards = draft.cards.filter((_, i) => i !== idx);
-            renderSummaryStrip(state.selected, draft, currentAct());
-            renderPartTabsAndPanel(state.selected, draft, currentAct());
-          };
-          item.append(rm);
-          chips.append(item);
-        });
+      draft.cards = normalizeCardSlots(draft.cards);
+      if (state.cardSlotFocus < 0 || state.cardSlotFocus > 2) state.cardSlotFocus = 0;
+
+      const shelf = document.createElement("div");
+      shelf.className = "shelf";
+      shelf.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+      for (let index = 0; index < 3; index++) {
+        const cardId = draft.cards[index];
+        const catalogItem = cardId ? state.catalog.cards.find(x => x.id === cardId) : null;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot" + (state.cardSlotFocus === index ? " active" : "") + (cardId ? " filled" : "");
+        const label = document.createElement("small");
+        label.textContent = rareOnlyDefault ? `稀有卡牌位 ${index + 1}` : `卡牌奖励位 ${index + 1}`;
+        const titleRow = document.createElement("div");
+        titleRow.className = "card-title-row";
+        const title = document.createElement("strong");
+        title.textContent = cardId ? displayName("cards", cardId) : "种子默认";
+        titleRow.append(title);
+        if (catalogItem?.multiplayer) {
+          const tag = document.createElement("span");
+          tag.className = "mp-tag";
+          tag.textContent = "联机";
+          titleRow.append(tag);
+        }
+        const meta = document.createElement("small");
+        meta.textContent = cardId
+          ? [POOL_NAMES[catalogItem?.pool] || catalogItem?.pool, RARITY_NAMES[catalogItem?.rarity] || catalogItem?.rarity].filter(Boolean).join(" · ")
+          : "点击定制";
+        btn.append(
+          cardId ? visual("cards", cardId) : Object.assign(document.createElement("span"), { className: "mark", textContent: "＋" }),
+          label,
+          titleRow,
+          meta,
+        );
+        btn.onclick = () => {
+          state.cardSlotFocus = index;
+          renderPartTabsAndPanel(state.selected, draft, currentAct());
+        };
+        shelf.append(btn);
       }
-      panel.append(chips);
+      panel.append(shelf);
+
+      const focusIndex = state.cardSlotFocus;
+      const currentCardId = draft.cards[focusIndex];
+      const bar = document.createElement("div");
+      bar.className = "price-bar";
+      const focusLabel = document.createElement("strong");
+      focusLabel.textContent = `当前编辑：${rareOnlyDefault ? "稀有卡牌位" : "卡牌奖励位"} ${focusIndex + 1}`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "ghost";
+      clearBtn.textContent = "清空此位置";
+      clearBtn.disabled = !currentCardId;
+      clearBtn.onclick = () => {
+        draft.cards[focusIndex] = null;
+        renderSummaryStrip(state.selected, draft, currentAct());
+        renderPartTabsAndPanel(state.selected, draft, currentAct());
+      };
+      bar.append(focusLabel, clearBtn);
+      panel.append(bar);
 
       panel.append(buildPicker({
-        title: rareOnlyDefault ? "稀有卡牌" : "卡牌奖励",
+        title: rareOnlyDefault ? `稀有卡牌位 ${focusIndex + 1}` : `卡牌奖励位 ${focusIndex + 1}`,
         items: state.catalog.cards,
         nameKey: "cards",
         imageKey: "cards",
-        selected: draft.cards,
-        multiple: true,
+        selected: currentCardId,
+        multiple: false,
         defaultRarity: rareOnlyDefault ? "rare" : "",
-        onChange: values => {
-          draft.cards = values;
+        onChange: value => {
+          draft.cards[focusIndex] = value || null;
           renderSummaryStrip(state.selected, draft, currentAct());
           renderPartTabsAndPanel(state.selected, draft, currentAct());
         },
@@ -1204,10 +1413,10 @@
       }
     }
 
-    function renderRelicPart(panel, draft) {
-      panel.append(note("精英战斗胜利后的遗物奖励。留空则沿用种子原版掉落。"));
+    function renderRelicPart(panel, draft, description) {
+      panel.append(note(description));
       panel.append(buildPicker({
-        title: "精英遗物",
+        title: "遗物",
         items: state.catalog.relics,
         nameKey: "relics",
         imageKey: "relics",
@@ -1222,10 +1431,19 @@
       }));
     }
 
+    function formatActsRange(acts) {
+      if (!acts || !acts.length) return "特殊事件";
+      if (acts.length === 3) return "全 3 幕";
+      if (acts.length === 1) return `仅第 ${acts[0]} 幕`;
+      return `第 ${acts.join(" / ")} 幕`;
+    }
+
     function renderEventPart(panel, draft, act) {
       const currentTheme = state.eventThemeFilter ?? act.id;
-      const themeTitle = ACT_THEMES[currentTheme]?.title || "全部章节";
-      panel.append(note(`默认按当前章节主题「${ACT_THEMES[act.id]?.title || act.id}」筛选，展示该章节下所有可能出现的事件（含跨章节重合事件与通用事件），并区分「章节专属」与「通用事件」。`));
+      const extra = draft.unknownOutcome === "monster"
+        ? "（当前为「默认小怪」子类型，此处事件仅在玩家持有佛珠手链将问号小怪转为普通事件时触发。）"
+        : "";
+      panel.append(note(`默认按当前章节主题「${ACT_THEMES[act.id]?.title || act.id}」筛选，展示该幕真实可出现的章节专属事件（含跨章重合）与该幕合法的通用事件。${extra}`));
 
       const filters = document.createElement("div");
       filters.className = "filters";
@@ -1252,9 +1470,15 @@
       panel.append(filters, listHost);
 
       function matchesTheme(ev, theme) {
-        const pools = ev.pools && ev.pools.length ? ev.pools : [ev.pool];
         if (!theme) return true;
-        return pools.includes(theme) || pools.includes("shared");
+        const pools = ev.pools && ev.pools.length ? ev.pools : [ev.pool];
+        const isShared = ev.rarity === "shared" || pools.includes("shared");
+        if (isShared) {
+          const actNum = ACT_THEMES[theme]?.act;
+          const acts = Array.isArray(ev.acts) ? ev.acts : [1, 2, 3];
+          return actNum ? acts.includes(actNum) : true;
+        }
+        return pools.includes(theme);
       }
 
       function renderEventsGrid() {
@@ -1288,7 +1512,7 @@
         if (shared.length) {
           const head = document.createElement("div");
           head.className = "group-title";
-          head.innerHTML = `<span>通用事件（跨幕共享池）</span><span>${shared.length} 个</span>`;
+          head.innerHTML = `<span>通用事件（${theme ? `第 ${ACT_THEMES[theme]?.act} 幕合法池` : "全部通用池"}）</span><span>${shared.length} 个</span>`;
           listHost.append(head, eventCardsGrid(shared, draft, act));
         }
       }
@@ -1316,7 +1540,9 @@
         const title = document.createElement("strong");
         title.textContent = displayName("events", item.id);
         const meta = document.createElement("small");
-        meta.textContent = isShared ? "通用事件" : `章节专属 · ${pools.join(" / ")}`;
+        meta.textContent = isShared
+          ? `通用 · ${formatActsRange(item.acts)}`
+          : `专属 · ${pools.join(" / ")}`;
         block.append(title, meta);
         btn.append(block);
         btn.onclick = () => {
@@ -1342,8 +1568,40 @@
       return state.shopFilters[key] ?? fallback;
     }
 
+    function officialPriceRange(slot, itemId) {
+      if (!itemId || !state.catalog) return null;
+      const item = state.catalog[slot.catalog]?.find(x => x.id === itemId);
+      if (!item) return null;
+
+      if (slot.catalog === "cards") {
+        let base = item.rarity === "rare" ? 150 : item.rarity === "uncommon" ? 75 : 50;
+        if (item.pool === "colorless") base = Math.round(base * 1.15);
+        const min = Math.round(base * 0.95);
+        const max = Math.round(base * 1.05);
+        const halfNote = item.pool !== "colorless" ? `（随机半价位 ${Math.floor(min / 2)}–${Math.floor(max / 2)}）` : "";
+        return { base, min, max, text: `官方参考价：${min}–${max} 金币（基准 ${base}，±5%）${halfNote}` };
+      }
+
+      if (slot.catalog === "relics") {
+        const base = item.cost ?? (item.rarity === "common" ? 175 : item.rarity === "uncommon" ? 225 : item.rarity === "rare" ? 275 : item.rarity === "shop" ? 200 : null);
+        if (!base) return { base: null, min: null, max: null, text: "非商店常规遗物，无官方基准售价" };
+        const min = Math.round(base * 0.85);
+        const max = Math.round(base * 1.15);
+        return { base, min, max, text: `官方参考价：${min}–${max} 金币（基准 ${base}，±15%）` };
+      }
+
+      if (slot.catalog === "potions") {
+        const base = item.rarity === "rare" ? 100 : item.rarity === "uncommon" ? 75 : 50;
+        const min = Math.round(base * 0.95);
+        const max = Math.round(base * 1.05);
+        return { base, min, max, text: `官方参考价：${min}–${max} 金币（基准 ${base}，±5%）` };
+      }
+
+      return null;
+    }
+
     function renderShopPart(panel, draft) {
-      panel.append(note("商店采用尖塔 2 的固定 13 格货架。点击任意货位后在下方选品；默认按该货位类别筛选，但可随时改筛跨类摆放。留空货位沿用种子生成。"));
+      panel.append(note("商店采用尖塔 2 的固定 13 格货架。选中物品后默认沿用官方随机价格；勾选「指定价格」可覆写售价，并实时显示该物品的官方参考价范围。"));
 
       for (const section of SHOP_LAYOUT) {
         const group = document.createElement("div");
@@ -1355,19 +1613,29 @@
         shelf.style.gridTemplateColumns = `repeat(${section.columns}, minmax(0, 1fr))`;
         for (const slot of section.slots) {
           const item = draft.shop[slot.bucket][slot.index];
+          const catalogItem = item ? state.catalog[slot.catalog]?.find(x => x.id === item.id) : null;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "slot" + (currentShopSlot() === slot ? " active" : "") + (item ? " filled" : "");
           const label = document.createElement("small");
           label.textContent = slot.label;
+          const titleRow = document.createElement("div");
+          titleRow.className = "card-title-row";
           const title = document.createElement("strong");
           title.textContent = item ? displayName(slot.catalog, item.id) : "种子默认";
+          titleRow.append(title);
+          if (catalogItem?.multiplayer) {
+            const tag = document.createElement("span");
+            tag.className = "mp-tag";
+            tag.textContent = "联机";
+            titleRow.append(tag);
+          }
           const meta = document.createElement("small");
-          meta.textContent = item ? `${item.price} 金币` : "点击定制";
+          meta.textContent = item ? (item.price !== null && item.price !== undefined ? `指定 ${item.price} 金币` : "官方随机价") : "点击定制";
           btn.append(
             item ? visual(slot.catalog, item.id) : Object.assign(document.createElement("span"), { className: "mark", textContent: "＋" }),
             label,
-            title,
+            titleRow,
             meta,
           );
           btn.onclick = () => {
@@ -1382,24 +1650,41 @@
 
       const focus = currentShopSlot();
       const chosen = draft.shop[focus.bucket][focus.index];
+      const refInfo = chosen ? officialPriceRange(focus, chosen.id) : null;
+      const customPriceEnabled = Boolean(chosen && chosen.price !== null && chosen.price !== undefined);
+
       const priceBar = document.createElement("div");
       priceBar.className = "price-bar";
+
       const label = document.createElement("strong");
-      label.textContent = `当前编辑货位：${focus.label}`;
-      const priceLabel = document.createElement("span");
-      priceLabel.style.color = "var(--muted)";
-      priceLabel.textContent = "售价（金币）";
+      label.textContent = `当前货位：${focus.label}`;
+
+      const checkWrap = document.createElement("label");
+      checkWrap.className = "check-label";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = customPriceEnabled;
+      checkbox.disabled = !chosen;
+      checkbox.onchange = () => {
+        if (!chosen) return;
+        chosen.price = checkbox.checked ? (refInfo?.base ?? focus.fallbackPrice) : null;
+        renderPartTabsAndPanel(state.selected, draft, currentAct());
+      };
+      checkWrap.append(checkbox, document.createTextNode("指定价格"));
+
       const priceInput = document.createElement("input");
       priceInput.type = "number";
       priceInput.min = "0";
-      priceInput.value = chosen?.price ?? focus.price;
-      priceInput.disabled = !chosen;
+      priceInput.placeholder = "官方随机";
+      priceInput.value = customPriceEnabled ? chosen.price : "";
+      priceInput.disabled = !customPriceEnabled;
       priceInput.onchange = () => {
-        if (chosen) {
+        if (chosen && customPriceEnabled) {
           chosen.price = Math.max(0, Number(priceInput.value) || 0);
           renderPartTabsAndPanel(state.selected, draft, currentAct());
         }
       };
+
       const clearSlot = document.createElement("button");
       clearSlot.type = "button";
       clearSlot.className = "ghost";
@@ -1410,12 +1695,37 @@
         renderSummaryStrip(state.selected, draft, currentAct());
         renderPartTabsAndPanel(state.selected, draft, currentAct());
       };
-      priceBar.append(label, priceLabel, priceInput, clearSlot);
+
+      priceBar.append(label, checkWrap, priceInput, clearSlot);
+      if (focus.catalog === "cards") {
+        const mpWrap = document.createElement("label");
+        mpWrap.className = "check-label";
+        const mpCheck = document.createElement("input");
+        mpCheck.type = "checkbox";
+        mpCheck.id = "shopIncludeMultiplayer";
+        mpCheck.checked = state.shopIncludeMultiplayer;
+        mpCheck.onchange = () => {
+          state.shopIncludeMultiplayer = mpCheck.checked;
+          renderPartTabsAndPanel(state.selected, draft, currentAct());
+        };
+        mpWrap.append(mpCheck, document.createTextNode("包含联机卡牌"));
+        priceBar.append(mpWrap);
+      }
+      if (refInfo) {
+        const refBadge = document.createElement("span");
+        refBadge.className = "ref-price";
+        refBadge.textContent = refInfo.text;
+        priceBar.append(refBadge);
+      }
       panel.append(priceBar);
+
+      const shopItems = focus.catalog === "cards" && !state.shopIncludeMultiplayer
+        ? state.catalog.cards.filter(card => !card.multiplayer)
+        : state.catalog[focus.catalog];
 
       panel.append(buildPicker({
         title: focus.label,
-        items: state.catalog[focus.catalog],
+        items: shopItems,
         nameKey: focus.catalog,
         imageKey: focus.catalog,
         selected: chosen?.id || null,
@@ -1429,37 +1739,83 @@
           state.shopFilters[`${focus.bucket}:${focus.index}:rarity`] = rarity;
         },
         onChange: value => {
-          draft.shop[focus.bucket][focus.index] = value ? { id: value, price: chosen?.price ?? focus.price } : null;
+          if (!value) {
+            draft.shop[focus.bucket][focus.index] = null;
+          } else {
+            const keepCustom = chosen && chosen.price !== null && chosen.price !== undefined;
+            const nextRef = officialPriceRange(focus, value);
+            draft.shop[focus.bucket][focus.index] = {
+              id: value,
+              price: keepCustom ? (nextRef?.base ?? chosen.price) : null,
+            };
+          }
           renderSummaryStrip(state.selected, draft, currentAct());
           renderPartTabsAndPanel(state.selected, draft, currentAct());
         },
       }));
     }
 
-    function renderAncientPart(panel, draft) {
-      panel.append(note("先古节点固定为先古之民房间。可切换出场的先古之民，并分别指定其三个遗物祝福槽位。"));
-      panel.append(buildPicker({
-        title: "先古之民",
-        items: state.catalog.ancients,
-        nameKey: "events",
-        imageKey: "mapIcons",
-        selected: draft.ancient,
-        multiple: false,
-        onChange: value => {
-          draft.ancient = value || currentAct().ancient;
+    function renderAncientPart(panel, draft, act) {
+      panel.append(note("先古节点固定为先古之民房间。可按幕筛选出场的先古之民，并分别指定其三个遗物祝福槽位。"));
+
+      const actFilter = state.ancientActFilter ?? String(act.act);
+      const toolbar = document.createElement("div");
+      toolbar.className = "section-toolbar";
+      const h = document.createElement("h4");
+      h.textContent = "选择先古之民";
+      const actSelect = document.createElement("select");
+      actSelect.id = "ancientActFilter";
+      actSelect.append(
+        new Option("第一幕可出现", "1"),
+        new Option("第二幕可出现", "2"),
+        new Option("第三幕可出现", "3"),
+        new Option("全部幕次先古", "all"),
+      );
+      actSelect.value = actFilter;
+      actSelect.onchange = () => {
+        state.ancientActFilter = actSelect.value;
+        renderPartTabsAndPanel(state.selected, draft, act);
+      };
+      toolbar.append(h, actSelect);
+      panel.append(toolbar);
+
+      const filteredAncients = state.catalog.ancients.filter(item => {
+        if (actFilter === "all") return true;
+        const targetAct = Number(actFilter);
+        return Array.isArray(item.acts) ? item.acts.includes(targetAct) : true;
+      });
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      for (const item of filteredAncients) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card" + (draft.ancient === item.id ? " selected" : "");
+        btn.append(visual("mapIcons", item.id));
+        const block = document.createElement("span");
+        const title = document.createElement("strong");
+        title.textContent = displayName("events", item.id);
+        const meta = document.createElement("small");
+        meta.textContent = `先古 · ${formatActsRange(item.acts)}`;
+        block.append(title, meta);
+        btn.append(block);
+        btn.onclick = () => {
+          draft.ancient = item.id;
           draft.ancientSlots = [null, null, null];
           renderMap();
-          renderSummaryStrip(state.selected, draft, currentAct());
-          renderPartTabsAndPanel(state.selected, draft, currentAct());
-        },
-      }));
+          renderSummaryStrip(state.selected, draft, act);
+          renderPartTabsAndPanel(state.selected, draft, act);
+        };
+        grid.append(btn);
+      }
+      panel.append(grid);
 
       const offer = ancientOffer(draft.ancient);
       offer.slots.forEach((slotKey, index) => {
-        const h = document.createElement("h4");
-        h.style.margin = "8px 0 0";
-        h.textContent = `${offer.label} · 祝福槽位 ${index + 1}`;
-        panel.append(h);
+        const sh = document.createElement("h4");
+        sh.style.margin = "8px 0 0";
+        sh.textContent = `${offer.label} · 祝福槽位 ${index + 1}`;
+        panel.append(sh);
         panel.append(buildPicker({
           title: `${offer.label} 槽位 ${index + 1}`,
           items: ancientRelicSource(slotKey),
@@ -1469,8 +1825,8 @@
           multiple: false,
           onChange: value => {
             draft.ancientSlots[index] = value;
-            renderSummaryStrip(state.selected, draft, currentAct());
-            renderPartTabsAndPanel(state.selected, draft, currentAct());
+            renderSummaryStrip(state.selected, draft, act);
+            renderPartTabsAndPanel(state.selected, draft, act);
           },
         }));
       });
@@ -1597,15 +1953,25 @@
 
     function textBlock(nameKey, item) {
       const block = document.createElement("span");
+      block.style.minWidth = "0";
+      const titleRow = document.createElement("div");
+      titleRow.className = "card-title-row";
       const title = document.createElement("strong");
       title.textContent = displayName(nameKey, item.id);
+      titleRow.append(title);
+      if (item.multiplayer) {
+        const tag = document.createElement("span");
+        tag.className = "mp-tag";
+        tag.textContent = "联机";
+        titleRow.append(tag);
+      }
       const meta = document.createElement("small");
       meta.textContent = [
         POOL_NAMES[item.pool] || item.pool,
         RARITY_NAMES[item.rarity] || item.rarity,
         TYPE_NAMES[item.type] || item.type,
       ].filter(Boolean).join(" · ");
-      block.append(title, meta);
+      block.append(titleRow, meta);
       return block;
     }
 
@@ -1615,7 +1981,7 @@
       if (!src) {
         const mark = document.createElement("span");
         mark.className = "mark";
-        mark.textContent = resolvedKey === "relics" ? "💠" : resolvedKey === "events" || resolvedKey === "mapIcons" ? "🏛️" : resolvedKey === "potions" ? "🧪" : "⚔️";
+        mark.textContent = resolvedKey === "relics" ? "💠" : resolvedKey === "events" || resolvedKey === "mapIcons" ? "🏛️" : resolvedKey === "potions" ? "🧪" : "💀";
         return mark;
       }
       const img = document.createElement("img");
@@ -1636,6 +2002,20 @@
       return state.catalog?.names[nameKey]?.[id.toLowerCase()] || id.toLowerCase().replaceAll("_", " ");
     }
 
+    function serializeShop(shop) {
+      const hasAny = ["cards", "relics", "potions"].some(k => shop[k].some(Boolean));
+      if (!hasAny) return null;
+      const mapItem = x => {
+        if (!x) return null;
+        return x.price !== null && x.price !== undefined ? { id: x.id, price: x.price } : { id: x.id };
+      };
+      return {
+        cards: shop.cards.map(mapItem),
+        relics: shop.relics.map(mapItem),
+        potions: shop.potions.map(mapItem),
+      };
+    }
+
     function saveNode() {
       const act = currentAct();
       const node = state.selected;
@@ -1650,7 +2030,7 @@
       const rt = draft.roomType;
       if (rt === "monster" || rt === "elite") {
         if (draft.encounter) set.encounter = draft.encounter;
-        if (draft.cards.length) set.cards = [...draft.cards];
+        if (cardSlotsFilledCount(draft.cards) > 0) set.cards = normalizeCardSlots(draft.cards);
         if (draft.potionMode === "none") set.clearPotion = true;
         else if (draft.potionMode === "custom" && draft.potion) set.potion = draft.potion;
         if (rt === "elite" && draft.relic) set.relic = draft.relic;
@@ -1663,21 +2043,32 @@
           set.secondBoss = draft.secondBoss;
         }
         if (act.act !== 3) {
-          if (draft.cards.length) set.cards = [...draft.cards];
+          if (cardSlotsFilledCount(draft.cards) > 0) set.cards = normalizeCardSlots(draft.cards);
           if (draft.potionMode === "none") set.clearPotion = true;
           else if (draft.potionMode === "custom" && draft.potion) set.potion = draft.potion;
         }
       } else if (rt === "unknown") {
-        if (draft.event) set.event = draft.event;
-      } else if (rt === "shop") {
-        const hasAny = ["cards", "relics", "potions"].some(k => draft.shop[k].some(Boolean));
-        if (hasAny) {
-          set.shop = {
-            cards: draft.shop.cards.map(x => x ? { id: x.id, price: x.price } : null),
-            relics: draft.shop.relics.map(x => x ? { id: x.id, price: x.price } : null),
-            potions: draft.shop.potions.map(x => x ? { id: x.id, price: x.price } : null),
-          };
+        const sub = draft.unknownOutcome || "default";
+        if (sub !== "default") set.unknownOutcome = sub;
+        if (sub === "default" || sub === "event") {
+          if (draft.event) set.event = draft.event;
+        } else if (sub === "monster") {
+          if (draft.encounter) set.encounter = draft.encounter;
+          if (cardSlotsFilledCount(draft.cards) > 0) set.cards = normalizeCardSlots(draft.cards);
+          if (draft.potionMode === "none") set.clearPotion = true;
+          else if (draft.potionMode === "custom" && draft.potion) set.potion = draft.potion;
+          if (draft.event) set.event = draft.event;
+        } else if (sub === "shop") {
+          const shopObj = serializeShop(draft.shop);
+          if (shopObj) set.shop = shopObj;
+        } else if (sub === "treasure") {
+          if (draft.relic) set.relic = draft.relic;
         }
+      } else if (rt === "shop") {
+        const shopObj = serializeShop(draft.shop);
+        if (shopObj) set.shop = shopObj;
+      } else if (rt === "treasure") {
+        if (draft.relic) set.relic = draft.relic;
       } else if (rt === "ancient") {
         const hasSlots = draft.ancientSlots.some(Boolean);
         if (draft.ancient && (draft.ancient !== act.ancient || hasSlots)) {

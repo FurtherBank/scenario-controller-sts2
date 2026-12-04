@@ -107,7 +107,8 @@ public sealed class ScenarioRuntime
             if (result != null)
             {
                 cardEntries[i].CalcCost();
-                SetPrivateField(cardEntries[i], "_cost", plannedCard!.Price);
+                if (plannedCard!.Price is { } customCardPrice)
+                    SetPrivateField(cardEntries[i], "_cost", customCardPrice);
             }
         }
 
@@ -122,7 +123,8 @@ public sealed class ScenarioRuntime
             if (model != null)
             {
                 relicEntries[i].CalcCost();
-                SetPrivateField(relicEntries[i], "_cost", plannedRelic!.Price);
+                if (plannedRelic!.Price is { } customRelicPrice)
+                    SetPrivateField(relicEntries[i], "_cost", customRelicPrice);
             }
         }
 
@@ -137,7 +139,8 @@ public sealed class ScenarioRuntime
             if (model != null)
             {
                 potionEntries[i].CalcCost();
-                SetPrivateField(potionEntries[i], "_cost", plannedPotion!.Price);
+                if (plannedPotion!.Price is { } customPotionPrice)
+                    SetPrivateField(potionEntries[i], "_cost", customPotionPrice);
             }
         }
         MainFile.Logger.Info("Applied shop plan.");
