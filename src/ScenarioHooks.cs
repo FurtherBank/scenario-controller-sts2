@@ -224,7 +224,7 @@ public sealed class ScenarioHooks : AbstractModel
         try
         {
         if (plan.Dolls is { Count: > 0 })
-            SetCollectionMember(eventModel, ["_dolls", "dolls"], BuildModels<RelicModel>(plan.Dolls), "dolls");
+            SetDollChoices(eventModel, plan.Dolls);
         if (!string.IsNullOrWhiteSpace(plan.TinkerTimeType))
             SetEnumMember(eventModel, ["_tinkerTimeType", "TinkerTimeType", "_chosenCardType", "ChosenCardType", "_cardType"], plan.TinkerTimeType, "TinkerTimeType");
         if (plan.TinkerTimeRiders is { Count: > 0 })
@@ -232,7 +232,7 @@ public sealed class ScenarioHooks : AbstractModel
         if (!string.IsNullOrWhiteSpace(plan.TrialCase))
             SetScalarMember(eventModel, ["_trialStoryKey", "TrialStoryKey"], plan.TrialCase, "TrialCase");
         if (!string.IsNullOrWhiteSpace(plan.MuseumExhibit))
-            SetScalarMember(eventModel, ["_museumExhibit", "_exhibit", "_exhibitKey", "MuseumExhibit"], plan.MuseumExhibit, "MuseumExhibit");
+            SetRelicMember(eventModel, ["_offeredRelic", "OfferedRelic"], plan.MuseumExhibit, "MuseumExhibit");
         if (plan.Relics is { Count: > 0 })
             SetCollectionMembersByName(eventModel, BuildModels<RelicModel>(plan.Relics), ["relic", "doll", "exhibit"], "relic pool");
         if (plan.Cards is { Count: > 0 })
@@ -247,6 +247,30 @@ public sealed class ScenarioHooks : AbstractModel
         {
             MainFile.Logger.Warn($"Event randomization for {eventName} was skipped: {ex.Message}");
         }
+    }
+
+    private static void SetDollChoices(object eventModel, IReadOnlyList<string> ids)
+    {
+        var field = eventModel.GetType().GetField("_dolls", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        if (field == null || !field.FieldType.IsArray) throw new MissingFieldException(eventModel.GetType().FullName, "_dolls");
+        var elementType = field.FieldType.GetElementType()!;
+        var choices = Array.CreateInstance(elementType, ids.Count);
+        for (var i = 0; i < ids.Count; i++)
+        {
+            var choice = Activator.CreateInstance(elementType, true)!;
+            var relicField = elementType.GetField("relic", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                ?? throw new MissingFieldException(elementType.FullName, "relic");
+            relicField.SetValue(choice, BuildModels<RelicModel>([ids[i]])[0]);
+            choices.SetValue(choice, i);
+        }
+        field.SetValue(eventModel, choices);
+        MainFile.Logger.Info($"Applied dolls on {eventModel.GetType().Name}._dolls.");
+    }
+
+    private static void SetRelicMember(object target, string[] names, string id, string label)
+    {
+        var relic = BuildModels<RelicModel>([id])[0];
+        SetMember(target, names, member => member.IsAssignableFrom(relic.GetType()) ? relic : null, label);
     }
 
     private static void ApplyRelicRandomization(object relic, ScenarioEventRandomization plan)
@@ -585,6 +609,46 @@ public sealed class ScenarioHooks : AbstractModel
         {
             var plan = MainFile.Runtime.ActiveEventRandomization;
             if (plan != null) ApplyRelicRandomization(__instance, plan);
+        }
+    }
+
+
+    [HarmonyPatch]
+    private static class EventChoiceRandomizationPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            var type = AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Events.TinkerTime");
+            var method = type?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .FirstOrDefault(candidate => candidate.Name == "RiderChosen");
+            if (method != null) yield return method;
+        }
+
+        private static void Prefix(object[] __args)
+        {
+            var riders = MainFile.Runtime.ActiveEventRandomization?.TinkerTimeRiders;
+            if (riders is not { Count: > 0 } || __args.Length == 0 || __args[0] == null) return;
+            var enumType = __args[0].GetType();
+            __args[0] = Enum.Parse(enumType, riders[0], true);
+        }
+    }
+
+    [HarmonyPatch]
+    private static class NeowsBonesRelicPoolPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            var type = AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Relics.NeowsBones");
+            var method = type?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .FirstOrDefault(candidate => candidate.Name == "GetValidRelics");
+            if (method != null) yield return method;
+        }
+
+        private static void Postfix(ref IEnumerable<RelicModel> __result)
+        {
+            var relics = MainFile.Runtime.ActiveEventRandomization?.Relics;
+            if (relics is { Count: > 0 })
+                __result = BuildModels<RelicModel>(relics);
         }
     }
 
