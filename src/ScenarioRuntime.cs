@@ -23,6 +23,9 @@ public sealed class ScenarioRuntime
     public ScenarioEngine Engine { get; }
     public int CurrentAct { get; private set; } = 1;
     public int CurrentFloor { get; private set; }
+    public ScenarioEventRandomization? ActiveEventRandomization { get; private set; }
+
+    public void SetActiveEventRandomization(ScenarioEventRandomization? value) => ActiveEventRandomization = value;
 
     public ScenarioRuntime(ScenarioStore store)
     {

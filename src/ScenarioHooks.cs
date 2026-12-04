@@ -159,6 +159,8 @@ public sealed class ScenarioHooks : AbstractModel
             VisitIndex = MainFile.Runtime.Engine.CurrentVisit(roomType)
         };
         var decision = PeekCoordinateAware(context);
+        if (decision?.Set.EventRandomization != null)
+            MainFile.Runtime.SetActiveEventRandomization(decision.Set.EventRandomization);
         var encounterId = decision?.Set.Encounter ?? (roomType == "boss" ? decision?.Set.Boss : null);
         if (encounterId is { Length: > 0 } && room is CombatRoom combatRoom)
         {
@@ -170,7 +172,9 @@ public sealed class ScenarioHooks : AbstractModel
         if (decision?.Set.Event is { Length: > 0 } eventId && room is EventRoom eventRoom)
         {
             MainFile.Runtime.Engine.Resolve(context);
-            ReplaceEvent(eventRoom, eventId);
+            var replacement = ReplaceEvent(eventRoom, eventId);
+            ApplyEventRandomization(replacement, decision.Set.EventRandomization);
+            MainFile.Runtime.SetActiveEventRandomization(decision.Set.EventRandomization);
             MainFile.Logger.Info($"Applied event '{eventId}' at visit {context.VisitIndex}.");
         }
         return Task.CompletedTask;
@@ -213,13 +217,135 @@ public sealed class ScenarioHooks : AbstractModel
         return new ScenarioMapCoordinate(row, column);
     }
 
-    private static void ReplaceEvent(EventRoom room, string eventId)
+    private static void ApplyEventRandomization(EventModel eventModel, ScenarioEventRandomization? plan)
+    {
+        if (plan == null) return;
+        var eventName = eventModel.GetType().Name;
+        try
+        {
+        if (plan.Dolls is { Count: > 0 })
+            SetCollectionMember(eventModel, ["_dolls", "dolls"], BuildModels<RelicModel>(plan.Dolls), "dolls");
+        if (!string.IsNullOrWhiteSpace(plan.TinkerTimeType))
+            SetEnumMember(eventModel, ["_tinkerTimeType", "TinkerTimeType", "_chosenCardType", "ChosenCardType", "_cardType"], plan.TinkerTimeType, "TinkerTimeType");
+        if (plan.TinkerTimeRiders is { Count: > 0 })
+            SetEnumPoolMember(eventModel, ["_tinkerTimeRider", "TinkerTimeRider"], plan.TinkerTimeRiders, "TinkerTimeRider");
+        if (!string.IsNullOrWhiteSpace(plan.TrialCase))
+            SetScalarMember(eventModel, ["_trialStoryKey", "TrialStoryKey"], plan.TrialCase, "TrialCase");
+        if (!string.IsNullOrWhiteSpace(plan.MuseumExhibit))
+            SetScalarMember(eventModel, ["_museumExhibit", "_exhibit", "_exhibitKey", "MuseumExhibit"], plan.MuseumExhibit, "MuseumExhibit");
+        if (plan.Relics is { Count: > 0 })
+            SetCollectionMembersByName(eventModel, BuildModels<RelicModel>(plan.Relics), ["relic", "doll", "exhibit"], "relic pool");
+        if (plan.Cards is { Count: > 0 })
+            SetCollectionMembersByName(eventModel, BuildModels<CardModel>(plan.Cards), ["card", "power"], "card pool");
+        if (plan.Potions is { Count: > 0 })
+            SetCollectionMembersByName(eventModel, BuildModels<PotionModel>(plan.Potions), ["potion"], "potion pool");
+        if (plan.Curses is { Count: > 0 })
+            SetCollectionMembersByName(eventModel, BuildModels<CardModel>(plan.Curses), ["curse"], "curse pool");
+            MainFile.Logger.Info($"Applied event randomization for {eventName}.");
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn($"Event randomization for {eventName} was skipped: {ex.Message}");
+        }
+    }
+
+    private static void ApplyRelicRandomization(object relic, ScenarioEventRandomization plan)
+    {
+        var typeName = relic.GetType().Name;
+        try
+        {
+        if (plan.Relics is { Count: > 0 } && typeName is "ToyBox" or "SmallCapsule" or "LargeCapsule")
+        {
+            SetCollectionMembersByName(relic, BuildModels<RelicModel>(plan.Relics), ["relic", "option", "pool"], "relic pool");
+            SetScalarMember(relic, ["SmallCapsuleOption", "LargeCapsuleOption", "RelicOption"], plan.Relics[0], "relic option");
+        }
+            if (plan.Curses is { Count: > 0 } && typeName == "NeowsBones")
+                SetCollectionMembersByName(relic, BuildModels<CardModel>(plan.Curses), ["card", "curse", "pool"], "curse pool");
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn($"Special relic randomization for {typeName} was skipped: {ex.Message}");
+        }
+    }
+
+    private static List<T> BuildModels<T>(IEnumerable<string> ids) where T : AbstractModel
+    {
+        return ids.Select(id => ModelDb.GetById<T>(new ModelId(ModelId.SlugifyCategory<T>(), id.ToUpperInvariant())).ToMutable()).ToList();
+    }
+
+    private static void SetEnumPoolMember(object target, string[] names, IEnumerable<string> values, string label)
+    {
+        var value = values.FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(value)) SetEnumMember(target, names, value, label);
+    }
+
+    private static void SetEnumMember(object target, string[] names, string value, string label) =>
+        SetMember(target, names, member => member.IsEnum ? Enum.Parse(member, value, true) : null, label);
+
+    private static void SetScalarMember(object target, string[] names, string value, string label) =>
+        SetMember(target, names, member => member == typeof(string) ? value : member.IsEnum ? Enum.Parse(member, value, true) : null, label);
+
+    private static void SetCollectionMember<T>(object target, string[] names, List<T> values, string label) where T : AbstractModel =>
+        SetMember(target, names, member => ConvertCollection(member, values), label);
+
+    private static void SetCollectionMembersByName<T>(object target, List<T> values, string[] nameParts, string label) where T : AbstractModel
+    {
+        var type = target.GetType();
+        foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+        {
+            if (!nameParts.Any(part => field.Name.Contains(part, StringComparison.OrdinalIgnoreCase))) continue;
+            var converted = ConvertCollection(field.FieldType, values);
+            if (converted != null) field.SetValue(target, converted);
+        }
+        foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+        {
+            if (!property.CanWrite || !nameParts.Any(part => property.Name.Contains(part, StringComparison.OrdinalIgnoreCase))) continue;
+            var converted = ConvertCollection(property.PropertyType, values);
+            if (converted != null) property.SetValue(target, converted);
+        }
+        MainFile.Logger.Info($"Applied {label} on {type.Name}.");
+    }
+
+    private static void SetMember(object target, IEnumerable<string> names, Func<Type, object?> convert, string label)
+    {
+        var type = target.GetType();
+        foreach (var name in names)
+        {
+            var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            if (field != null)
+            {
+                var value = convert(field.FieldType);
+                if (value != null) { field.SetValue(target, value); MainFile.Logger.Info($"Applied {label} on {type.Name}.{name}."); return; }
+            }
+            var property = type.GetProperty(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            if (property?.CanWrite == true)
+            {
+                var value = convert(property.PropertyType);
+                if (value != null) { property.SetValue(target, value); MainFile.Logger.Info($"Applied {label} on {type.Name}.{name}."); return; }
+            }
+        }
+        MainFile.Logger.Warn($"Could not apply {label}: no writable member found on {type.Name}.");
+    }
+
+    private static object? ConvertCollection<T>(Type targetType, List<T> values)
+    {
+        if (targetType.IsArray && targetType.GetElementType()?.IsAssignableFrom(typeof(T)) == true)
+            return values.ToArray();
+        if (targetType.IsAssignableFrom(values.GetType())) return values;
+        if (targetType.IsGenericType && targetType.GetGenericArguments()[0].IsAssignableFrom(typeof(T)))
+            return values;
+        return null;
+    }
+
+    private static EventModel ReplaceEvent(EventRoom room, string eventId)
     {
         var canonical = ModelDb.GetById<EventModel>(new ModelId(
             ModelId.SlugifyCategory<EventModel>(), eventId.ToUpperInvariant()));
         var field = room.GetType().GetField("<CanonicalEvent>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new MissingFieldException(room.GetType().FullName, "<CanonicalEvent>k__BackingField");
-        field.SetValue(room, canonical);
+        var replacement = canonical.ToMutable();
+        field.SetValue(room, replacement);
+        return replacement;
     }
 
     private static void ReplaceEncounter(CombatRoom room, string encounterId)
@@ -256,6 +382,8 @@ public sealed class ScenarioHooks : AbstractModel
 
         var replacement = ModelDb.GetById<EventModel>(new ModelId(
             ModelId.SlugifyCategory<EventModel>(), eventId.ToUpperInvariant())).ToMutable();
+        ApplyEventRandomization(replacement, decision.Set.EventRandomization);
+        MainFile.Runtime.SetActiveEventRandomization(decision.Set.EventRandomization);
         MainFile.Logger.Info($"Applied event '{eventId}'.");
         return replacement;
     }
@@ -427,6 +555,34 @@ public sealed class ScenarioHooks : AbstractModel
     {
         private static void Postfix(MerchantInventory __instance) => MainFile.Runtime.ApplyShop(__instance);
     }
+
+    [HarmonyPatch]
+    private static class SpecialRelicRandomizationPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            foreach (var typeName in new[]
+            {
+                "MegaCrit.Sts2.Core.Models.Relics.ToyBox",
+                "MegaCrit.Sts2.Core.Models.Relics.NeowsBones",
+                "MegaCrit.Sts2.Core.Models.Relics.SmallCapsule",
+                "MegaCrit.Sts2.Core.Models.Relics.LargeCapsule"
+            })
+            {
+                var type = AccessTools.TypeByName(typeName);
+                var method = type?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    .FirstOrDefault(candidate => candidate.Name == "AfterObtained");
+                if (method != null) yield return method;
+            }
+        }
+
+        private static void Prefix(object __instance)
+        {
+            var plan = MainFile.Runtime.ActiveEventRandomization;
+            if (plan != null) ApplyRelicRandomization(__instance, plan);
+        }
+    }
+
 }
 
 internal readonly record struct ScenarioMapCoordinate(int Row, int Column);
