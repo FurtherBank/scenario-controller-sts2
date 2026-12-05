@@ -13,6 +13,7 @@ internal sealed class RandomizationScope
     public Queue<string> Potions { get; }
     public Queue<string> Curses { get; }
     public ScenarioEventRandomization? EventPlan { get; }
+    public Queue<List<string?>?> PhilosopherRewardSlots { get; } = new();
 
     private RandomizationScope(
         string sourceId,
@@ -41,6 +42,44 @@ internal sealed class RandomizationScope
     public bool TryDequeueRelic(out string relicId) => TryDequeue(Relics, out relicId);
     public bool TryDequeueCard(out string cardId) => TryDequeue(Cards, out cardId);
     public bool TryDequeuePotion(out string potionId) => TryDequeue(Potions, out potionId);
+
+    public bool TryEnqueuePhilosopherRewards(string colorKey)
+    {
+        PhilosopherRewardSlots.Clear();
+        var map = EventPlan?.PhilosopherCards;
+        if (map == null || map.Count == 0 || string.IsNullOrWhiteSpace(colorKey))
+            return false;
+
+        PhilosopherColorCards? plan = null;
+        if (!map.TryGetValue(colorKey, out plan))
+        {
+            foreach (var (k, v) in map)
+            {
+                if (string.Equals(k, colorKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    plan = v;
+                    break;
+                }
+            }
+        }
+        if (plan == null) return false;
+
+        PhilosopherRewardSlots.Enqueue(plan.Common);
+        PhilosopherRewardSlots.Enqueue(plan.Uncommon);
+        PhilosopherRewardSlots.Enqueue(plan.Rare);
+        return true;
+    }
+
+    public bool TryDequeuePhilosopherReward(out List<string?>? slots)
+    {
+        if (PhilosopherRewardSlots.Count > 0)
+        {
+            slots = PhilosopherRewardSlots.Dequeue();
+            return true;
+        }
+        slots = null;
+        return false;
+    }
 
     public List<string> DrainCurses()
     {

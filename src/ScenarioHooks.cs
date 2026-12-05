@@ -536,6 +536,34 @@ public sealed class ScenarioHooks : AbstractModel
         List<CardCreationResult> cardRewardOptions,
         CardCreationOptions creationOptions)
     {
+        if (RandomizationScopeContext.Current is { } activeScope &&
+            activeScope.TryDequeuePhilosopherReward(out var philosopherSlots))
+        {
+            if (philosopherSlots is { Count: > 0 } && philosopherSlots.Any(id => !string.IsNullOrWhiteSpace(id)))
+            {
+                var modified = false;
+                for (var index = 0; index < philosopherSlots.Count; index++)
+                {
+                    var slotCardId = philosopherSlots[index];
+                    if (string.IsNullOrWhiteSpace(slotCardId)) continue;
+                    if (!TryGetCanonicalModel<CardModel>(slotCardId, out var scopedCanonical)) continue;
+                    var created = new CardCreationResult(player.RunState.CreateCard(scopedCanonical, player));
+                    if (index < cardRewardOptions.Count)
+                        cardRewardOptions[index] = created;
+                    else
+                        cardRewardOptions.Add(created);
+                    modified = true;
+                }
+                if (modified)
+                {
+                    MainFile.Logger.Info(
+                        $"Applied ColorfulPhilosophers card reward override [{string.Join(", ", philosopherSlots.Select(c => c ?? "<vanilla>"))}].");
+                    return true;
+                }
+            }
+            return false;
+        }
+
         if (RandomizationScopeContext.Current is { Cards.Count: > 0 } scope)
         {
             var scopeModified = false;
@@ -1338,6 +1366,113 @@ public sealed class ScenarioHooks : AbstractModel
             {
                 MainFile.Logger.Warn($"TinkerTimeChooseRiderEffectPatch failed: {ex.Message}");
                 return true;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(ColorfulPhilosophers), "GenerateInitialOptions")]
+    private static class ColorfulPhilosophersGenerateOptionsPatch
+    {
+        private static readonly PropertyInfo? CardPoolColorOrderProp =
+            typeof(ColorfulPhilosophers).GetProperty("CardPoolColorOrder", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly MethodInfo? OfferRewardsMethod =
+            typeof(ColorfulPhilosophers).GetMethod("OfferRewards", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [typeof(CardPoolModel)], null);
+
+        private static void Postfix(ColorfulPhilosophers __instance, ref IReadOnlyList<EventOption> __result)
+        {
+            try
+            {
+                var scope = RandomizationScopeContext.TryGetEventScope(__instance, out var bound)
+                    ? bound
+                    : RandomizationScopeContext.Current;
+                var desiredColors = scope?.EventPlan?.PhilosopherColors;
+                if (desiredColors == null || desiredColors.Count == 0 || __result == null) return;
+                if (CardPoolColorOrderProp?.GetValue(__instance) is not IEnumerable<CardPoolModel> allPools || OfferRewardsMethod == null)
+                    return;
+
+                var ownerPool = __instance.Owner?.Character?.CardPool;
+                var poolsByKey = new Dictionary<string, CardPoolModel>(StringComparer.OrdinalIgnoreCase);
+                foreach (var pool in allPools)
+                {
+                    if (pool == null || ReferenceEquals(pool, ownerPool)) continue;
+                    if (!string.IsNullOrWhiteSpace(pool.EnergyColorName))
+                        poolsByKey[pool.EnergyColorName.Trim().ToUpperInvariant()] = pool;
+                }
+
+                var existingByKey = new Dictionary<string, EventOption>(StringComparer.OrdinalIgnoreCase);
+                foreach (var opt in __result)
+                {
+                    if (opt == null || string.IsNullOrWhiteSpace(opt.TextKey)) continue;
+                    var suffix = opt.TextKey.Split('.').LastOrDefault()?.ToUpperInvariant();
+                    if (!string.IsNullOrEmpty(suffix))
+                        existingByKey[suffix] = opt;
+                }
+
+                var ordered = new List<EventOption>();
+                var usedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var rawColor in desiredColors)
+                {
+                    if (string.IsNullOrWhiteSpace(rawColor)) continue;
+                    var key = rawColor.Trim().ToUpperInvariant();
+                    if (!usedKeys.Add(key)) continue;
+
+                    if (existingByKey.TryGetValue(key, out var existingOpt))
+                    {
+                        ordered.Add(existingOpt);
+                    }
+                    else if (poolsByKey.TryGetValue(key, out var pool))
+                    {
+                        var capturedPool = pool;
+                        Func<Task> onChosen = () => (Task)OfferRewardsMethod.Invoke(__instance, [capturedPool])!;
+                        var optKey = $"COLORFUL_PHILOSOPHERS.pages.INITIAL.options.{key}";
+                        ordered.Add(new EventOption(__instance, onChosen, optKey, Array.Empty<IHoverTip>()));
+                    }
+                    if (ordered.Count >= 3) break;
+                }
+
+                if (ordered.Count == 0) return;
+
+                foreach (var opt in __result)
+                {
+                    if (ordered.Count >= 3) break;
+                    var suffix = opt?.TextKey?.Split('.').LastOrDefault()?.ToUpperInvariant();
+                    if (opt != null && !string.IsNullOrEmpty(suffix) && usedKeys.Add(suffix))
+                        ordered.Add(opt);
+                }
+
+                __result = ordered;
+                MainFile.Logger.Info(
+                    $"Applied ColorfulPhilosophers colors [{string.Join(", ", ordered.Select(o => o.TextKey.Split('.').LastOrDefault()))}].");
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"ColorfulPhilosophersGenerateOptionsPatch fallback: {ex.Message}");
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(ColorfulPhilosophers), "OfferRewards", [typeof(CardPoolModel)])]
+    private static class ColorfulPhilosophersOfferRewardsPatch
+    {
+        private static void Prefix(ColorfulPhilosophers __instance, CardPoolModel pool)
+        {
+            try
+            {
+                if (pool == null) return;
+                var scope = RandomizationScopeContext.TryGetEventScope(__instance, out var bound)
+                    ? bound
+                    : RandomizationScopeContext.Current;
+                if (scope == null) return;
+                var colorKey = pool.EnergyColorName?.Trim().ToUpperInvariant() ?? "";
+                if (scope.TryEnqueuePhilosopherRewards(colorKey))
+                {
+                    MainFile.Logger.Info($"Queued ColorfulPhilosophers card rewards for color '{colorKey}'.");
+                }
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"ColorfulPhilosophersOfferRewardsPatch skipped: {ex.Message}");
             }
         }
     }

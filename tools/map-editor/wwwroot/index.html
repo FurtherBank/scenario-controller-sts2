@@ -704,6 +704,128 @@
       margin: 8px 0 0;
     }
     .slot-title-row h4 { margin: 0; }
+    .event-info-card {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.3fr);
+      gap: 14px;
+      padding: 14px;
+      margin: 10px 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      background: linear-gradient(135deg, rgba(24, 30, 38, 0.92), rgba(18, 22, 28, 0.96));
+    }
+    @media (max-width: 860px) {
+      .event-info-card { grid-template-columns: 1fr; }
+    }
+    .event-info-story {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .event-info-story .event-info-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .event-info-story p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #d7dde6;
+      white-space: pre-line;
+    }
+    .event-info-note {
+      font-size: 12px;
+      color: #e2c278;
+      background: rgba(212, 168, 83, 0.1);
+      border: 1px solid rgba(212, 168, 83, 0.24);
+      border-radius: 6px;
+      padding: 6px 8px;
+      line-height: 1.45;
+    }
+    .event-info-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .event-info-opt {
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(45, 76, 86, 0.32);
+      border: 1px solid rgba(114, 166, 178, 0.28);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .event-info-opt strong {
+      color: #f0d799;
+      margin-right: 6px;
+    }
+    .event-info-opt .opt-page {
+      font-size: 11px;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .event-info-opt .opt-desc {
+      color: #e1e8ee;
+      margin-top: 2px;
+    }
+    .phil-color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .phil-tier-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .phil-tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .phil-slots-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .phil-slot-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+    }
+    .phil-slot-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(212, 168, 83, 0.35);
+    }
+    .phil-slot-btn.filled {
+      border-color: rgba(114, 196, 146, 0.55);
+    }
+    .phil-picker-panel {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 168, 83, 0.35);
+      background: rgba(17, 20, 25, 0.9);
+    }
   </style>
 </head>
 <body>
@@ -724,6 +846,7 @@
     <div class="topbar-actions">
       <button type="button" id="importButton">导入剧本</button>
       <input id="importInput" type="file" accept="application/json,.json" hidden>
+      <button type="button" id="resetDraftButton" title="清空当前编排内容与浏览器本地缓存">重置草稿</button>
       <button type="button" id="download" class="primary">导出 active.json</button>
     </div>
   </header>
@@ -931,6 +1054,7 @@
     const state = {
       map: null,
       catalog: null,
+      eventDetails: {},
       act: 0,
       selected: null,
       steps: [],
@@ -953,11 +1077,75 @@
       randSubTab: "events",
       randSelectedStepId: null,
       randSelectedSpecialRelic: "TOY_BOX",
+      randPhilosopherColorTab: null,
+      randPhilosopherFocus: null,
       randCreatorOpen: false,
       randAddRelicOpen: false,
       randNeowOnlyFilter: true,
       randNotice: null,
+      restoringDraft: false,
     };
+
+    const LOCAL_DRAFT_STORAGE_KEY = "sts2.scenarioEditor.draft.v1";
+
+    function readLocalDraft() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_DRAFT_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function persistLocalDraft() {
+      if (state.restoringDraft || !state.map) return;
+      try {
+        const actObj = state.map.acts?.[state.act];
+        const payload = {
+          version: 1,
+          seed: state.loadedSeed || seedInputEl.value.trim(),
+          ascension: state.loadedAscension ?? normalizeAscension(ascensionInputEl.value),
+          act: state.act,
+          selectedCoord: state.selected && actObj
+            ? { act: actObj.act, row: state.selected.row, column: state.selected.column }
+            : null,
+          steps: state.steps,
+          relicRandomization: state.relicRandomization,
+          transformQueues: state.transformQueues,
+          workspaceTab: state.workspaceTab,
+          randSubTab: state.randSubTab,
+          randSelectedStepId: state.randSelectedStepId,
+          randSelectedSpecialRelic: state.randSelectedSpecialRelic,
+          randPhilosopherColorTab: state.randPhilosopherColorTab,
+          savedAt: Date.now(),
+        };
+        window.localStorage.setItem(LOCAL_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // ignore storage quota or privacy-mode errors
+      }
+    }
+
+    function resetLocalDraft() {
+      if (!window.confirm("确定清空当前所有编排内容和本地缓存草稿吗？")) return;
+      try {
+        window.localStorage.removeItem(LOCAL_DRAFT_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      state.steps = [];
+      state.relicRandomization = {};
+      state.transformQueues = hydrateTransformQueues(null);
+      state.selected = null;
+      state.draft = null;
+      state.activePart = null;
+      state.randSelectedStepId = null;
+      state.randPhilosopherColorTab = null;
+      state.randPhilosopherFocus = null;
+      renderAll();
+    }
 
     const VALID_RANDOM_CURSES = [
       "CLUMSY", "DEBT", "DECAY", "DOUBT", "GUILTY",
@@ -967,6 +1155,21 @@
 
     const DOLL_RELIC_IDS = ["DAUGHTER_OF_THE_WIND", "MR_STRUGGLES", "BING_BONG"];
     const MUSEUM_EXHIBIT_IDS = ["OBSIDIAN_VICE", "THUMBSCREW", "TORMENTOUS_COLLAR"];
+    const PHILOSOPHER_COLORS = [
+      { id: "IRONCLAD", pool: "ironclad", label: "红色 · 铁甲战士", dot: "#d9534f" },
+      { id: "SILENT", pool: "silent", label: "绿色 · 静默猎手", dot: "#5cb85c" },
+      { id: "DEFECT", pool: "defect", label: "蓝色 · 故障机器人", dot: "#4ea3e8" },
+      { id: "NECROBINDER", pool: "necrobinder", label: "粉色 · 亡灵契约师", dot: "#df7ab8" },
+      { id: "REGENT", pool: "regent", label: "橙色 · 储君", dot: "#e89843" },
+      { id: "FOOL", pool: "fool", label: "黄色 · 愚者", dot: "#e5c84b" },
+    ];
+    const PHILOSOPHER_COLOR_SET = new Set(PHILOSOPHER_COLORS.map(c => c.id));
+    const PHILOSOPHER_COLOR_MAP = Object.fromEntries(PHILOSOPHER_COLORS.map(c => [c.id, c]));
+    const PHILOSOPHER_TIERS = [
+      { key: "common", label: "第 1 次奖励 · 普通牌（3 选 1）", rarity: "common" },
+      { key: "uncommon", label: "第 2 次奖励 · 罕见牌（3 选 1）", rarity: "uncommon" },
+      { key: "rare", label: "第 3 次奖励 · 稀有牌（3 选 1）", rarity: "rare" },
+    ];
 
     const TINKER_TIME_TYPES = [
       { id: "ATTACK", label: "攻击牌", icon: "⚔️" },
@@ -1118,15 +1321,82 @@
       btn.addEventListener("click", () => {
         state.randSubTab = btn.dataset.subtab;
         renderRandomization();
+        persistLocalDraft();
       });
     });
     document.querySelector("#clearAllRand").addEventListener("click", clearAllRandomization);
+    document.querySelector("#resetDraftButton").addEventListener("click", resetLocalDraft);
     loadCatalog();
 
     async function loadCatalog() {
-      const response = await fetch("/api/catalog");
-      state.catalog = await response.json();
-      await loadMap();
+      state.restoringDraft = true;
+      const [catRes, detailRes] = await Promise.all([
+        fetch("/api/catalog"),
+        fetch("/assets/event-details.json").catch(() => null),
+      ]);
+      state.catalog = await catRes.json();
+      if (detailRes && detailRes.ok) {
+        try { state.eventDetails = await detailRes.json(); } catch { state.eventDetails = {}; }
+      }
+      const saved = readLocalDraft();
+      if (saved) {
+        if (typeof saved.seed === "string" && saved.seed.trim()) {
+          seedInputEl.value = saved.seed.trim();
+        }
+        if (typeof saved.ascension === "number" && Number.isInteger(saved.ascension)) {
+          ascensionInputEl.value = String(normalizeAscension(saved.ascension));
+        }
+      }
+      try {
+        await loadMap();
+        if (saved) {
+          if (Array.isArray(saved.steps)) {
+            state.steps = saved.steps.map(step => ({
+              id: step.id,
+              when: { ...step.when },
+              set: cloneStepSet(step.set),
+              ...(step.branches ? { branches: step.branches } : {}),
+            }));
+          }
+          if (saved.relicRandomization && typeof saved.relicRandomization === "object") {
+            state.relicRandomization = serializeRelicRandomizationMap(saved.relicRandomization) || {};
+          }
+          if (saved.transformQueues && typeof saved.transformQueues === "object") {
+            state.transformQueues = hydrateTransformQueues(saved.transformQueues);
+          }
+          if (typeof saved.act === "number" && state.map?.acts?.length) {
+            state.act = Math.max(0, Math.min(state.map.acts.length - 1, saved.act));
+          }
+          if (typeof saved.randSubTab === "string" && ["events", "relics", "transforms"].includes(saved.randSubTab)) {
+            state.randSubTab = saved.randSubTab;
+          }
+          if (typeof saved.randSelectedStepId === "string") {
+            state.randSelectedStepId = saved.randSelectedStepId;
+          }
+          if (typeof saved.randSelectedSpecialRelic === "string" && saved.randSelectedSpecialRelic) {
+            state.randSelectedSpecialRelic = saved.randSelectedSpecialRelic;
+          }
+          if (typeof saved.randPhilosopherColorTab === "string") {
+            state.randPhilosopherColorTab = saved.randPhilosopherColorTab;
+          }
+          hydrateRandomizationSelection();
+          if (saved.selectedCoord && state.map?.acts?.[state.act]) {
+            const currentActObj = state.map.acts[state.act];
+            const matched = (currentActObj.nodes || []).find(
+              n => n.row === saved.selectedCoord.row && n.column === saved.selectedCoord.column
+            );
+            if (matched) {
+              loadNodeIntoDraft(matched);
+            }
+          }
+          if (saved.workspaceTab === "randomization") {
+            switchWorkspaceTab("randomization");
+          }
+        }
+      } finally {
+        state.restoringDraft = false;
+      }
+      renderAll();
     }
 
     function normalizeAscension(raw) {
@@ -1392,6 +1662,7 @@
       renderEditor();
       renderRandomization();
       renderScenario();
+      persistLocalDraft();
     }
 
     function renderActs() {
@@ -2928,7 +3199,7 @@
     function cloneEventRandomization(raw) {
       if (!raw || typeof raw !== "object") return {};
       const out = {};
-      for (const key of ["relics", "cards", "potions", "curses", "dolls", "tinkerTimeCardTypes", "tinkerTimeRiders"]) {
+      for (const key of ["relics", "cards", "potions", "curses", "dolls", "tinkerTimeCardTypes", "tinkerTimeRiders", "philosopherColors"]) {
         if (Array.isArray(raw[key])) out[key] = raw[key].map(item => String(item).toUpperCase());
       }
       if (typeof raw.tinkerTimeType === "string" && raw.tinkerTimeType.trim()) {
@@ -2942,13 +3213,30 @@
       if (typeof raw.museumExhibit === "string" && raw.museumExhibit.trim()) {
         out.museumExhibit = raw.museumExhibit.trim().toUpperCase();
       }
+      if (raw.philosopherCards && typeof raw.philosopherCards === "object" && !Array.isArray(raw.philosopherCards)) {
+        const pcards = {};
+        for (const [ck, tiers] of Object.entries(raw.philosopherCards)) {
+          if (!tiers || typeof tiers !== "object") continue;
+          const upperColor = String(ck).trim().toUpperCase();
+          if (!PHILOSOPHER_COLOR_SET.has(upperColor)) continue;
+          const cleanTiers = {};
+          for (const { key } of PHILOSOPHER_TIERS) {
+            if (Array.isArray(tiers[key])) {
+              const slots = tiers[key].slice(0, 3).map(v => (typeof v === "string" && v.trim() ? v.trim().toUpperCase() : null));
+              if (slots.some(Boolean)) cleanTiers[key] = slots;
+            }
+          }
+          if (Object.keys(cleanTiers).length) pcards[upperColor] = cleanTiers;
+        }
+        if (Object.keys(pcards).length) out.philosopherCards = pcards;
+      }
       return out;
     }
 
     function serializeEventRandomization(raw) {
       if (!raw || typeof raw !== "object") return null;
       const out = {};
-      const arrayKeys = ["relics", "cards", "potions", "curses", "dolls", "tinkerTimeCardTypes", "tinkerTimeRiders"];
+      const arrayKeys = ["relics", "cards", "potions", "curses", "dolls", "tinkerTimeCardTypes", "tinkerTimeRiders", "philosopherColors"];
       for (const key of arrayKeys) {
         const arr = Array.isArray(raw[key])
           ? raw[key].map(x => String(x || "").trim().toUpperCase()).filter(Boolean)
@@ -2963,6 +3251,22 @@
       }
       if (typeof raw.museumExhibit === "string" && raw.museumExhibit.trim()) {
         out.museumExhibit = raw.museumExhibit.trim().toUpperCase();
+      }
+      if (raw.philosopherCards && typeof raw.philosopherCards === "object" && !Array.isArray(raw.philosopherCards)) {
+        const pcards = {};
+        for (const [ck, tiers] of Object.entries(raw.philosopherCards)) {
+          if (!tiers || typeof tiers !== "object") continue;
+          const upperColor = String(ck).trim().toUpperCase();
+          if (!PHILOSOPHER_COLOR_SET.has(upperColor)) continue;
+          const cleanTiers = {};
+          for (const { key } of PHILOSOPHER_TIERS) {
+            if (!Array.isArray(tiers[key])) continue;
+            const slots = tiers[key].slice(0, 3).map(v => (typeof v === "string" && v.trim() ? v.trim().toUpperCase() : null));
+            if (slots.some(Boolean)) cleanTiers[key] = slots;
+          }
+          if (Object.keys(cleanTiers).length) pcards[upperColor] = cleanTiers;
+        }
+        if (Object.keys(pcards).length) out.philosopherCards = pcards;
       }
       return Object.keys(out).length ? out : null;
     }
@@ -3124,7 +3428,7 @@
         errors.push("eventRandomization 必须是对象");
         return { errors, warnings, conflictRiders };
       }
-      const limits = { relics: 20, cards: 20, potions: 20, curses: 10, dolls: 3, tinkerTimeCardTypes: 2, tinkerTimeRiders: 6 };
+      const limits = { relics: 20, cards: 20, potions: 20, curses: 10, dolls: 3, tinkerTimeCardTypes: 2, tinkerTimeRiders: 6, philosopherColors: 3 };
       for (const [field, maxLen] of Object.entries(limits)) {
         if (raw[field] === undefined || raw[field] === null) continue;
         if (!Array.isArray(raw[field]) || raw[field].length > maxLen) {
@@ -3150,6 +3454,27 @@
       }
       if (raw.museumExhibit && !MUSEUM_EXHIBIT_IDS.includes(String(raw.museumExhibit).toUpperCase())) {
         errors.push(`酷刑博物馆展品 '${raw.museumExhibit}' 非法`);
+      }
+      if (Array.isArray(raw.philosopherColors)) {
+        const seen = new Set();
+        for (const color of raw.philosopherColors) {
+          const up = String(color).toUpperCase();
+          if (!PHILOSOPHER_COLOR_SET.has(up)) {
+            errors.push(`色彩哲学家颜色 '${color}' 非法`);
+          } else if (seen.has(up)) {
+            errors.push(`色彩哲学家颜色 '${color}' 重复`);
+          }
+          seen.add(up);
+        }
+      }
+      if (raw.philosopherCards && typeof raw.philosopherCards === "object") {
+        for (const [ck, tiers] of Object.entries(raw.philosopherCards)) {
+          if (!PHILOSOPHER_COLOR_SET.has(String(ck).toUpperCase())) {
+            errors.push(`色彩哲学家卡牌映射颜色 '${ck}' 非法`);
+          } else if (!tiers || typeof tiers !== "object") {
+            errors.push(`色彩哲学家卡牌映射 '${ck}' 必须是对象`);
+          }
+        }
       }
       const types = Array.isArray(raw.tinkerTimeCardTypes) && raw.tinkerTimeCardTypes.length
         ? raw.tinkerTimeCardTypes.map(t => String(t).toUpperCase())
@@ -3204,6 +3529,7 @@
       if (state.workspaceTab === "randomization") {
         renderRandomization();
       }
+      persistLocalDraft();
     }
 
     function clearAllRandomization() {
@@ -3407,7 +3733,7 @@
         const creator = document.createElement("div");
         creator.className = "inline-creator";
         const evSelect = document.createElement("select");
-        const featured = ["DOLL_ROOM", "TINKER_TIME", "TRIAL", "MUSEUM_OF_TORTURE", "THIS_OR_THAT", "TRASH_HEAP"];
+        const featured = ["DOLL_ROOM", "TINKER_TIME", "TRIAL", "MUSEUM_OF_TORTURE", "COLORFUL_PHILOSOPHERS", "THIS_OR_THAT", "TRASH_HEAP"];
         const sortedEvents = [...state.catalog.events].sort((a, b) => {
           const ai = featured.indexOf(a.id);
           const bi = featured.indexOf(b.id);
@@ -3572,6 +3898,12 @@
       if (er.tinkerTimeRiders?.length) summaryItems.push(`Rider: ${er.tinkerTimeRiders.length} 项`);
       if (er.trialCase) summaryItems.push(`审判: ${TRIAL_CASES.find(c => c.id === er.trialCase)?.label || er.trialCase}`);
       if (er.museumExhibit) summaryItems.push(`展品: ${displayName("relics", er.museumExhibit)}`);
+      if (er.philosopherColors?.length) {
+        summaryItems.push(`颜色: ${er.philosopherColors.map(c => PHILOSOPHER_COLOR_MAP[c]?.label.split(" · ")[0] || c).join(" / ")}`);
+      }
+      if (er.philosopherCards && Object.keys(er.philosopherCards).length) {
+        summaryItems.push(`定制色彩牌: ${Object.keys(er.philosopherCards).length} 色`);
+      }
       if (er.relics?.length) summaryItems.push(`随机遗物: ${er.relics.length} 项`);
       if (er.cards?.length) summaryItems.push(`随机卡牌: ${er.cards.length} 项`);
       if (er.potions?.length) summaryItems.push(`随机药水: ${er.potions.length} 项`);
@@ -3591,12 +3923,17 @@
       }
       host.append(strip);
 
+      // Event content reference card (visible for all events)
+      if (eventId) {
+        renderEventInfoCard(host, eventId);
+      }
+
       // Event selector when event is not specified
       if (!eventId) {
         const hintBox = document.createElement("div");
         hintBox.className = "alert-box info";
         const msg = document.createElement("span");
-        msg.textContent = "尚未指定具体事件，当前仅开放通用随机候选池；如需配置玩偶室、打造时间、审判或酷刑博物馆，请先指定对应事件：";
+        msg.textContent = "尚未指定具体事件，当前仅开放通用随机候选池；如需查看事件说明或配置玩偶室、打造时间、审判、酷刑博物馆、色彩哲学家，请先指定对应事件：";
         const quickSelect = document.createElement("select");
         quickSelect.append(
           new Option("快速指定专属事件...", ""),
@@ -3604,6 +3941,7 @@
           new Option("打造时间 (TINKER_TIME)", "TINKER_TIME"),
           new Option("审判 (TRIAL)", "TRIAL"),
           new Option("酷刑博物馆 (MUSEUM_OF_TORTURE)", "MUSEUM_OF_TORTURE"),
+          new Option("色彩哲学家 (COLORFUL_PHILOSOPHERS)", "COLORFUL_PHILOSOPHERS"),
           new Option("这个还是那个？ (THIS_OR_THAT)", "THIS_OR_THAT"),
         );
         quickSelect.onchange = () => {
@@ -3630,6 +3968,8 @@
         renderTrialControls(host, er, mutateActive);
       } else if (eventId === "MUSEUM_OF_TORTURE") {
         renderMuseumControls(host, er, mutateActive);
+      } else if (eventId === "COLORFUL_PHILOSOPHERS") {
+        renderColorfulPhilosophersControls(host, er, mutateActive);
       }
 
       // 4 General candidate pools
@@ -4006,6 +4346,346 @@
           else delete obj.curses;
         }),
       }));
+      host.append(sec);
+    }
+
+    function renderEventInfoCard(host, eventId) {
+      const detail = state.eventDetails?.[eventId];
+      if (!detail) return;
+
+      const card = document.createElement("div");
+      card.className = "event-info-card";
+
+      const left = document.createElement("div");
+      left.className = "event-info-story";
+      const head = document.createElement("div");
+      head.className = "event-info-head";
+      const title = document.createElement("strong");
+      title.style.color = "var(--accent)";
+      title.style.fontSize = "14px";
+      title.textContent = `📖 ${detail.name}（${detail.id}）`;
+      head.append(title);
+      if (Array.isArray(detail.acts) && detail.acts.length) {
+        const actBadge = document.createElement("span");
+        actBadge.className = "badge";
+        actBadge.textContent = `第 ${detail.acts.join(" / ")} 幕`;
+        head.append(actBadge);
+      }
+      left.append(head);
+
+      if (detail.description) {
+        const p = document.createElement("p");
+        p.textContent = detail.description;
+        left.append(p);
+      }
+      if (Array.isArray(detail.notes)) {
+        for (const n of detail.notes) {
+          const noteEl = document.createElement("div");
+          noteEl.className = "event-info-note";
+          noteEl.textContent = `• ${n}`;
+          left.append(noteEl);
+        }
+      }
+
+      const right = document.createElement("div");
+      right.className = "event-info-options";
+      const opts = Array.isArray(detail.options) ? detail.options : [];
+      if (!opts.length) {
+        const empty = document.createElement("div");
+        empty.className = "event-info-opt";
+        empty.textContent = "该事件为多阶段或特殊交互事件。";
+        right.append(empty);
+      } else {
+        for (const opt of opts) {
+          const row = document.createElement("div");
+          row.className = "event-info-opt";
+          const line = document.createElement("div");
+          if (opt.page && opt.page !== "INITIAL" && opt.page !== "ALL") {
+            const pg = document.createElement("span");
+            pg.className = "opt-page";
+            pg.textContent = `[${opt.page}]`;
+            line.append(pg);
+          }
+          const nameEl = document.createElement("strong");
+          nameEl.textContent = opt.title || opt.option;
+          line.append(nameEl);
+          row.append(line);
+          if (opt.description) {
+            const descEl = document.createElement("div");
+            descEl.className = "opt-desc";
+            descEl.textContent = opt.description;
+            row.append(descEl);
+          }
+          right.append(row);
+        }
+      }
+
+      card.append(left, right);
+      host.append(card);
+    }
+
+    function renderColorfulPhilosophersControls(host, er, mutateActive) {
+      const sec = document.createElement("div");
+      sec.className = "rand-section";
+      const head = document.createElement("div");
+      head.className = "rand-section-head";
+      head.innerHTML = `<div><strong>🎨 色彩哲学家（COLORFUL_PHILOSOPHERS）· 指定 3 个颜色与对应 3 组卡牌奖励</strong> <span class="badge">事件专属机制</span></div>`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "chip-btn";
+      clearBtn.textContent = "清空恢复原版";
+      const hasAny = (er.philosopherColors?.length > 0) || (er.philosopherCards && Object.keys(er.philosopherCards).length > 0);
+      clearBtn.disabled = !hasAny;
+      clearBtn.onclick = () => mutateActive(obj => {
+        delete obj.philosopherColors;
+        delete obj.philosopherCards;
+      });
+      head.append(clearBtn);
+      sec.append(head);
+
+      const selectedColors = er.philosopherColors || [];
+      sec.append(note("步骤 1：点选最多 3 个其他角色的颜色（按选择顺序展示；自动跳过当前角色自身颜色，不足 3 项由原版随机补齐）。"));
+
+      const colorGrid = document.createElement("div");
+      colorGrid.className = "phil-color-grid";
+      for (const c of PHILOSOPHER_COLORS) {
+        const idx = selectedColors.indexOf(c.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-card" + (idx >= 0 ? " selected" : "");
+        const cardCount = Object.values(er.philosopherCards?.[c.id] || {}).reduce(
+          (sum, arr) => sum + (Array.isArray(arr) ? arr.filter(Boolean).length : 0),
+          0,
+        );
+        btn.innerHTML = `<div class="choice-card-head"><span style="display:inline-flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:50%;background:${c.dot};display:inline-block"></span><strong>${c.label}</strong></span><span class="badge">${idx >= 0 ? "#" + (idx + 1) : "未选"}</span></div><small style="color:var(--muted)">${c.id}${cardCount ? ` · 已定 ${cardCount} 张牌` : ""}</small>`;
+        btn.onclick = () => {
+          const next = [...selectedColors];
+          if (idx >= 0) next.splice(idx, 1);
+          else if (next.length < 3) next.push(c.id);
+          if (idx < 0 && next.includes(c.id)) {
+            state.randPhilosopherColorTab = c.id;
+          }
+          mutateActive(obj => {
+            if (next.length) obj.philosopherColors = next;
+            else delete obj.philosopherColors;
+          });
+        };
+        colorGrid.append(btn);
+      }
+      sec.append(colorGrid);
+
+      // Step 2: per-color card reward slots (Common / Uncommon / Rare x 3 slots)
+      const step2Title = document.createElement("div");
+      step2Title.style.margin = "14px 0 6px";
+      step2Title.innerHTML = `<strong style="font-size:13px">步骤 2：为指定颜色配置普通 / 罕见 / 稀有三组卡牌奖励（每次 3 选 1，留空槽位沿用原版随机）</strong>`;
+      sec.append(step2Title);
+
+      const tabCandidates = selectedColors.length ? selectedColors : PHILOSOPHER_COLORS.map(c => c.id);
+      if (!state.randPhilosopherColorTab || !tabCandidates.includes(state.randPhilosopherColorTab)) {
+        state.randPhilosopherColorTab = tabCandidates[0];
+      }
+      const activeColor = state.randPhilosopherColorTab;
+      const activeColorMeta = PHILOSOPHER_COLOR_MAP[activeColor];
+
+      const colorTabs = document.createElement("div");
+      colorTabs.className = "part-tabs";
+      colorTabs.style.marginBottom = "8px";
+      for (const cid of tabCandidates) {
+        const meta = PHILOSOPHER_COLOR_MAP[cid];
+        const filledCount = Object.values(er.philosopherCards?.[cid] || {}).reduce(
+          (sum, arr) => sum + (Array.isArray(arr) ? arr.filter(Boolean).length : 0),
+          0,
+        );
+        const tabBtn = document.createElement("button");
+        tabBtn.type = "button";
+        tabBtn.className = "part-tab" + (cid === activeColor ? " active" : "");
+        tabBtn.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${meta.dot};display:inline-block;margin-right:6px"></span>${meta.label}${filledCount ? ` <span class="count">${filledCount}</span>` : ""}`;
+        tabBtn.onclick = () => {
+          state.randPhilosopherColorTab = cid;
+          state.randPhilosopherFocus = null;
+          renderRandomization();
+        };
+        colorTabs.append(tabBtn);
+      }
+      sec.append(colorTabs);
+
+      const colorTiers = er.philosopherCards?.[activeColor] || {};
+      const setSlotCard = (tierKey, slotIdx, cardId) => {
+        mutateActive(obj => {
+          const map = { ...(obj.philosopherCards || {}) };
+          const curTiers = { ...(map[activeColor] || {}) };
+          const slots = Array.isArray(curTiers[tierKey]) ? [...curTiers[tierKey]] : [null, null, null];
+          while (slots.length < 3) slots.push(null);
+          slots[slotIdx] = cardId || null;
+          if (slots.some(Boolean)) curTiers[tierKey] = slots;
+          else delete curTiers[tierKey];
+          if (Object.keys(curTiers).length) map[activeColor] = curTiers;
+          else delete map[activeColor];
+          if (Object.keys(map).length) obj.philosopherCards = map;
+          else delete obj.philosopherCards;
+        });
+      };
+
+      for (const tier of PHILOSOPHER_TIERS) {
+        const slots = Array.isArray(colorTiers[tier.key]) ? [...colorTiers[tier.key]] : [null, null, null];
+        while (slots.length < 3) slots.push(null);
+        const box = document.createElement("div");
+        box.className = "phil-tier-box";
+
+        const tHead = document.createElement("div");
+        tHead.className = "phil-tier-head";
+        const tLabel = document.createElement("strong");
+        tLabel.style.fontSize = "12px";
+        tLabel.textContent = `${activeColorMeta.label} · ${tier.label}`;
+        const tClear = document.createElement("button");
+        tClear.type = "button";
+        tClear.className = "chip-btn";
+        tClear.textContent = "清空本组";
+        tClear.disabled = !slots.some(Boolean);
+        tClear.onclick = () => mutateActive(obj => {
+          const map = { ...(obj.philosopherCards || {}) };
+          const curTiers = { ...(map[activeColor] || {}) };
+          delete curTiers[tier.key];
+          if (Object.keys(curTiers).length) map[activeColor] = curTiers;
+          else delete map[activeColor];
+          if (Object.keys(map).length) obj.philosopherCards = map;
+          else delete obj.philosopherCards;
+        });
+        tHead.append(tLabel, tClear);
+        box.append(tHead);
+
+        const row = document.createElement("div");
+        row.className = "phil-slots-row";
+        for (let idx = 0; idx < 3; idx++) {
+          const cid = slots[idx];
+          const isFocused = state.randPhilosopherFocus
+            && state.randPhilosopherFocus.color === activeColor
+            && state.randPhilosopherFocus.tier === tier.key
+            && state.randPhilosopherFocus.index === idx;
+          const slotBtn = document.createElement("button");
+          slotBtn.type = "button";
+          slotBtn.className = "phil-slot-btn" + (cid ? " filled" : "") + (isFocused ? " active" : "");
+          const left = document.createElement("span");
+          left.style.display = "inline-flex";
+          left.style.alignItems = "center";
+          left.style.gap = "6px";
+          if (cid) {
+            left.append(visual("cards", cid));
+            const nm = document.createElement("span");
+            nm.textContent = displayName("cards", cid);
+            left.append(nm);
+          } else {
+            left.textContent = `槽位 ${idx + 1}：原版随机`;
+            left.style.color = "var(--muted)";
+          }
+          slotBtn.append(left);
+          if (cid) {
+            const xBtn = document.createElement("span");
+            xBtn.textContent = "×";
+            xBtn.style.color = "var(--muted)";
+            xBtn.style.padding = "0 4px";
+            xBtn.onclick = e => {
+              e.stopPropagation();
+              setSlotCard(tier.key, idx, null);
+            };
+            slotBtn.append(xBtn);
+          }
+          slotBtn.onclick = () => {
+            state.randPhilosopherFocus = isFocused ? null : { color: activeColor, tier: tier.key, index: idx };
+            renderRandomization();
+          };
+          row.append(slotBtn);
+        }
+        box.append(row);
+
+        if (state.randPhilosopherFocus
+          && state.randPhilosopherFocus.color === activeColor
+          && state.randPhilosopherFocus.tier === tier.key) {
+          const focusIdx = state.randPhilosopherFocus.index;
+          const picker = document.createElement("div");
+          picker.className = "phil-picker-panel";
+
+          const searchRow = document.createElement("div");
+          searchRow.style.display = "flex";
+          searchRow.style.gap = "8px";
+          searchRow.style.alignItems = "center";
+          searchRow.style.marginBottom = "8px";
+
+          const searchInput = document.createElement("input");
+          searchInput.type = "search";
+          searchInput.placeholder = `搜索 ${activeColorMeta.label} 卡牌（中文名或 ID），填入槽位 ${focusIdx + 1}...`;
+          searchInput.style.flex = "1";
+
+          const allRarityLabel = document.createElement("label");
+          allRarityLabel.style.fontSize = "12px";
+          allRarityLabel.style.color = "var(--muted)";
+          allRarityLabel.style.display = "inline-flex";
+          allRarityLabel.style.alignItems = "center";
+          allRarityLabel.style.gap = "4px";
+          const allRarityCheck = document.createElement("input");
+          allRarityCheck.type = "checkbox";
+          allRarityLabel.append(allRarityCheck, "显示该色全稀有度");
+
+          searchRow.append(searchInput, allRarityLabel);
+          picker.append(searchRow);
+
+          const listHost = document.createElement("div");
+          listHost.style.display = "flex";
+          listHost.style.flexWrap = "wrap";
+          listHost.style.gap = "6px";
+          listHost.style.maxHeight = "180px";
+          listHost.style.overflowY = "auto";
+
+          const poolCards = (state.catalog?.cards || []).filter(
+            c => !c.multiplayer && c.pool === activeColorMeta.pool,
+          );
+          const renderList = () => {
+            listHost.innerHTML = "";
+            const q = searchInput.value.trim().toLowerCase();
+            const filtered = poolCards.filter(c => {
+              if (!allRarityCheck.checked && c.rarity !== tier.rarity) return false;
+              if (!q) return true;
+              const nm = displayName("cards", c.id).toLowerCase();
+              return c.id.toLowerCase().includes(q) || nm.includes(q);
+            });
+            if (!filtered.length) {
+              const none = document.createElement("span");
+              none.style.color = "var(--muted)";
+              none.style.fontSize = "12px";
+              none.textContent = "无匹配卡牌";
+              listHost.append(none);
+              return;
+            }
+            for (const c of filtered.slice(0, 60)) {
+              const itemBtn = document.createElement("button");
+              itemBtn.type = "button";
+              itemBtn.className = "chip-btn";
+              itemBtn.style.display = "inline-flex";
+              itemBtn.style.alignItems = "center";
+              itemBtn.style.gap = "5px";
+              itemBtn.append(visual("cards", c.id));
+              const txt = document.createElement("span");
+              txt.textContent = displayName("cards", c.id);
+              itemBtn.append(txt);
+              itemBtn.onclick = () => {
+                setSlotCard(tier.key, focusIdx, c.id);
+                state.randPhilosopherFocus = focusIdx < 2
+                  ? { color: activeColor, tier: tier.key, index: focusIdx + 1 }
+                  : null;
+              };
+              listHost.append(itemBtn);
+            }
+          };
+          searchInput.oninput = renderList;
+          allRarityCheck.onchange = renderList;
+          renderList();
+          picker.append(listHost);
+          box.append(picker);
+        }
+
+        sec.append(box);
+      }
+
       host.append(sec);
     }
 

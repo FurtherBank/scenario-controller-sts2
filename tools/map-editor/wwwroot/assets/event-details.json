@@ -1,0 +1,2082 @@
+{
+  "ABYSSAL_BATHS": {
+    "id": "ABYSSAL_BATHS",
+    "name": "深渊浴场",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你发现了一间僻静的密室。\n氤氲的雾气从沸腾的池水中升腾而起，池水的色泽正以一种催眠般的节奏变幻。天花板上垂挂着覆满藤壶的异形生长物，滴落的黏稠液体在触及水面的瞬间，一边发出嘶嘶声，一边如活物般扭动挣扎。空气粘滞沉重，充斥着盐的味道和某种不言而喻的活物的气息。\n当你靠近那口最大的水池时，液面泛起了涟漪。水流翻腾得愈发狂乱，仿佛正期待着你的到来。",
+    "options": [
+      {
+        "page": "ALL",
+        "option": "EXIT_BATHS",
+        "title": "离开浴场",
+        "description": ""
+      },
+      {
+        "page": "ALL",
+        "option": "LINGER",
+        "title": "沉溺",
+        "description": "获得2点最大生命值。受到3点伤害。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "ABSTAIN",
+        "title": "敬而远之",
+        "description": "回复10点生命。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "IMMERSE",
+        "title": "投身其中",
+        "description": "获得2点最大生命值。受到3点伤害。"
+      }
+    ],
+    "notes": []
+  },
+  "AMALGAMATOR": {
+    "id": "AMALGAMATOR",
+    "name": "熔合者",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "铿！铿！！锵！！！\n墙壁的另一侧传来了阵阵金属交击声的回响…\n当你把头贴在墙上准备探听一番时——墙壁轰然开启，露出了一个正在埋头苦干的魁梧六臂身影。\n它的“脸部”是一团由发光符文构成的流转旋涡，正在不断变幻交织。\n“一个拥有进阶之魂的人竟然找到了我的工坊？那就让我们开始融合吧！”",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "COMBINE_DEFENDS",
+        "title": "融合防御",
+        "description": "移除2张防御。并将一张究极防御添加到你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "COMBINE_STRIKES",
+        "title": "融合打击",
+        "description": "移除2张打击。并将一张究极打击添加到你的牌组。"
+      }
+    ],
+    "notes": []
+  },
+  "AROMA_OF_CHAOS": {
+    "id": "AROMA_OF_CHAOS",
+    "name": "混沌芳香",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "费力地穿过一片厚密的灌木丛并来到空地后，一种莫名的怀旧感突然向你袭来。\n那是花朵的芬芳、腐烂的恶臭以及某种无法言说的气息的混合体。每前进一步，这股气味都变得愈发浓烈。与此同时，你感受到周围的世界正开始扭曲，旋转。\n一股变幻莫测的混沌将你淹没，你开始慢慢地丧失了对自我的感知。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "LET_GO",
+        "title": "放任自流",
+        "description": "变化你牌组中的一张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "MAINTAIN_CONTROL",
+        "title": "维持理智",
+        "description": "升级你牌组中的一张牌。"
+      }
+    ],
+    "notes": []
+  },
+  "BATTLEWORN_DUMMY": {
+    "id": "BATTLEWORN_DUMMY",
+    "name": "战痕累累的训练假人",
+    "acts": [
+      3
+    ],
+    "isShared": true,
+    "description": "当你靠近时，它突然开始轰鸣，滋滋作响，随后爆发出耀眼的光芒！\n“滋滋！ 训练时间到！！！你有3个回合的时间来击败我！\n选择一个档位，否则就准备好面对致命的羞辱吧。\n以下是可选方案：”\n在发布完这段恐怖的宣言后，假人开始认真地读出详细的指令。\n要选哪一个呢？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "SETTING_1",
+        "title": "第1档",
+        "description": "与一个75点生命值的假人战斗。随机获取1瓶药水。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SETTING_2",
+        "title": "第2档",
+        "description": "与一个150点生命值的假人战斗。随机升级2张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SETTING_3",
+        "title": "第3档",
+        "description": "与一个300点生命值的假人战斗。获取一件随机遗物。"
+      }
+    ],
+    "notes": []
+  },
+  "BRAIN_LEECH": {
+    "id": "BRAIN_LEECH",
+    "name": "脑蛭",
+    "acts": [
+      1,
+      2
+    ],
+    "isShared": false,
+    "description": "咚！\n你的头顶传来一阵刺痛，一个念头刺入了你的脑海。\n“分享知识吗？？？”\n你不知如何是好…",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "RIP",
+        "title": "把它扯下来",
+        "description": "失去5点生命。获得一次无色卡牌奖励。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SHARE_KNOWLEDGE",
+        "title": "分享知识",
+        "description": "从5张随机牌中选择1张加入你的牌组。"
+      }
+    ],
+    "notes": []
+  },
+  "BUGSLAYER": {
+    "id": "BUGSLAYER",
+    "name": "害虫杀手",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "当你正奋力抵御一群穷凶极恶的虫群时，你突然注意到，一位威猛剽悍的战士竟然一直就在你身边并肩作战！\n虫群们，察觉败局，四散而逃。你转向这位战友。\n“你想要一些消灭这些害虫的建议吗？”\n还挺有礼貌。你点了点头，接受了他的提议。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "EXTERMINATION",
+        "title": "学习杀灭的技巧",
+        "description": "将一张杀灭添加到你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SQUASH",
+        "title": "学习压扁的技巧",
+        "description": "将一张压扁添加到你的牌组"
+      }
+    ],
+    "notes": []
+  },
+  "BYRDONIS_NEST": {
+    "id": "BYRDONIS_NEST",
+    "name": "多尼斯异鸟巢",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你看见一只巨大的蹒跚巨兽正在驱赶一只受伤的绿色异鸟。\n在那只异鸟逃离的隐蔽角落里，一颗无人看守的蛋被遗弃在了那里。\n你的肚子咕咕作响…",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "EAT",
+        "title": "吃掉这颗蛋",
+        "description": "获得7点最大生命值。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TAKE",
+        "title": "带走这颗蛋",
+        "description": "将一张多尼斯异鸟蛋加入你的牌组。"
+      }
+    ],
+    "notes": []
+  },
+  "COLORFUL_PHILOSOPHERS": {
+    "id": "COLORFUL_PHILOSOPHERS",
+    "name": "色彩哲学家",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "在你面前的是一幕颇为宏伟的景象。\n你看到三座不同颜色的石像耸立在高台之上，正就色彩的哲学内涵展开激烈的争论。\n随着你的倾听，你感觉到眼下最核心的议题是，究竟哪种颜色才是最棒的。\n你加入其中，表达了你的见解。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "DEFECT",
+        "title": "蓝色",
+        "description": "获得3张故障机器人的卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "EQUALITY",
+        "title": "平等",
+        "description": "获得棱镜碎片。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "FOOL",
+        "title": "黄色",
+        "description": "获得3张愚者的卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "IRONCLAD",
+        "title": "红色",
+        "description": "获得3张铁甲战士的卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "NECROBINDER",
+        "title": "粉色",
+        "description": "获得3张亡灵契约师的卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "REGENT",
+        "title": "橙色",
+        "description": "获得3张储君的卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SILENT",
+        "title": "绿色",
+        "description": "获得3张静默猎手的卡牌。"
+      }
+    ],
+    "notes": [
+      "从其他角色颜色中随机提供 3 个颜色选项（不含当前角色）；选中颜色后依次给出该颜色的普通、罕见、稀有卡牌奖励各一次（每次 3 选 1）。"
+    ]
+  },
+  "COLOSSAL_FLOWER": {
+    "id": "COLOSSAL_FLOWER",
+    "name": "巨大花卉",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "一朵巨型花卉正生长在一座骸骨堆积而成的山上。\n随着它那变换色彩的花瓣不断搏动，你感觉到中心处一定有一团强力花粉，但那起伏的花瓣如刀锋般锋利且捉摸不定。\n你本可以只采集一些金色花蜜，但中心处的那个奖赏实在是太诱人了…",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "EXTRACT_CURRENT_PRIZE_1",
+        "title": "采集花蜜",
+        "description": "获得35金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "REACH_DEEPER_1",
+        "title": "深入探索",
+        "description": "深入。失去5点生命。"
+      },
+      {
+        "page": "REACH_DEEPER_1",
+        "option": "EXTRACT_CURRENT_PRIZE_2",
+        "title": "采集花蜜",
+        "description": "获得75金币。"
+      },
+      {
+        "page": "REACH_DEEPER_1",
+        "option": "REACH_DEEPER_2",
+        "title": "深入探索",
+        "description": "再深入一点。失去6点生命。"
+      },
+      {
+        "page": "REACH_DEEPER_2",
+        "option": "EXTRACT_INSTEAD",
+        "title": "采集花蜜",
+        "description": "获得135金币。"
+      },
+      {
+        "page": "REACH_DEEPER_2",
+        "option": "POLLINOUS_CORE",
+        "title": "抵达核心",
+        "description": "失去7点生命。 获得花粉核心。"
+      }
+    ],
+    "notes": []
+  },
+  "CRYSTAL_SPHERE": {
+    "id": "CRYSTAL_SPHERE",
+    "name": "水晶球",
+    "acts": [
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "“我预见到了你的到来…！”\n当你走进一间神秘小屋时，一个沙哑的声音传了过来。\n“你的命运指引你来到此处。我们必须揭开你的未来与运势，这样你才能拯救我们所有人！！”\n“好啦，这是进行水晶球占卜的几个选项。另外，记得把这份免责协议也签了，”她一边说着，一边拿出了笔和羊皮纸。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "PAYMENT_PLAN",
+        "title": "分期付款",
+        "description": "获得一张债务。占卜6次。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "UNCOVER_FUTURE",
+        "title": "揭幕未来",
+        "description": "支付50金币。占卜3次。"
+      }
+    ],
+    "notes": []
+  },
+  "DENSE_VEGETATION": {
+    "id": "DENSE_VEGETATION",
+    "name": "茂密的植被",
+    "acts": [
+      1
+    ],
+    "isShared": true,
+    "description": "你在错路上走了一段时间之后，你发现自己置身于一片由蕨类、灌木和藤蔓构成的茂密丛林中。尤其是藤蔓。精疲力竭的感觉油然而生，一个可怕的念头随之浮现在脑海里：\n“你迷路了，毫无防备，而死亡的阴影正悄然逼近。”\n你要怎么办呢？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "REST",
+        "title": "休息",
+        "description": "回复0点生命。进入战斗。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TRUDGE_ON",
+        "title": "坚持跋涉",
+        "description": "获得0 金币。失去8点生命。"
+      },
+      {
+        "page": "REST",
+        "option": "FIGHT",
+        "title": "战！",
+        "description": ""
+      }
+    ],
+    "notes": []
+  },
+  "DOLL_ROOM": {
+    "id": "DOLL_ROOM",
+    "name": "玩偶室",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "你走进了一间隐藏的密室……\n这里堆满了琳琅满目的玩偶。每一只都独一无二，它们的表情亦从喜悦到悲哀各不相同，其服饰跨越了数个世纪，甚至来自你认知之外的领域。\n一阵低语的合唱变得越来越响，直到那些玩偶互相争吵着大叫起来，放声呼唤着你……\n你必须选择一个，并立刻离开这个地方。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "EXAMINE",
+        "title": "仔细检查然后挑选最好的那个",
+        "description": "失去15点生命。从3尊玩偶遗物中选择1尊带走。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "RANDOM",
+        "title": "随机拿走一尊",
+        "description": "获取一尊玩偶遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TAKE_SOME_TIME",
+        "title": "花点时间慢慢来",
+        "description": "失去5点生命。从2尊玩偶遗物中选择1尊带走。"
+      },
+      {
+        "page": "TAKE",
+        "option": "TAKE",
+        "title": "",
+        "description": "获得<RelicName>。"
+      }
+    ],
+    "notes": []
+  },
+  "DOORS_OF_LIGHT_AND_DARK": {
+    "id": "DOORS_OF_LIGHT_AND_DARK",
+    "name": "光与暗的门扉",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "一道门扉突然凭空出现了…\n你步入其中，见到了两道散发着微光的门，以及一位衣着得体的看门人。\n“终于有访客了！请，请！选一扇门，任何一扇都可以！”\n我们还在尖塔里吗？这地方为何竟如此洁净？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "DARK",
+        "title": "暗之门",
+        "description": "从你的牌组中选择1张牌移除。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "LIGHT",
+        "title": "光之门",
+        "description": "升级一张牌。"
+      }
+    ],
+    "notes": []
+  },
+  "DROWNING_BEACON": {
+    "id": "DROWNING_BEACON",
+    "name": "淹水灯塔",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "穿过一片由岩石与静水构成的梦幻之境，你来到了一座散发着逆流光的沉没灯塔前。\n你可以把积聚在此的诡异发光水装进瓶子里，或者爬上这座破败的建筑，取下其中的透镜。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BOTTLE",
+        "title": "装瓶",
+        "description": "获得一瓶发光水。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "CLIMB",
+        "title": "攀爬",
+        "description": "获得菲涅耳透镜。失去13点最大生命。"
+      }
+    ],
+    "notes": []
+  },
+  "ENDLESS_CONVEYOR": {
+    "id": "ENDLESS_CONVEYOR",
+    "name": "无尽传送带",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你走进一间挂着歪斜招牌的小木屋，招牌亮得发晃，上面写着：\n“无尽盛宴—按饿付费！”\n屋里，一位身形修长的多臂大厨正熟练地准备着一份份小食，并将它们摆在一条蜿蜒的几丁质传送带上。\n大厨其中的一只手臂指向一块牌子：\n每份40金币",
+    "options": [
+      {
+        "page": "ALL",
+        "option": "CAVIAR",
+        "title": "从传送带上拿份鱼子酱",
+        "description": "支付40金币。获得4点最大生命。接着吃！"
+      },
+      {
+        "page": "ALL",
+        "option": "CLAM_ROLL",
+        "title": "从传送带上拿份蚌肉卷",
+        "description": "支付40金币。回复10点生命。接着吃！"
+      },
+      {
+        "page": "ALL",
+        "option": "FRIED_EEL",
+        "title": "从传送带上拿份炸鳗鱼",
+        "description": "支付40金币。将一张随机无色牌添加到你的牌组。接着吃！"
+      },
+      {
+        "page": "ALL",
+        "option": "GOLDEN_FYSH",
+        "title": "从传送带上拿份金色异鱼",
+        "description": "幸运头奖！获得75金币。"
+      },
+      {
+        "page": "ALL",
+        "option": "JELLY_LIVER",
+        "title": "从传送带上拿份果冻肝",
+        "description": "支付40金币。变化一张牌。接着吃！"
+      },
+      {
+        "page": "ALL",
+        "option": "LOCKED",
+        "title": "破产了",
+        "description": "你还能吃得下更多，但是兜里没金币了。"
+      },
+      {
+        "page": "ALL",
+        "option": "SEAPUNK_SALAD",
+        "title": "从传送带上拿份海洋混混沙拉",
+        "description": "支付40金币。将一张疯狂进食添加到你的牌组。 接着吃！"
+      },
+      {
+        "page": "ALL",
+        "option": "SPICY_SNAPPY",
+        "title": "从传送带上拿份香辣薄脆",
+        "description": "支付40金币。 随机升级一张牌。接着吃！"
+      },
+      {
+        "page": "ALL",
+        "option": "SUSPICIOUS_CONDIMENT",
+        "title": "从传送带上拿份可疑调味料",
+        "description": "支付40金币。随机获得一瓶药水。接着吃！"
+      },
+      {
+        "page": "GRAB_SOMETHING_OFF_THE_BELT",
+        "option": "LEAVE",
+        "title": "离开",
+        "description": ""
+      },
+      {
+        "page": "INITIAL",
+        "option": "OBSERVE_CHEF",
+        "title": "观察主厨",
+        "description": "从牌组中随机升级一张牌。"
+      }
+    ],
+    "notes": []
+  },
+  "FAKE_MERCHANT": {
+    "id": "FAKE_MERCHANT",
+    "name": "商人？？？",
+    "acts": [
+      2,
+      3
+    ],
+    "isShared": true,
+    "description": "占位符",
+    "options": [],
+    "notes": []
+  },
+  "FIELD_OF_MAN_SIZED_HOLES": {
+    "id": "FIELD_OF_MAN_SIZED_HOLES",
+    "name": "人形洞穴之地",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "眼前突然出现一大片土地，上面凿刻着密密麻麻的人形轮廓，让你不由得停下了脚步。\n其中有一个洞的轮廓，竟然和你的体型一模一样。\n完美契合…",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "ENTER_YOUR_HOLE",
+        "title": "进入你的洞",
+        "description": "为一张牌附魔：完美契合。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "RESIST",
+        "title": "抵抗诱惑",
+        "description": "从你的牌组中移除2张牌。将一张凡庸添加到你的牌组中。"
+      }
+    ],
+    "notes": []
+  },
+  "GRAVE_OF_THE_FORGOTTEN": {
+    "id": "GRAVE_OF_THE_FORGOTTEN",
+    "name": "遗忘之墓",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "一座孤冢上翻腾着汹涌的蓝焰…\n一名高傲的战士战死于此，灵魂却躁动不安。但它渴望继续战斗，你甚至能感觉到它在哀求你带着它一起踏上征途。\n但也许，让它直面真相才是更好的选择？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "ACCEPT",
+        "title": "接受这颗遗忘之魂",
+        "description": "获得遗忘之魂。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "CONFRONT",
+        "title": "让它直面真相",
+        "description": "将一张腐朽到你的牌组。 为一张带有消耗的牌附魔：灵魂之力。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "CONFRONT_LOCKED",
+        "title": "已锁定",
+        "description": "你没有可被附魔的带有消耗的卡牌。"
+      }
+    ],
+    "notes": []
+  },
+  "HUNGRY_FOR_MUSHROOMS": {
+    "id": "HUNGRY_FOR_MUSHROOMS",
+    "name": "蘑菇饥渴",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "上一次吃饭是什么时候来着？\n…等等，这股奇妙的香味是怎么回事？\n循着气味，你来到了一处温馨的营地，各种美味的蘑菇正在火上烤着！由于实在是太饿了，你甚至完全没想过这些玩意儿安不安全。\n（你饿得甚至连旁边有个死掉的冒险者这事都没注意到）",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BIG_MUSHROOM",
+        "title": "大蘑菇",
+        "description": ""
+      },
+      {
+        "page": "INITIAL",
+        "option": "FRAGRANT_MUSHROOM",
+        "title": "芳香蘑菇",
+        "description": ""
+      }
+    ],
+    "notes": []
+  },
+  "INFESTED_AUTOMATON": {
+    "id": "INFESTED_AUTOMATON",
+    "name": "被寄生的自动机械",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "这间密室里堆满了报废的机器人。\n其中一台孤零零的自动机械，其核心仍在幽幽发光，但它已被一种诡异的有机增生组织吞没，毫无响应。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "STUDY",
+        "title": "学习",
+        "description": "随机获得一张能力牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TOUCH_CORE",
+        "title": "触碰核心",
+        "description": "随机获得一张耗能为0的牌。"
+      }
+    ],
+    "notes": []
+  },
+  "JUNGLE_MAZE_ADVENTURE": {
+    "id": "JUNGLE_MAZE_ADVENTURE",
+    "name": "丛林迷宫奇遇",
+    "acts": [
+      1
+    ],
+    "isShared": true,
+    "description": "在一片林间空地上，你撞见了一群寒碜的冒险者小队，他们正俯瞰着一座巨型迷宫并指手画脚。\n他们邀请你入伙，共同开启一场搜刮迷宫财富的史诗级任务。身为老手，你心知肚明这迷宫里塞满了致命陷阱和守卫。\n搭伙干活确实容易些，但那样你就得跟人平分战利品了。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "JOIN_FORCES",
+        "title": "结伴同行",
+        "description": "获得50金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SOLO_QUEST",
+        "title": "独自挑战",
+        "description": "获得150金币。失去18点生命。"
+      }
+    ],
+    "notes": []
+  },
+  "LOST_WISP": {
+    "id": "LOST_WISP",
+    "name": "迷失鬼火",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "远处有一幕古怪的景象。成堆的昆虫残骸层层堆叠，围绕着一个像是微小的光团的东西。\n它似乎对各种虫子都有着不俗的吸引力，但你却目睹了它迸发出火焰！\n你走近前去一探究竟。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "CLAIM",
+        "title": "抓住这团鬼火",
+        "description": "将一张腐朽添加到你的牌组。获得迷失鬼火。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "CLAIM_LOCKED",
+        "title": "已锁定",
+        "description": "你的最大生命值太低了。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SEARCH",
+        "title": "搜索附近的区域",
+        "description": "获得60金币。"
+      }
+    ],
+    "notes": []
+  },
+  "LUMINOUS_CHOIR": {
+    "id": "LUMINOUS_CHOIR",
+    "name": "冷光合唱团",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你撞入了一片沐浴在诡异蓝光下的林间空地。高耸的蘑菇随着生物荧光起伏脉动，菌盖肿胀而泛着光泽。当你靠近时，真菌们竟开始发出凄美而婉转的旋律，这旋律在你的胸腔内激荡。\n你注意到，在那个体型最大的蘑菇肉质中嵌入了某种闪光的东西，正随着真菌之歌有节奏地跃动。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "OFFER_TRIBUTE",
+        "title": "供奉",
+        "description": "支付149金币。获取一件随机遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "OFFER_TRIBUTE_LOCKED",
+        "title": "已锁定",
+        "description": "需要149金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "REACH_INTO_THE_FLESH",
+        "title": "探入菌肉",
+        "description": "从你的牌组移除2张牌。将一张孢子心灵添加到你的牌组。"
+      }
+    ],
+    "notes": []
+  },
+  "MORPHIC_GROVE": {
+    "id": "MORPHIC_GROVE",
+    "name": "变形灵林谷",
+    "acts": [
+      1
+    ],
+    "isShared": true,
+    "description": "你进入了一片结晶树的林谷，树木开始激动地颤抖起来！\n一阵阵杂乱的问候与欢迎声在你耳边不断响起，原来是一群变形灵从树上绽放了出来。\n有一只变形灵在角落里坐立不安的样子，显然不像其他同类那样善于社交。\n你是去找一群变形灵，还是去找落单的那个？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "GROUP",
+        "title": "大群变形灵",
+        "description": "失去所有金币。变化2张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "LONER",
+        "title": "落单变形灵",
+        "description": "获得5点最大生命。"
+      }
+    ],
+    "notes": []
+  },
+  "MUSEUM_OF_TORTURE": {
+    "id": "MUSEUM_OF_TORTURE",
+    "name": "酷刑博物馆",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "你走进一间小巧而精致的博物馆，有工作人员前来迎接你。\n“欢～～迎来到酷～～刑博物馆。”\n你不是很确定这名员工为什么要这么说话，总之你推开一扇沉重的门走进了博物馆的深处。",
+    "options": [
+      {
+        "page": "DISPLAY",
+        "option": "BREAK_OUT",
+        "title": "逃出",
+        "description": "失去10点最大生命值。"
+      },
+      {
+        "page": "DISPLAY",
+        "option": "TAKE",
+        "title": "拿走",
+        "description": "获得<Relic>。将一张随机诅咒牌加入你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "CONTINUE",
+        "title": "继续",
+        "description": ""
+      },
+      {
+        "page": "LOCKED",
+        "option": "CONTINUE",
+        "title": "继续",
+        "description": ""
+      }
+    ],
+    "notes": []
+  },
+  "POTION_COURIER": {
+    "id": "POTION_COURIER",
+    "name": "药水快递员",
+    "acts": [
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "空气中传来一阵浓浓的酸味，不一会儿你在附近找到了一个倒在地上的药水快递员。\n一动不动，已经没了气。死了！？\n快递员带着的物品已经被洗劫得差不多了，只有一批很难闻的药水好好地放在那里，上面有一张字条：“收件人：商人”。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "GRAB_POTIONS",
+        "title": "拿走这批药水",
+        "description": "获得3瓶污浊药水。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "RANSACK",
+        "title": "洗劫",
+        "description": "获得1瓶随机罕见药水。"
+      }
+    ],
+    "notes": []
+  },
+  "PUNCH_OFF": {
+    "id": "PUNCH_OFF",
+    "name": "重拳出击",
+    "acts": [
+      1
+    ],
+    "isShared": true,
+    "description": "两个拳击构装体正在挥拳互殴，而你看到在它们两个之间有一些财宝……\n要不要把财宝顺走？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "I_CAN_TAKE_THEM",
+        "title": "我能打两个",
+        "description": "和它们战斗以得到更好的奖励。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "NAB",
+        "title": "顺走",
+        "description": "将一张受伤加入到你的牌组。获得一件随机遗物。"
+      },
+      {
+        "page": "I_CAN_TAKE_THEM",
+        "option": "FIGHT",
+        "title": "战斗",
+        "description": ""
+      }
+    ],
+    "notes": []
+  },
+  "RANWID_THE_ELDER": {
+    "id": "RANWID_THE_ELDER",
+    "name": "长者兰伟德",
+    "acts": [
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "一个你至今为止见过最年迈的人走到了你的身前。\n“我们又见面了....是我，兰伟德！”\n你不认识这个男人。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "GOLD",
+        "title": "给他100金币",
+        "description": "获得一件随机遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "POTION",
+        "title": "给他Potion",
+        "description": "获得一件随机遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "POTION_LOCKED",
+        "title": "锁定",
+        "description": "你没有任何可以给他的药水。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "RELIC",
+        "title": "给他Relic",
+        "description": "获得2件随机遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "RELIC_LOCKED",
+        "title": "锁定",
+        "description": "你没有任何可以给他的遗物。"
+      }
+    ],
+    "notes": []
+  },
+  "REFLECTIONS": {
+    "id": "REFLECTIONS",
+    "name": "镜中倒影  影倒中镜",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "这是什么？这里感觉不太对劲….\n….劲对太不觉感里这？么什是这",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "SHATTER",
+        "title": "打碎",
+        "description": "复制你的整个牌组。获得霉运。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TOUCH_A_MIRROR",
+        "title": "触碰镜子",
+        "description": "降级2张随机卡牌。升级4张随机卡牌。"
+      }
+    ],
+    "notes": []
+  },
+  "RELIC_TRADER": {
+    "id": "RELIC_TRADER",
+    "name": "遗物交换商",
+    "acts": [
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "你走过一个拐角，一个黑影突然矗立在前方。他转过身来，正对着你。\n“欢迎！你想换点什么吶？”\n他开口询问，同时猛地掀开斗篷，露出一大堆可疑货物。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BOTTOM",
+        "title": "拿下面那件",
+        "description": "用<BottomRelicOwned>换<BottomRelicNew>。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "MIDDLE",
+        "title": "拿中间这件",
+        "description": "用<MiddleRelicOwned>换<MiddleRelicNew>。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TOP",
+        "title": "拿上面那件",
+        "description": "用<TopRelicOwned>换<TopRelicNew>。"
+      }
+    ],
+    "notes": []
+  },
+  "ROOM_FULL_OF_CHEESE": {
+    "id": "ROOM_FULL_OF_CHEESE",
+    "name": "满屋芝士",
+    "acts": [
+      1,
+      2
+    ],
+    "isShared": false,
+    "description": "这房间里全是芝士！！！\n你环顾四周，想看看有没有陷阱，结果发现头顶上是…更多的芝士。屋里的蜡烛似乎也是用芝士做的。家具同样是芝士。\n突然，你身后的门砰地一声关上了。\n也是芝士做的。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "GORGE",
+        "title": "大快朵颐",
+        "description": "从8张随机普通牌中选择2张加入到你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SEARCH",
+        "title": "仔细翻找",
+        "description": "失去14点生命，获得天选芝士。"
+      }
+    ],
+    "notes": []
+  },
+  "ROUND_TEA_PARTY": {
+    "id": "ROUND_TEA_PARTY",
+    "name": "圆桌茶会",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "你找到了一份送给“加拉洛特爵士”的请柬，邀请他参加一次茶会，于是你决定代他前去。\n走进其貌不扬的圆形大厅时，你发现这里有一大群指挥官、将军、军阀和商人们，正在……喝着茶？\n一个头戴金冠的巨人骑士开口说道：\n“汝来茶会竟敢迟到？！”",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "ENJOY_TEA",
+        "title": "喝杯好茶",
+        "description": "获得王室猛毒。回复全部生命。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PICK_FIGHT",
+        "title": "挑事斗殴",
+        "description": "失去11点生命。获得一件随机遗物。"
+      },
+      {
+        "page": "PICK_FIGHT",
+        "option": "CONTINUE_FIGHT",
+        "title": "继续",
+        "description": ""
+      }
+    ],
+    "notes": []
+  },
+  "SAPPHIRE_SEED": {
+    "id": "SAPPHIRE_SEED",
+    "name": "蓝宝石种子",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你走路时差点踩上了一块发光的尖锐……种子？它的颜色非常明确地表明了这是一枚蓝宝石种子！这些稀有种子不是应该已经灭绝了吗！？\n传说里，只要吃下一粒这个种子，就能大幅强化你的体能，但如果你把它种下然后好好养育它，又会怎么样呢？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "EAT",
+        "title": "吃下",
+        "description": "回复9生命。升级你牌组中的一张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PLANT",
+        "title": "种植培育",
+        "description": "给一张牌附魔：播种。"
+      }
+    ],
+    "notes": []
+  },
+  "SELF_HELP_BOOK": {
+    "id": "SELF_HELP_BOOK",
+    "name": "自助指南",
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "地上有一本书：\n《征服高塔的3种最佳方法》\n这本书上血迹斑斑，所以你觉得它非常可疑。\n你要读它吗？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "NO_OPTIONS",
+        "title": "离开",
+        "description": "你没有任何可以附魔的牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "READ_ENTIRE_BOOK",
+        "title": "读完整本书",
+        "description": "选择一张能力牌附魔：迅速2。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "READ_ENTIRE_BOOK_LOCKED",
+        "title": "锁定",
+        "description": "你没有任何可以附魔的能力牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "READ_PASSAGE",
+        "title": "随便读个一段",
+        "description": "选择一张技能牌附魔：灵巧2。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "READ_PASSAGE_LOCKED",
+        "title": "锁定",
+        "description": "你没有任何可以附魔的技能牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "READ_THE_BACK",
+        "title": "读下封底",
+        "description": "选择一张攻击牌附魔：锋利2。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "READ_THE_BACK_LOCKED",
+        "title": "锁定",
+        "description": "你没有任何可以附魔的攻击牌。"
+      }
+    ],
+    "notes": []
+  },
+  "SHRINE_OF_THE_WARLORD": {
+    "id": "SHRINE_OF_THE_WARLORD",
+    "name": "战将神龛",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "楼层中的一条通道让你到达了一处地下神龛，供奉的是一只巨大的嵌合兽，野兽庞大的身躯下方，有3件独特的神器。\n神器前的地面上有一块牌子，上面写着：\n“成就强大。”\n——坦克斯",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "TAKE_SHIELD",
+        "title": "拿走盾牌",
+        "description": "将强悍护盾加入你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TAKE_WEAPON",
+        "title": "拿走武器",
+        "description": "将强悍武器加入你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TAKE_WINGS",
+        "title": "拿走翅膀",
+        "description": "将一张笨拙加入你的牌组。获得强悍翅膀。"
+      }
+    ],
+    "notes": []
+  },
+  "SLIPPERY_BRIDGE": {
+    "id": "SLIPPERY_BRIDGE",
+    "name": "滑脚木桥",
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "当你穿过一座摇摇欲坠的木桥时，忽然间暴雨倾盆。阵阵狂风不断向你袭来，似乎要将你的旅程终结于此。",
+    "options": [
+      {
+        "page": "HOLD_ON_0",
+        "option": "HOLD_ON_1",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "HOLD_ON_1",
+        "option": "HOLD_ON_2",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "HOLD_ON_2",
+        "option": "HOLD_ON_3",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "HOLD_ON_3",
+        "option": "HOLD_ON_4",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "HOLD_ON_4",
+        "option": "HOLD_ON_5",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "HOLD_ON_5",
+        "option": "HOLD_ON_6",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "HOLD_ON_6",
+        "option": "HOLD_ON_LOOP",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "HOLD_ON_LOOP",
+        "option": "HOLD_ON_LOOP",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "HOLD_ON_0",
+        "title": "再撑一会",
+        "description": "失去3点生命。重新随机上方选项中的卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "OVERCOME",
+        "title": "跨越",
+        "description": "<RandomCard>将从你的牌组中被移除。"
+      }
+    ],
+    "notes": []
+  },
+  "SPIRALING_WHIRLPOOL": {
+    "id": "SPIRALING_WHIRLPOOL",
+    "name": "螺旋漩涡",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你偶遇了一个巨大的螺旋漩涡。水流以精准而优雅的韵律回旋着，四周的墙壁也布满了螺旋纹路。\n转啊，转啊…转…\n…转个不停…何等奇景…\n你要做什么呢？？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "DRINK",
+        "title": "饮用",
+        "description": "回复0点生命。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "OBSERVE",
+        "title": "观察",
+        "description": "为一张基础“打击”或“防御”附魔：涡旋。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "REACH_IN",
+        "title": "Reach In",
+        "description": "获得一件随机遗物。 Add Writhe到你的牌组。"
+      }
+    ],
+    "notes": []
+  },
+  "SPIRIT_GRAFTER": {
+    "id": "SPIRIT_GRAFTER",
+    "name": "灵魂嫁接者",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "在你上方，一个茧正在颤动扭曲，似乎就要破茧而出了！\n……它停止了扭动。茧燃烧了起来！发生什么事了？\n一道光芒与烈焰闪过，一个灵魂嫁接者向你冲来，试图要与你融为一体，以求完整。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "LET_IT_IN",
+        "title": "接纳",
+        "description": "回复25点生命。将一张羽化添加到你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "REJECTION",
+        "title": "拒绝",
+        "description": "失去10点生命。升级一张牌。"
+      }
+    ],
+    "notes": []
+  },
+  "STONE_OF_ALL_TIME": {
+    "id": "STONE_OF_ALL_TIME",
+    "name": "永恒之石",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "在一个废弃庭院的当中，有一块巨大的石头。\n石头边的一块牌子上写着：\n永恒之石。\n从它的样子、形状和装饰来看，整个庭院都是围绕着这块石头建造出来的，它从来没有离开过那个地点哪怕一次。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "LIFT",
+        "title": "喝药抬起",
+        "description": "失去<DrinkRandomPotion>。获得10最大生命。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "LIFT_LOCKED",
+        "title": "锁定",
+        "description": "需要药水。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PUSH",
+        "title": "用力去推",
+        "description": "失去6点生命。附魔一张攻击牌：活力8。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PUSH_LOCKED",
+        "title": "锁定",
+        "description": "需要一张攻击牌。"
+      }
+    ],
+    "notes": []
+  },
+  "SUNKEN_STATUE": {
+    "id": "SUNKEN_STATUE",
+    "name": "沉没雕像",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你看见一尊古老的雕像，一半沉没在池塘的水中。雕像的手放在一把石剑之上。\n同时你还看见，池塘的水底似乎有一些东西在闪烁着光芒。\n或许是人们祈愿投下的金币？\n钱可是个好东西……",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "DIVE_INTO_WATER",
+        "title": "潜水",
+        "description": "获得111金币。失去7点生命."
+      },
+      {
+        "page": "INITIAL",
+        "option": "GRAB_SWORD",
+        "title": "拿起石剑",
+        "description": "获得石之剑。"
+      }
+    ],
+    "notes": []
+  },
+  "SUNKEN_TREASURY": {
+    "id": "SUNKEN_TREASURY",
+    "name": "淹水金库",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "一条小路让你找到了一个部分淹水的金库。\n你看到里面有2个箱子，但却只有1把脆弱的钥匙。\n第一个箱子：你摇晃了一下，能听到叮铃哐啷的轻响，应该是少量金币。\n第二个箱子：巨大、精致、而且显然被诅咒了。里面有很多金币！",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "FIRST_CHEST",
+        "title": "第一个箱子",
+        "description": "获得60金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SECOND_CHEST",
+        "title": "第二个箱子",
+        "description": "获得333金币。得到贪婪。"
+      }
+    ],
+    "notes": []
+  },
+  "SYMBIOTE": {
+    "id": "SYMBIOTE",
+    "name": "共生体",
+    "acts": [
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "在你的旅程中，你遇到了一个黑色无定形的肉块状生物，你能感觉到它非常古老、并且非常邪恶。\n过来吧…",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "APPROACH",
+        "title": "靠近",
+        "description": "将一张攻击牌附魔：腐化。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "APPROACH_LOCKED",
+        "title": "锁定",
+        "description": "你没有可以附魔的攻击牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "KILL_WITH_FIRE",
+        "title": "用火烧杀",
+        "description": "选择一张牌变化。"
+      }
+    ],
+    "notes": []
+  },
+  "TABLET_OF_TRUTH": {
+    "id": "TABLET_OF_TRUTH",
+    "name": "真理石板",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你打败了两只同族守护者，进入了它们守护的藏宝库。\n里面有一块刻着熟悉铭文的石板。你的直觉告诉你，上面的语言可以轻易解读……可是一旦开始解读，你就必须全神贯注。\n石板上散发出一种令人安心的能量，你也可以就这样砸碎它，来获取其中的治愈能量。",
+    "options": [
+      {
+        "page": "DECIPHER",
+        "option": "GIVE_UP",
+        "title": "放弃",
+        "description": "停止阅读文字，就这样离开。"
+      },
+      {
+        "page": "DECIPHER_1",
+        "option": "DECIPHER",
+        "title": "继续解读",
+        "description": "失去3点最大生命。随机升级一张牌。"
+      },
+      {
+        "page": "DECIPHER_2",
+        "option": "DECIPHER",
+        "title": "继续解读",
+        "description": "失去3点最大生命。随机升级一张牌。"
+      },
+      {
+        "page": "DECIPHER_3",
+        "option": "DECIPHER",
+        "title": "继 续 解 读",
+        "description": "失去3点最大生命。随机升级一张牌。"
+      },
+      {
+        "page": "DECIPHER_4",
+        "option": "DECIPHER",
+        "title": "抛下一切",
+        "description": "失去3点最大生命。升级你的所有卡牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "DECIPHER_1",
+        "title": "解读",
+        "description": "失去3点最大生命。随机升级一张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SMASH",
+        "title": "砸碎",
+        "description": "回复20点生命。"
+      }
+    ],
+    "notes": []
+  },
+  "TEA_MASTER": {
+    "id": "TEA_MASTER",
+    "name": "茶艺大师",
+    "acts": [
+      1,
+      2
+    ],
+    "isShared": false,
+    "description": "你不知怎么晃进了一个灯光昏暗的小棚屋，发现里面的空间感觉非常和平，四周摆满了种类繁多的茶叶。\n屋子里面的男人做出手势，让你去看一批茶叶，每一种都有雅致的标签告知你茶叶的高昂价格。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BONE_TEA",
+        "title": "骨茶",
+        "description": "支付50金币。在你接下来的1场战斗开始时，升级你的初始手牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "BONE_TEA_LOCKED",
+        "title": "锁定",
+        "description": "需要50金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "EMBER_TEA",
+        "title": "余烬茶",
+        "description": "支付150金币。在接下来的5场战斗开始时，获得2点力量。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "EMBER_TEA_LOCKED",
+        "title": "锁定",
+        "description": "需要150金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TEA_OF_DISCOURTESY",
+        "title": "无礼之茶",
+        "description": "在下一场战斗开始时，将2张晕眩放入你的抽牌堆。"
+      }
+    ],
+    "notes": []
+  },
+  "THE_FUTURE_OF_POTIONS": {
+    "id": "THE_FUTURE_OF_POTIONS",
+    "name": "药水的未来？",
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "转过拐角，你感受到一阵轻微的轰鸣，随后发现了一台巨大的旋转装置！\n它带有几个槽位，似乎能将液体转化为高度压缩的易消化药片。\n将这些药水炼成一小片的想法令人有些不适，但或许尝试新事物也不错？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "POTION",
+        "title": "放入<Rarity>药水",
+        "description": "失去<Potion>。获得一张升级过的<Rarity><Type>牌。"
+      }
+    ],
+    "notes": []
+  },
+  "THE_LANTERN_KEY": {
+    "id": "THE_LANTERN_KEY",
+    "name": "灯火钥匙",
+    "acts": [
+      2
+    ],
+    "isShared": true,
+    "description": "你发现了一把发出微光的钥匙，于是将它捡了起来。\n“我找这把钥匙可把这里翻了个遍！你要是不介意的话……”\n这家伙看起来不是什么好人，但或许你也不该以貌取人。",
+    "options": [
+      {
+        "page": "DONE",
+        "option": "RETURN_THE_KEY",
+        "title": "",
+        "description": "陌生人感谢了你的帮助，给了你许多奖赏。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "KEEP_THE_KEY",
+        "title": "留下钥匙",
+        "description": "战斗来取得钥匙。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "RETURN_THE_KEY",
+        "title": "交还钥匙",
+        "description": "获得100金币。"
+      },
+      {
+        "page": "KEEP_THE_KEY",
+        "option": "FIGHT",
+        "title": "战斗",
+        "description": ""
+      }
+    ],
+    "notes": []
+  },
+  "THE_LEGENDS_WERE_TRUE": {
+    "id": "THE_LEGENDS_WERE_TRUE",
+    "name": "传说是真的",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "踏入漆黑的密室，一道亮光从上方刺破黑暗，与此同时，身后的门砰然关上。\n借着光亮，你看到前方的石台上放着一张地图。你有一种强烈的想要拿走它的冲动。\n事出反常。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "NAB_THE_MAP",
+        "title": "顺走地图",
+        "description": "获得藏宝图。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SLOWLY_FIND_AN_EXIT",
+        "title": "耐心寻找出口",
+        "description": "失去8点生命。获得1瓶随机药水。"
+      }
+    ],
+    "notes": []
+  },
+  "THERMAE_NONUPEIPE": {
+    "id": "THERMAE_NONUPEIPE",
+    "name": "诺奴佩普的浴场",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "临时文本：你走进一座恢宏的浴场。\n穿过几道丝绸门帘后，两名侍从异口同声地向你说——\n“疲劳的旅人呵，来安歇你疲乏的身体、享用我们的池水吧。”\n两人交给你一块小小的石板，上面介绍了这里的不同服务。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "DRINK_WATERS",
+        "title": "喝浴池里的水",
+        "description": "失去31点生命。将3张愧疚加入你的牌组。获得<DrinkRelicName>。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PRIVATE_OASIS",
+        "title": "私享绿洲",
+        "description": "失去你的所有金币。<BathRobesDescription>"
+      },
+      {
+        "page": "INITIAL",
+        "option": "THERMAL_BATHS",
+        "title": "地热浴池",
+        "description": "支付88金币。<BathTowelDescription>"
+      }
+    ],
+    "notes": []
+  },
+  "THIS_OR_THAT": {
+    "id": "THIS_OR_THAT",
+    "name": "这个还是那个？",
+    "acts": [
+      1,
+      2,
+      3
+    ],
+    "isShared": false,
+    "description": "附近的一个坑洞里突然蹿出一双手臂，一只手紧握着一袋可疑的财宝，另一只则拿着一件明显被诅咒的遗物。\n“这个……还是那个？”\n一个嘶哑的声音从地下传来，向你低语。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "ORNATE",
+        "title": "那个",
+        "description": "将一张笨拙加入你的牌组。获得一件随机遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PLAIN",
+        "title": "这个",
+        "description": "失去6点生命。获得0金币。"
+      }
+    ],
+    "notes": []
+  },
+  "TINKER_TIME": {
+    "id": "TINKER_TIME",
+    "name": "打造时间",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "你在翻越数不尽的尸山血海之时，遇到了一位正在搜寻破烂的疯狂科学家。\n“是的，嗨，你好！你看起来是个有实力的战士……我的下一件暴行装备正需要一个测试员！你觉得怎么样？”",
+    "options": [
+      {
+        "page": "CHOOSE_CARD_TYPE",
+        "option": "ATTACK",
+        "title": "武器",
+        "description": "制作一张攻击牌。"
+      },
+      {
+        "page": "CHOOSE_CARD_TYPE",
+        "option": "POWER",
+        "title": "装置",
+        "description": "制作一张能力牌。"
+      },
+      {
+        "page": "CHOOSE_CARD_TYPE",
+        "option": "SKILL",
+        "title": "护具",
+        "description": "制作一张技能牌。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "CHAOS",
+        "title": "混沌",
+        "description": "将一张随机牌放入你的手牌。这张牌在本回合可以免费打出。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "CHOKING",
+        "title": "扼杀",
+        "description": "本回合，你每打出一张牌，该敌人失去6点生命。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "CURIOUS",
+        "title": "好奇",
+        "description": "能力牌的耗能减少1能量。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "ENERGIZED",
+        "title": "充能",
+        "description": "获得2点能量。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "EXPERTISE",
+        "title": "专长",
+        "description": "获得2点力量。获得2点敏捷。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "IMPROVEMENT",
+        "title": "精进",
+        "description": "在战斗结束时，随机升级一张牌。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "SAPPING",
+        "title": "削弱",
+        "description": "给予2层虚弱。给予2层易伤。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "VIOLENCE",
+        "title": "暴力",
+        "description": "额外命中2次。"
+      },
+      {
+        "page": "CHOOSE_RIDER",
+        "option": "WISDOM",
+        "title": "智慧",
+        "description": "抽3张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "CHOOSE_CARD_TYPE",
+        "title": "接受",
+        "description": "制作一张定制卡牌加入你的牌组。"
+      }
+    ],
+    "notes": []
+  },
+  "TRASH_HEAP": {
+    "id": "TRASH_HEAP",
+    "name": "垃圾堆",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你发现了一座如山般堆积的垃圾，里面有着废旧武器、遗弃饰品和众多其他古怪玩意儿。垃圾堆摇摆晃动着，仿佛正在从内部不断生长变大……\n如果你从表面搜索，应该能找到一些好东西。但如果你努努力扎进垃圾堆里面，那就能找到一些奇珍异宝。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "DIVE_IN",
+        "title": "扎进垃圾堆",
+        "description": "失去8点生命。获得一件被遗忘的旧日遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "GRAB",
+        "title": "随便拿点垃圾",
+        "description": "获得100金币。获得一张被遗忘的旧日卡牌。"
+      }
+    ],
+    "notes": []
+  },
+  "TRIAL": {
+    "id": "TRIAL",
+    "name": "审判",
+    "acts": [
+      3
+    ],
+    "isShared": false,
+    "description": "你排起队，和众人一起进入一栋巨大的建筑物。\n当你通过一道金色的拱门时，突然号角响起、彩纸爆裂飞散、天花板上还飞出了众多彩条！\n“-1号进入者，你将成为今天审判的判决者。”",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "ACCEPT",
+        "title": "接受",
+        "description": "担当今天的判决者"
+      },
+      {
+        "page": "INITIAL",
+        "option": "REJECT",
+        "title": "拒绝",
+        "description": "拒绝是不被允许的。"
+      },
+      {
+        "page": "MERCHANT",
+        "option": "GUILTY",
+        "title": "判决：有罪",
+        "description": "将一张悔恨加入你的牌组。获得2件随机遗物。"
+      },
+      {
+        "page": "MERCHANT",
+        "option": "INNOCENT",
+        "title": "判决：无罪",
+        "description": "将一张羞耻加入你的牌组。升级2张牌。"
+      },
+      {
+        "page": "NOBLE",
+        "option": "GUILTY",
+        "title": "判决：有罪",
+        "description": "回复10点生命。"
+      },
+      {
+        "page": "NOBLE",
+        "option": "INNOCENT",
+        "title": "判决：无罪",
+        "description": "将一张悔恨加入你的牌组。获得300金币。"
+      },
+      {
+        "page": "NONDESCRIPT",
+        "option": "GUILTY",
+        "title": "判决：有罪",
+        "description": "将一张疑虑加入你的牌组。获得2次卡牌奖励。"
+      },
+      {
+        "page": "NONDESCRIPT",
+        "option": "INNOCENT",
+        "title": "判决：无罪",
+        "description": "将一张疑虑加入你的牌组。变化2张牌。"
+      },
+      {
+        "page": "REJECT",
+        "option": "ACCEPT",
+        "title": "接受",
+        "description": "放弃。担当今天的判决者。"
+      },
+      {
+        "page": "REJECT",
+        "option": "DOUBLE_DOWN",
+        "title": "坚持到底",
+        "description": "直面致命的后果。"
+      }
+    ],
+    "notes": []
+  },
+  "UNREST_SITE": {
+    "id": "UNREST_SITE",
+    "name": "无休之处",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你找到了一个隔绝的休息处，于是点起篝火打算休息。\n结果只是打算而已。\n篝火点起后，火光立即胀大起来，不是向上而是向着侧面延伸向一片满是冒油树木的林地。\n要不要不管这个情况，就这么继续休息？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "KILL",
+        "title": "杀死树木",
+        "description": "失去8点最大生命。获得一件随机遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "REST",
+        "title": "就这样休息",
+        "description": "回复全部生命值。获得睡眠不佳。"
+      }
+    ],
+    "notes": []
+  },
+  "WAR_HISTORIAN_REPY": {
+    "id": "WAR_HISTORIAN_REPY",
+    "name": "战史学家 付袭",
+    "acts": [],
+    "isShared": true,
+    "description": "你看到一个学者被关在一个吊在空中的笼子里，而旁边有一个大宝箱。\n那个学者一边咕哝着什么“一次性的钥匙”，一边拼命地在写着些什么。\n看起来你可以二选一，要么打开笼子，要么打开宝箱。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "UNLOCK_CAGE",
+        "title": "打开笼子",
+        "description": "失去灯火钥匙。获得历史课。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "UNLOCK_CHEST",
+        "title": "打开宝箱",
+        "description": "失去灯火钥匙。获得2瓶随机药水和2件随机遗物。"
+      }
+    ],
+    "notes": []
+  },
+  "WATERFALL_OF_OBVIOUS_SECRETS": {
+    "id": "WATERFALL_OF_OBVIOUS_SECRETS",
+    "name": "明显有秘密的瀑布",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你发现了一处瀑布，很明显有一条好走的小路可以穿到瀑布后面。",
+    "options": [
+      {
+        "page": "ENTER",
+        "option": "BEAT_UP",
+        "title": "揍他一顿",
+        "description": "获得一件随机遗物。将2张愧疚加入你的牌组。"
+      },
+      {
+        "page": "ENTER",
+        "option": "BE_NICE",
+        "title": "温柔以待",
+        "description": "获得黯淡匕首。"
+      },
+      {
+        "page": "ENTER",
+        "option": "NEGOTIATE",
+        "title": "交涉",
+        "description": "失去70 金币，获得一张随机稀有牌。"
+      },
+      {
+        "page": "ENTER",
+        "option": "NEGOTIATE_LOCKED",
+        "title": "锁定",
+        "description": "需要70金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "ENTER",
+        "title": "进入瀑布",
+        "description": ""
+      }
+    ],
+    "notes": []
+  },
+  "WATERLOGGED_SCRIPTORIUM": {
+    "id": "WATERLOGGED_SCRIPTORIUM",
+    "name": "水漫缮写室",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "在昏暗的通道中前行时，你找到了一个小店，里面有一个憔悴的员工。四周的书架上塞满了无数潮湿的卷轴与羊皮纸。\n抄写员兼店主注意到有客人进店，猛地回过神来，为你指了指书桌上摆放着的一些器具。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BLOODY_INK",
+        "title": "血液墨水",
+        "description": "获得6点最大生命。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PRICKLY_SPONGE",
+        "title": "扎手海绵",
+        "description": "支付120金币。给2张牌附魔：稳定。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "PRICKLY_SPONGE_LOCKED",
+        "title": "锁定",
+        "description": "需要120金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TENTACLE_QUILL",
+        "title": "触手羽毛笔",
+        "description": "支付55金币。给一张牌附魔：稳定。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TENTACLE_QUILL_LOCKED",
+        "title": "锁定",
+        "description": "需要55金币。"
+      }
+    ],
+    "notes": []
+  },
+  "WELCOME_TO_WONGOS": {
+    "id": "WELCOME_TO_WONGOS",
+    "name": "欢迎来到旺购百货",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "“欢迎来到旺购百货，这里有超旺商品，一定让您越购越旺。”店员说着欢迎词，看起来没有丝毫热情。\n“请随意查看我们的商品，祝您在旺购过得愉快。”店员头也不抬地继续说着。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BARGAIN_BIN",
+        "title": "旺购的打折货物",
+        "description": "支付100金币。获得1件随机普通遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "BARGAIN_BIN_LOCKED",
+        "title": "锁定",
+        "description": "需要100金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "FEATURED_ITEM",
+        "title": "旺购的特选商品",
+        "description": "支付200金币。获得<RandomRelic>。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "FEATURED_ITEM_LOCKED",
+        "title": "锁定",
+        "description": "需要200金币。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "LEAVE",
+        "title": "离开",
+        "description": "随机降级一张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "MYSTERY_BOX",
+        "title": "旺购的神秘盲盒",
+        "description": "支付300金币。在5场战斗后获得3个随机遗物。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "MYSTERY_BOX_LOCKED",
+        "title": "锁定",
+        "description": "需要300金币。"
+      }
+    ],
+    "notes": []
+  },
+  "WELLSPRING": {
+    "id": "WELLSPRING",
+    "name": "泉水",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你跟着一阵低沉的轰鸣声找到了源头：居然是一处平静的泉水，让你心生向往。泉水绿如碧玉，你还能从中看见一些发光的尘埃。\n看起来十分诱人，这不可能出什么差错的吧？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BATHE",
+        "title": "沐浴",
+        "description": "从你的牌组中移除1张牌。将1张愧疚添加到你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "BOTTLE",
+        "title": "装瓶",
+        "description": "获得1瓶随机药水。"
+      }
+    ],
+    "notes": []
+  },
+  "WHISPERING_HOLLOW": {
+    "id": "WHISPERING_HOLLOW",
+    "name": "低语空谷",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "在通过一个枯木林谷时，你遇见了一株孤单的白骨般的树。它的枝丫如同肋骨般向内弯曲，枝条上则挂着黏土般的球状物体。\n真是棵瘆人的树。它还在发出低语：\n…来做交易…..",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "GOLD",
+        "title": "交换金币",
+        "description": "失去35金币。获得2瓶随机药水。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "HUG",
+        "title": "拥抱树木",
+        "description": "失去9点生命。选择一张牌变化。"
+      }
+    ],
+    "notes": []
+  },
+  "WOOD_CARVINGS": {
+    "id": "WOOD_CARVINGS",
+    "name": "木雕",
+    "acts": [
+      1
+    ],
+    "isShared": false,
+    "description": "你打开一个尘封的盒子，发现里面有一组3个相当精细的木雕：\n一只鸟、一条蛇、还有……一个圆环？\n附近有一个基座，上面的凹陷痕迹正与这些木雕底部的形状吻合。你要把哪个木雕放在基座上呢？",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BIRD",
+        "title": "鸟",
+        "description": "选择1张初始牌变化为啄击。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SNAKE",
+        "title": "蛇",
+        "description": "给1张牌附魔：蛇行。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "SNAKE_LOCKED",
+        "title": "锁定",
+        "description": "你没有任何牌可以添加附魔：蛇行。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "TORUS",
+        "title": "圆环",
+        "description": "选择1张初始牌变化为坚韧之环。"
+      }
+    ],
+    "notes": []
+  },
+  "WUPPY_IN_TROUBLE": {
+    "id": "WUPPY_IN_TROUBLE",
+    "name": "落难瓦皮",
+    "acts": [
+      1
+    ],
+    "isShared": true,
+    "description": "“咪呦——咪呦呦呦！”\n从一堆电珊瑚群中传来一阵尖锐的哀鸣声。\n看来是一只孤零零的瓦皮被珊瑚困住了，正遭受着电击！",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "BE_CAUTIOUS",
+        "title": "谨慎行事",
+        "description": "失去0点生命。获得拥有30生命的瓦皮。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "HELP_IMMEDIATELY",
+        "title": "立即救助",
+        "description": "将一张受伤加入你的牌组。获得一只拥有60点生命的瓦皮。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "IGNORE",
+        "title": "无视",
+        "description": "获得一瓶随机药水。"
+      }
+    ],
+    "notes": []
+  },
+  "ZEN_WEAVER": {
+    "id": "ZEN_WEAVER",
+    "name": "修禅织网者",
+    "acts": [
+      2
+    ],
+    "isShared": false,
+    "description": "你在行走时撞到了一张蜘蛛网，立即慌了神！\n可是很快，一阵平静的感觉席卷了你……\n“冷静下来，我需要你不再弄坏我的网。”\n你怎么会这么快就冷静下来的呢？\n一只小之又小的蜘蛛沿着丝线降落下来与你问好，它看起来愿意收取一些金币来分享它的部分技术。",
+    "options": [
+      {
+        "page": "INITIAL",
+        "option": "ARACHNID_ACUPUNCTURE",
+        "title": "蜘蛛针灸",
+        "description": "支付250金币。从你的牌组中移除2张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "BREATHING_TECHNIQUES",
+        "title": "呼吸技法",
+        "description": "支付25金币。将一张开悟加入到你的牌组。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "EMOTIONAL_AWARENESS",
+        "title": "情绪觉察",
+        "description": "支付125金币。从你的牌组中移除1张牌。"
+      },
+      {
+        "page": "INITIAL",
+        "option": "LOCKED",
+        "title": "锁定",
+        "description": "金币不足。"
+      }
+    ],
+    "notes": []
+  }
+}

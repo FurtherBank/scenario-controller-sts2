@@ -22,6 +22,8 @@ TRANSFORM_QUEUE_KEYS = ("character", "colorless", "curse", "status")
 VALID_RANDOM_CURSES = set(SCHEMA["$defs"]["validRandomCurse"]["enum"])
 VALID_DOLLS = {"DAUGHTER_OF_THE_WIND", "MR_STRUGGLES", "BING_BONG"}
 VALID_MUSEUM_EXHIBITS = {"OBSIDIAN_VICE", "THUMBSCREW", "TORMENTOUS_COLLAR"}
+VALID_PHILOSOPHER_COLORS = {"IRONCLAD", "SILENT", "DEFECT", "NECROBINDER", "REGENT", "FOOL"}
+PHILOSOPHER_TIERS = ("common", "uncommon", "rare")
 TINKER_TYPES = {"ATTACK", "SKILL", "POWER"}
 TINKER_RIDERS = {"SAPPING", "VIOLENCE", "CHOKING", "ENERGIZED", "WISDOM", "CHAOS", "EXPERTISE", "CURIOUS", "IMPROVEMENT"}
 TINKER_RIDERS_BY_TYPE = {
@@ -317,6 +319,56 @@ def validate_step(step: dict, path: str, idx: dict, errors: list[str], warnings:
                 errors.append(
                     f"{path}.set.eventRandomization.museumExhibit: 非法展品 '{er['museumExhibit']}'（仅限 {sorted(VALID_MUSEUM_EXHIBITS)}）"
                 )
+
+            pcolors = er.get("philosopherColors")
+            if pcolors is not None:
+                if not isinstance(pcolors, list) or not (1 <= len(pcolors) <= 3):
+                    errors.append(f"{path}.set.eventRandomization.philosopherColors: 必须是长度 1~3 的数组")
+                else:
+                    seen_colors = set()
+                    for i, color in enumerate(pcolors):
+                        if not isinstance(color, str) or color.upper() not in VALID_PHILOSOPHER_COLORS:
+                            errors.append(
+                                f"{path}.set.eventRandomization.philosopherColors[{i}]: 非法颜色 '{color}'（仅限 {sorted(VALID_PHILOSOPHER_COLORS)}）"
+                            )
+                        else:
+                            upper = color.upper()
+                            if upper in seen_colors:
+                                errors.append(f"{path}.set.eventRandomization.philosopherColors[{i}]: 存在重复颜色 '{color}'")
+                            seen_colors.add(upper)
+
+            pcards = er.get("philosopherCards")
+            if pcards is not None:
+                if not isinstance(pcards, dict) or not pcards:
+                    errors.append(f"{path}.set.eventRandomization.philosopherCards: 必须是非空对象")
+                else:
+                    for color_key, tiers in pcards.items():
+                        c_upper = color_key.upper() if isinstance(color_key, str) else ""
+                        if c_upper not in VALID_PHILOSOPHER_COLORS:
+                            errors.append(
+                                f"{path}.set.eventRandomization.philosopherCards.{color_key}: 非法颜色键（仅限 {sorted(VALID_PHILOSOPHER_COLORS)}）"
+                            )
+                            continue
+                        if not isinstance(tiers, dict) or not tiers:
+                            errors.append(f"{path}.set.eventRandomization.philosopherCards.{color_key}: 必须是非空对象")
+                            continue
+                        extra_tiers = set(tiers.keys()) - set(PHILOSOPHER_TIERS)
+                        if extra_tiers:
+                            errors.append(
+                                f"{path}.set.eventRandomization.philosopherCards.{color_key}: 存在未定义字段 {sorted(extra_tiers)}"
+                            )
+                        for tier in PHILOSOPHER_TIERS:
+                            if tier not in tiers or tiers[tier] is None:
+                                continue
+                            slots = tiers[tier]
+                            if not isinstance(slots, list) or not slots or not any(isinstance(c, str) and c.strip() for c in slots):
+                                errors.append(
+                                    f"{path}.set.eventRandomization.philosopherCards.{color_key}.{tier}: 必须为至少包含 1 张非空卡牌 ID 的数组"
+                                )
+                                continue
+                            for i, cid in enumerate(slots):
+                                if cid is not None:
+                                    check_id("cards", cid, f"{path}.set.eventRandomization.philosopherCards.{color_key}.{tier}[{i}]")
 
     if "relicRandomization" in s:
         validate_relic_randomization_map(s["relicRandomization"], f"{path}.set.relicRandomization", idx, errors, warnings)

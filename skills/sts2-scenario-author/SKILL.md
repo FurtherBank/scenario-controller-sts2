@@ -128,6 +128,7 @@ flowchart LR
   - 打造时间 `TINKER_TIME`：`set.eventRandomization.tinkerTimeCardTypes`（1~2 项，限 `ATTACK`/`SKILL`/`POWER`）与 `set.eventRandomization.tinkerTimeRiders`（必须属于已选牌型：`ATTACK` 对应 `SAPPING`/`VIOLENCE`/`CHOKING`；`SKILL` 对应 `ENERGIZED`/`WISDOM`/`CHAOS`；`POWER` 对应 `EXPERTISE`/`CURIOUS`/`IMPROVEMENT`）。
   - 审判 `TRIAL`：`set.eventRandomization.trialCase`（`MERCHANT`/`NOBLE`/`NONDESCRIPT`）。
   - 酷刑博物馆 `MUSEUM_OF_TORTURE`：`set.eventRandomization.museumExhibit`（`OBSIDIAN_VICE`/`THUMBSCREW`/`TORMENTOUS_COLLAR`）。
+  - 色彩哲学家 `COLORFUL_PHILOSOPHERS`：`set.eventRandomization.philosopherColors`（1~3 项不重复，限 `IRONCLAD`/`SILENT`/`DEFECT`/`NECROBINDER`/`REGENT`/`FOOL`，不含当前角色）与 `set.eventRandomization.philosopherCards.<COLOR>`（按 `{ common, uncommon, rare }` 分别指定该颜色 3 选 1 卡牌奖励的 1~3 个槽位，`null` 表示该槽保持原版随机）。
 
 ## 核实权威 ID 并装配完整槽位
 

@@ -118,6 +118,15 @@ public sealed class ScenarioEventRandomization
     public List<string>? TinkerTimeRiders { get; set; }
     public string? TrialCase { get; set; }
     public string? MuseumExhibit { get; set; }
+    public List<string>? PhilosopherColors { get; set; }
+    public Dictionary<string, PhilosopherColorCards>? PhilosopherCards { get; set; }
+}
+
+public sealed class PhilosopherColorCards
+{
+    public List<string?>? Common { get; set; }
+    public List<string?>? Uncommon { get; set; }
+    public List<string?>? Rare { get; set; }
 }
 
 public sealed class ShopPlan
