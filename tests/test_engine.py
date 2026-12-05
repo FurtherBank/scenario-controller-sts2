@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -65,8 +67,113 @@ def test_schema_round_trip():
         assert json.loads(out.read_text()) == doc
 
 
+def run_validator(doc):
+    validator = Path(__file__).parents[1] / "skills/sts2-scenario-author/scripts/validate_scenario.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "scenario.json"
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, str(validator), "validate", str(path)],
+            capture_output=True,
+            text=True,
+        )
+
+
+def test_randomization_validation_valid_and_invalid_cases():
+    valid_doc = {
+        "schemaVersion": 1,
+        "id": "randomization-comprehensive",
+        "gameVersion": "0.114.0",
+        "policy": {"unmatched": "vanilla", "conflict": "error", "strictIds": True},
+        "relicRandomization": {
+            "TOY_BOX": {"relics": ["AKABEKO", "ANCHOR", "BAG_OF_MARBLES"]},
+            "NEOWS_BONES": {"relics": ["WINGED_BOOTS", "GOLDEN_PEARL"], "curses": ["REGRET"]},
+            "SMALL_CAPSULE": {"relics": ["LANTERN"]},
+            "LARGE_CAPSULE": {"relics": ["VAJRA", "PEN_NIB"]},
+        },
+        "steps": [
+            {
+                "id": "s-doll",
+                "when": {"act": 2, "roomType": "unknown", "visitIndex": 1},
+                "set": {
+                    "event": "DOLL_ROOM",
+                    "eventRandomization": {
+                        "dolls": ["BING_BONG", "DAUGHTER_OF_THE_WIND", "MR_STRUGGLES"]
+                    },
+                },
+            },
+            {
+                "id": "s-tinker",
+                "when": {"act": 3, "roomType": "unknown", "visitIndex": 1},
+                "set": {
+                    "event": "TINKER_TIME",
+                    "eventRandomization": {
+                        "tinkerTimeCardTypes": ["ATTACK", "SKILL"],
+                        "tinkerTimeRiders": ["SAPPING", "VIOLENCE", "ENERGIZED", "WISDOM"],
+                    },
+                },
+            },
+            {
+                "id": "s-trial",
+                "when": {"act": 3, "roomType": "unknown", "visitIndex": 2},
+                "set": {
+                    "event": "TRIAL",
+                    "eventRandomization": {
+                        "trialCase": "MERCHANT",
+                        "relics": ["AKABEKO", "ANCHOR"],
+                    },
+                },
+            },
+            {
+                "id": "s-museum",
+                "when": {"act": 2, "roomType": "unknown", "visitIndex": 2},
+                "set": {
+                    "event": "MUSEUM_OF_TORTURE",
+                    "eventRandomization": {
+                        "museumExhibit": "THUMBSCREW",
+                        "curses": ["CLUMSY"],
+                    },
+                    "relicRandomization": {
+                        "SMALL_CAPSULE": {"relics": ["AKABEKO"]},
+                    },
+                },
+            },
+        ],
+    }
+    res = run_validator(valid_doc)
+    assert res.returncode == 0, f"Expected valid doc to pass: {res.stdout}\n{res.stderr}"
+
+    invalid_doll = json.loads(json.dumps(valid_doc))
+    invalid_doll["steps"][0]["set"]["eventRandomization"]["dolls"] = ["FABLE"]
+    assert run_validator(invalid_doll).returncode != 0
+
+    invalid_curse = json.loads(json.dumps(valid_doc))
+    invalid_curse["relicRandomization"]["NEOWS_BONES"]["curses"] = ["ASCENDERS_BANE"]
+    assert run_validator(invalid_curse).returncode != 0
+
+    invalid_rider = json.loads(json.dumps(valid_doc))
+    invalid_rider["steps"][1]["set"]["eventRandomization"] = {
+        "tinkerTimeCardTypes": ["ATTACK"],
+        "tinkerTimeRiders": ["ENERGIZED"],
+    }
+    assert run_validator(invalid_rider).returncode != 0
+
+    invalid_exhibit = json.loads(json.dumps(valid_doc))
+    invalid_exhibit["steps"][3]["set"]["eventRandomization"]["museumExhibit"] = "AKABEKO"
+    assert run_validator(invalid_exhibit).returncode != 0
+
+    invalid_empty_top_relic_rand = json.loads(json.dumps(valid_doc))
+    invalid_empty_top_relic_rand["relicRandomization"] = {}
+    assert run_validator(invalid_empty_top_relic_rand).returncode != 0
+
+    invalid_empty_step_relic_rand = json.loads(json.dumps(valid_doc))
+    invalid_empty_step_relic_rand["steps"][3]["set"]["relicRandomization"] = {}
+    assert run_validator(invalid_empty_step_relic_rand).returncode != 0
+
+
 if __name__ == "__main__":
     test_direct_control_sequence()
     test_map_node_match()
     test_schema_round_trip()
+    test_randomization_validation_valid_and_invalid_cases()
     print("Scenario Controller engine tests passed")

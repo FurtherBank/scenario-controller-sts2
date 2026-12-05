@@ -7,6 +7,24 @@
     "conflict": "error",
     "strictIds": true
   },
+  "relicRandomization": {
+    "TOY_BOX": {
+      "relics": [
+        "AKABEKO",
+        "ANCHOR",
+        "BAG_OF_MARBLES"
+      ]
+    },
+    "NEOWS_BONES": {
+      "relics": [
+        "WINGED_BOOTS",
+        "GOLDEN_PEARL"
+      ],
+      "curses": [
+        "REGRET"
+      ]
+    }
+  },
   "steps": [
     {
       "id": "first-question-mark",
@@ -20,7 +38,7 @@
         "eventRandomization": {
           "dolls": [
             "DAUGHTER_OF_THE_WIND",
-            "FABLE",
+            "BING_BONG",
             "MR_STRUGGLES"
           ]
         }

@@ -17,21 +17,25 @@
 
 ## 事件随机化
 
-在命中事件的步骤中，把 `eventRandomization` 与 `event` 放在同一个 `set` 内即可定义事件内部随机点。候选池使用 `catalog.json` 中的 ID，省略字段时保留游戏原版随机。
+在命中事件的步骤中，把 `eventRandomization` 与 `event` 放在同一个 `set` 内即可定义事件内部随机点；在文档顶层（或步骤级 `set.relicRandomization`）配置 `relicRandomization` 即可按遗物 ID 覆盖特殊遗物获取时的无状态随机产物。候选池使用 `catalog.json` 中的 ID，省略字段时保留游戏原版随机。
 
 ```json
 {
+  "relicRandomization": {
+    "TOY_BOX": { "relics": ["AKABEKO", "ANCHOR", "BAG_OF_MARBLES"] },
+    "NEOWS_BONES": { "relics": ["WINGED_BOOTS", "GOLDEN_PEARL"], "curses": ["REGRET"] }
+  },
   "when": { "act": 2, "roomType": "unknown", "visitIndex": 1 },
   "set": {
     "event": "DOLL_ROOM",
     "eventRandomization": {
-      "dolls": ["DAUGHTER_OF_WIND", "FABLE", "MR_STRUGGLES"]
+      "dolls": ["DAUGHTER_OF_THE_WIND", "BING_BONG", "MR_STRUGGLES"]
     }
   }
 }
 ```
 
-支持的配置包括随机遗物 `relics`、随机卡牌 `cards`、随机药水 `potions`、随机诅咒牌 `curses`、玩偶室候选 `dolls`、打造时间的 `tinkerTimeType` 与 `tinkerTimeRiders`、审判对象 `trialCase` 和酷刑博物馆展品 `museumExhibit`。事件的金币、生命、已有遗物或牌组前置条件仍由游戏原版处理。
+支持的配置包括随机遗物 `relics`、随机卡牌 `cards`、随机药水 `potions`、随机诅咒牌 `curses`（10 张合法随机诅咒池）、玩偶室候选 `dolls`（`DAUGHTER_OF_THE_WIND` / `MR_STRUGGLES` / `BING_BONG`）、打造时间的 `tinkerTimeCardTypes`（1~2 项，兼容单值 `tinkerTimeType`）与 `tinkerTimeRiders`、审判对象 `trialCase`（`MERCHANT` / `NOBLE` / `NONDESCRIPT`）和酷刑博物馆展品 `museumExhibit`（`OBSIDIAN_VICE` / `THUMBSCREW` / `TORMENTOUS_COLLAR`）。事件的金币、生命、已有遗物或牌组前置条件仍由游戏原版处理。
 
 事件内部字段依赖当前游戏程序集版本。若字段不存在或不可写，Mod 会保留原版随机并写入日志。更新游戏版本后需要重新编译并检查日志。
 

@@ -16,8 +16,17 @@ MATCH_ROOM_TYPES = set(SCHEMA["$defs"]["nodeRoomType"]["enum"])
 UNKNOWN_OUTCOMES = set(SCHEMA["$defs"]["unknownOutcomeType"]["enum"])
 SET_FIELDS = set(SCHEMA["$defs"]["set"]["properties"].keys())
 EVENT_RANDOM_FIELDS = set(SCHEMA["$defs"]["eventRandomization"]["properties"].keys())
+RELIC_RANDOM_FIELDS = set(SCHEMA["$defs"]["relicRandomization"]["properties"].keys())
+VALID_RANDOM_CURSES = set(SCHEMA["$defs"]["validRandomCurse"]["enum"])
+VALID_DOLLS = {"DAUGHTER_OF_THE_WIND", "MR_STRUGGLES", "BING_BONG"}
+VALID_MUSEUM_EXHIBITS = {"OBSIDIAN_VICE", "THUMBSCREW", "TORMENTOUS_COLLAR"}
 TINKER_TYPES = {"ATTACK", "SKILL", "POWER"}
 TINKER_RIDERS = {"SAPPING", "VIOLENCE", "CHOKING", "ENERGIZED", "WISDOM", "CHAOS", "EXPERTISE", "CURIOUS", "IMPROVEMENT"}
+TINKER_RIDERS_BY_TYPE = {
+    "ATTACK": {"SAPPING", "VIOLENCE", "CHOKING"},
+    "SKILL": {"ENERGIZED", "WISDOM", "CHAOS"},
+    "POWER": {"EXPERTISE", "CURIOUS", "IMPROVEMENT"},
+}
 TRIAL_CASES = {"MERCHANT", "NOBLE", "NONDESCRIPT"}
 WHEN_FIELDS = set(SCHEMA["$defs"]["match"]["properties"].keys())
 TOP_FIELDS = set(SCHEMA["properties"].keys())
@@ -81,6 +90,52 @@ def index_catalog():
     return idx
 
 
+def check_catalog_id(cat: str, value: str, field_path: str, idx: dict, errors: list[str], warnings: list[str]):
+    key = value.upper()
+    if key not in idx[cat]:
+        name_key = "events" if cat == "ancients" else cat
+        if value.lower() in CATALOG["names"].get(name_key, {}):
+            warnings.append(f"{field_path}: '{value}' 不在常规 {cat} 池中，仅见于游戏本地化词表")
+        else:
+            errors.append(f"{field_path}: 未知 {cat} ID '{value}'")
+        return None
+    return idx[cat][key]
+
+
+def validate_relic_randomization_map(raw_map: object, path: str, idx: dict, errors: list[str], warnings: list[str]) -> None:
+    if not isinstance(raw_map, dict) or not raw_map:
+        errors.append(f"{path}: 必须是非空对象")
+        return
+    limits = {"relics": (10, "relics"), "cards": (20, "cards"), "potions": (10, "potions"), "curses": (5, "cards")}
+    for relic_key, cfg in raw_map.items():
+        entry_path = f"{path}.{relic_key}"
+        if not isinstance(relic_key, str) or not relic_key.strip():
+            errors.append(f"{path}: 遗物键必须是非空字符串")
+            continue
+        check_catalog_id("relics", relic_key, entry_path, idx, errors, warnings)
+        if not isinstance(cfg, dict) or not cfg:
+            errors.append(f"{entry_path}: 必须是非空对象")
+            continue
+        extra = set(cfg.keys()) - RELIC_RANDOM_FIELDS
+        if extra:
+            errors.append(f"{entry_path}: 存在未定义字段 {sorted(extra)}")
+        for field, (max_len, category) in limits.items():
+            values = cfg.get(field)
+            if values is None:
+                continue
+            if not isinstance(values, list) or not values or len(values) > max_len:
+                errors.append(f"{entry_path}.{field}: 必须是长度 1~{max_len} 的数组")
+                continue
+            for i, value in enumerate(values):
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(f"{entry_path}.{field}[{i}]: 必须是非空字符串")
+                    continue
+                if field == "curses" and value.upper() not in VALID_RANDOM_CURSES:
+                    errors.append(f"{entry_path}.curses[{i}]: '{value}' 不在合法随机诅咒池（10 张）中")
+                else:
+                    check_catalog_id(category, value, f"{entry_path}.{field}[{i}]", idx, errors, warnings)
+
+
 def validate_step(step: dict, path: str, idx: dict, errors: list[str], warnings: list[str]) -> None:
     if not isinstance(step, dict):
         errors.append(f"{path}: step 必须是对象")
@@ -128,50 +183,110 @@ def validate_step(step: dict, path: str, idx: dict, errors: list[str], warnings:
             errors.append(f"{path}: 第三幕首领没有稀有卡牌奖励和药水奖励覆写项")
 
     def check_id(cat: str, value: str, field_path: str):
-        key = value.upper()
-        if key not in idx[cat]:
-            name_key = "events" if cat == "ancients" else cat
-            if value.lower() in CATALOG["names"].get(name_key, {}):
-                warnings.append(f"{field_path}: '{value}' 不在常规 {cat} 池中，仅见于游戏本地化词表")
-            else:
-                errors.append(f"{field_path}: 未知 {cat} ID '{value}'")
-            return None
-        return idx[cat][key]
+        return check_catalog_id(cat, value, field_path, idx, errors, warnings)
 
     if "eventRandomization" in s:
         er = s["eventRandomization"]
-        if not isinstance(er, dict):
-            errors.append(f"{path}.set.eventRandomization: 必须是对象")
+        if not isinstance(er, dict) or not er:
+            errors.append(f"{path}.set.eventRandomization: 必须是非空对象")
         else:
             extra_er = set(er.keys()) - EVENT_RANDOM_FIELDS
             if extra_er:
                 errors.append(f"{path}.set.eventRandomization: 存在未定义字段 {sorted(extra_er)}")
-            for field, category in (("relics", "relics"), ("cards", "cards"), ("potions", "potions"), ("curses", "cards"), ("dolls", "relics")):
+            for field, category, max_len in (
+                ("relics", "relics", 20),
+                ("cards", "cards", 20),
+                ("potions", "potions", 20),
+                ("curses", "cards", 10),
+            ):
                 values = er.get(field)
                 if values is None:
                     continue
-                if not isinstance(values, list) or not values or len(values) > (3 if field == "dolls" else 20):
-                    errors.append(f"{path}.set.eventRandomization.{field}: 必须是非空且长度不超过 {3 if field == 'dolls' else 20} 的数组")
+                if not isinstance(values, list) or not values or len(values) > max_len:
+                    errors.append(f"{path}.set.eventRandomization.{field}: 必须是长度 1~{max_len} 的数组")
                     continue
                 for i, value in enumerate(values):
                     if not isinstance(value, str) or not value.strip():
                         errors.append(f"{path}.set.eventRandomization.{field}[{i}]: 必须是非空字符串")
+                    elif field == "curses" and value.upper() not in VALID_RANDOM_CURSES:
+                        errors.append(f"{path}.set.eventRandomization.curses[{i}]: '{value}' 不在合法随机诅咒池（10 张）中")
                     else:
                         check_id(category, value, f"{path}.set.eventRandomization.{field}[{i}]")
-            if er.get("tinkerTimeType") is not None and er["tinkerTimeType"].upper() not in TINKER_TYPES:
-                errors.append(f"{path}.set.eventRandomization.tinkerTimeType: 非法值 '{er['tinkerTimeType']}'")
+
+            dolls = er.get("dolls")
+            if dolls is not None:
+                if not isinstance(dolls, list) or not (1 <= len(dolls) <= 3):
+                    errors.append(f"{path}.set.eventRandomization.dolls: 必须是长度 1~3 的数组")
+                else:
+                    seen_dolls = set()
+                    for i, doll in enumerate(dolls):
+                        if not isinstance(doll, str) or doll.upper() not in VALID_DOLLS:
+                            errors.append(f"{path}.set.eventRandomization.dolls[{i}]: 非法玩偶 ID '{doll}'（仅限 {sorted(VALID_DOLLS)}）")
+                        else:
+                            upper = doll.upper()
+                            if upper in seen_dolls:
+                                errors.append(f"{path}.set.eventRandomization.dolls[{i}]: 存在重复玩偶 '{doll}'")
+                            seen_dolls.add(upper)
+
+            effective_tinker_types: list[str] = []
+            card_types = er.get("tinkerTimeCardTypes")
+            if card_types is not None:
+                if not isinstance(card_types, list) or not (1 <= len(card_types) <= 2):
+                    errors.append(f"{path}.set.eventRandomization.tinkerTimeCardTypes: 必须是长度 1~2 的数组")
+                else:
+                    seen_types = set()
+                    for i, ctype in enumerate(card_types):
+                        if not isinstance(ctype, str) or ctype.upper() not in TINKER_TYPES:
+                            errors.append(f"{path}.set.eventRandomization.tinkerTimeCardTypes[{i}]: 非法牌型 '{ctype}'")
+                        else:
+                            upper = ctype.upper()
+                            if upper in seen_types:
+                                errors.append(f"{path}.set.eventRandomization.tinkerTimeCardTypes[{i}]: 存在重复牌型 '{ctype}'")
+                            seen_types.add(upper)
+                            effective_tinker_types.append(upper)
+
+            if er.get("tinkerTimeType") is not None:
+                ttype = er["tinkerTimeType"]
+                if not isinstance(ttype, str) or ttype.upper() not in TINKER_TYPES:
+                    errors.append(f"{path}.set.eventRandomization.tinkerTimeType: 非法值 '{ttype}'")
+                elif not effective_tinker_types:
+                    effective_tinker_types.append(ttype.upper())
+
             riders = er.get("tinkerTimeRiders")
             if riders is not None:
-                if not isinstance(riders, list) or not riders or len(riders) > 3:
-                    errors.append(f"{path}.set.eventRandomization.tinkerTimeRiders: 必须是长度 1~3 的数组")
+                if not isinstance(riders, list) or not (1 <= len(riders) <= 6):
+                    errors.append(f"{path}.set.eventRandomization.tinkerTimeRiders: 必须是长度 1~6 的数组")
                 else:
+                    seen_riders = set()
+                    allowed_riders = (
+                        set().union(*(TINKER_RIDERS_BY_TYPE[t] for t in effective_tinker_types))
+                        if effective_tinker_types
+                        else TINKER_RIDERS
+                    )
                     for i, rider in enumerate(riders):
                         if not isinstance(rider, str) or rider.upper() not in TINKER_RIDERS:
                             errors.append(f"{path}.set.eventRandomization.tinkerTimeRiders[{i}]: 非法值 '{rider}'")
-            if er.get("trialCase") is not None and er["trialCase"].upper() not in TRIAL_CASES:
+                        else:
+                            upper = rider.upper()
+                            if upper in seen_riders:
+                                errors.append(f"{path}.set.eventRandomization.tinkerTimeRiders[{i}]: 存在重复 rider '{rider}'")
+                            seen_riders.add(upper)
+                            if effective_tinker_types and upper not in allowed_riders:
+                                errors.append(
+                                    f"{path}.set.eventRandomization.tinkerTimeRiders[{i}]: '{rider}' 不属于已配置的牌型 {effective_tinker_types}"
+                                )
+
+            if er.get("trialCase") is not None and (not isinstance(er["trialCase"], str) or er["trialCase"].upper() not in TRIAL_CASES):
                 errors.append(f"{path}.set.eventRandomization.trialCase: 非法值 '{er['trialCase']}'")
-            if er.get("museumExhibit") is not None and (not isinstance(er["museumExhibit"], str) or not er["museumExhibit"].strip()):
-                errors.append(f"{path}.set.eventRandomization.museumExhibit: 必须是非空字符串")
+            if er.get("museumExhibit") is not None and (
+                not isinstance(er["museumExhibit"], str) or er["museumExhibit"].upper() not in VALID_MUSEUM_EXHIBITS
+            ):
+                errors.append(
+                    f"{path}.set.eventRandomization.museumExhibit: 非法展品 '{er['museumExhibit']}'（仅限 {sorted(VALID_MUSEUM_EXHIBITS)}）"
+                )
+
+    if "relicRandomization" in s:
+        validate_relic_randomization_map(s["relicRandomization"], f"{path}.set.relicRandomization", idx, errors, warnings)
 
     if s.get("encounter"):
         enc = check_id("encounters", s["encounter"], f"{path}.set.encounter")
@@ -290,6 +405,9 @@ def cmd_validate(args: argparse.Namespace) -> int:
         errors.append("policy.conflict 必须为 'error' 或 'first'")
     if not isinstance(policy.get("strictIds"), bool):
         errors.append("policy.strictIds 必须为布尔值")
+
+    if "relicRandomization" in doc:
+        validate_relic_randomization_map(doc["relicRandomization"], "relicRandomization", idx, errors, warnings)
 
     seen_ids = set()
     for i, step in enumerate(doc.get("steps") or []):

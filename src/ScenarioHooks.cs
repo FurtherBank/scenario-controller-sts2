@@ -1,15 +1,27 @@
+using System.Collections.Immutable;
+using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Merchant;
-using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.Events;
+using MegaCrit.Sts2.Core.Factories;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Map;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.CardPools;
+using MegaCrit.Sts2.Core.Models.Events;
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
-using MegaCrit.Sts2.Core.Runs;
-using MegaCrit.Sts2.Core.Rooms;
-using MegaCrit.Sts2.Core.Modding;
-using System.Reflection;
+using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Rewards;
+using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Unlocks;
 
 namespace ScenarioController;
 
@@ -159,8 +171,7 @@ public sealed class ScenarioHooks : AbstractModel
             VisitIndex = MainFile.Runtime.Engine.CurrentVisit(roomType)
         };
         var decision = PeekCoordinateAware(context);
-        if (decision?.Set.EventRandomization != null)
-            MainFile.Runtime.SetActiveEventRandomization(decision.Set.EventRandomization);
+        MainFile.Runtime.SetCurrentRoomDecision(decision);
         var encounterId = decision?.Set.Encounter ?? (roomType == "boss" ? decision?.Set.Boss : null);
         if (encounterId is { Length: > 0 } && room is CombatRoom combatRoom)
         {
@@ -172,9 +183,7 @@ public sealed class ScenarioHooks : AbstractModel
         if (decision?.Set.Event is { Length: > 0 } eventId && room is EventRoom eventRoom)
         {
             MainFile.Runtime.Engine.Resolve(context);
-            var replacement = ReplaceEvent(eventRoom, eventId);
-            ApplyEventRandomization(replacement, decision.Set.EventRandomization);
-            MainFile.Runtime.SetActiveEventRandomization(decision.Set.EventRandomization);
+            ReplaceEvent(eventRoom, eventId);
             MainFile.Logger.Info($"Applied event '{eventId}' at visit {context.VisitIndex}.");
         }
         return Task.CompletedTask;
@@ -217,153 +226,41 @@ public sealed class ScenarioHooks : AbstractModel
         return new ScenarioMapCoordinate(row, column);
     }
 
-    private static void ApplyEventRandomization(EventModel eventModel, ScenarioEventRandomization? plan)
+    internal static bool TryGetCanonicalModel<T>(string rawId, out T model) where T : AbstractModel
     {
-        if (plan == null) return;
-        var eventName = eventModel.GetType().Name;
+        model = null!;
+        if (string.IsNullOrWhiteSpace(rawId)) return false;
         try
         {
-        if (plan.Dolls is { Count: > 0 })
-            SetDollChoices(eventModel, plan.Dolls);
-        if (!string.IsNullOrWhiteSpace(plan.TinkerTimeType))
-            SetEnumMember(eventModel, ["_tinkerTimeType", "TinkerTimeType", "_chosenCardType", "ChosenCardType", "_cardType"], plan.TinkerTimeType, "TinkerTimeType");
-        if (plan.TinkerTimeRiders is { Count: > 0 })
-            SetEnumPoolMember(eventModel, ["_tinkerTimeRider", "TinkerTimeRider"], plan.TinkerTimeRiders, "TinkerTimeRider");
-        if (!string.IsNullOrWhiteSpace(plan.TrialCase))
-            SetScalarMember(eventModel, ["_trialStoryKey", "TrialStoryKey"], plan.TrialCase, "TrialCase");
-        if (!string.IsNullOrWhiteSpace(plan.MuseumExhibit))
-            SetRelicMember(eventModel, ["_offeredRelic", "OfferedRelic"], plan.MuseumExhibit, "MuseumExhibit");
-        if (plan.Relics is { Count: > 0 })
-            SetCollectionMembersByName(eventModel, BuildModels<RelicModel>(plan.Relics), ["relic", "doll", "exhibit"], "relic pool");
-        if (plan.Cards is { Count: > 0 })
-            SetCollectionMembersByName(eventModel, BuildModels<CardModel>(plan.Cards), ["card", "power"], "card pool");
-        if (plan.Potions is { Count: > 0 })
-            SetCollectionMembersByName(eventModel, BuildModels<PotionModel>(plan.Potions), ["potion"], "potion pool");
-        if (plan.Curses is { Count: > 0 })
-            SetCollectionMembersByName(eventModel, BuildModels<CardModel>(plan.Curses), ["curse"], "curse pool");
-            MainFile.Logger.Info($"Applied event randomization for {eventName}.");
+            var id = new ModelId(ModelId.SlugifyCategory<T>(), rawId.Trim().ToUpperInvariant());
+            model = ModelDb.GetById<T>(id);
+            return model != null;
         }
         catch (Exception ex)
         {
-            MainFile.Logger.Warn($"Event randomization for {eventName} was skipped: {ex.Message}");
+            MainFile.Logger.Warn($"Failed to resolve {typeof(T).Name} '{rawId}': {ex.Message}");
+            return false;
         }
     }
 
-    private static void SetDollChoices(object eventModel, IReadOnlyList<string> ids)
+    internal static ScenarioEventRandomization? ResolveEventPlan(EventModel eventModel)
     {
-        var field = eventModel.GetType().GetField("_dolls", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-        if (field == null || !field.FieldType.IsArray) throw new MissingFieldException(eventModel.GetType().FullName, "_dolls");
-        var elementType = field.FieldType.GetElementType()!;
-        var choices = Array.CreateInstance(elementType, ids.Count);
-        for (var i = 0; i < ids.Count; i++)
+        var currentRoomSet = MainFile.Runtime.CurrentRoomSet;
+        if (currentRoomSet?.EventRandomization != null)
+            return currentRoomSet.EventRandomization;
+
+        var coord = CurrentMapCoordinate();
+        var decision = PeekCoordinateAware(new RunContext
         {
-            var choice = Activator.CreateInstance(elementType, true)!;
-            var relicField = elementType.GetField("relic", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
-                ?? throw new MissingFieldException(elementType.FullName, "relic");
-            relicField.SetValue(choice, BuildModels<RelicModel>([ids[i]])[0]);
-            choices.SetValue(choice, i);
-        }
-        field.SetValue(eventModel, choices);
-        MainFile.Logger.Info($"Applied dolls on {eventModel.GetType().Name}._dolls.");
-    }
-
-    private static void SetRelicMember(object target, string[] names, string id, string label)
-    {
-        var relic = BuildModels<RelicModel>([id])[0];
-        SetMember(target, names, member => member.IsAssignableFrom(relic.GetType()) ? relic : null, label);
-    }
-
-    private static void ApplyRelicRandomization(object relic, ScenarioEventRandomization plan)
-    {
-        var typeName = relic.GetType().Name;
-        try
-        {
-        if (plan.Relics is { Count: > 0 } && typeName is "ToyBox" or "SmallCapsule" or "LargeCapsule")
-        {
-            SetCollectionMembersByName(relic, BuildModels<RelicModel>(plan.Relics), ["relic", "option", "pool"], "relic pool");
-            SetScalarMember(relic, ["SmallCapsuleOption", "LargeCapsuleOption", "RelicOption"], plan.Relics[0], "relic option");
-        }
-            if (plan.Curses is { Count: > 0 } && typeName == "NeowsBones")
-                SetCollectionMembersByName(relic, BuildModels<CardModel>(plan.Curses), ["card", "curse", "pool"], "curse pool");
-        }
-        catch (Exception ex)
-        {
-            MainFile.Logger.Warn($"Special relic randomization for {typeName} was skipped: {ex.Message}");
-        }
-    }
-
-    private static List<T> BuildModels<T>(IEnumerable<string> ids) where T : AbstractModel
-    {
-        return ids.Select(id =>
-        {
-            var model = ModelDb.GetById<T>(new ModelId(ModelId.SlugifyCategory<T>(), id.ToUpperInvariant()));
-            var mutable = model.GetType().GetMethod("ToMutable", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.Invoke(model, null);
-            return (T)(mutable ?? model);
-        }).ToList();
-    }
-
-    private static void SetEnumPoolMember(object target, string[] names, IEnumerable<string> values, string label)
-    {
-        var value = values.FirstOrDefault();
-        if (!string.IsNullOrWhiteSpace(value)) SetEnumMember(target, names, value, label);
-    }
-
-    private static void SetEnumMember(object target, string[] names, string value, string label) =>
-        SetMember(target, names, member => member.IsEnum ? Enum.Parse(member, value, true) : null, label);
-
-    private static void SetScalarMember(object target, string[] names, string value, string label) =>
-        SetMember(target, names, member => member == typeof(string) ? value : member.IsEnum ? Enum.Parse(member, value, true) : null, label);
-
-    private static void SetCollectionMember<T>(object target, string[] names, List<T> values, string label) where T : AbstractModel =>
-        SetMember(target, names, member => ConvertCollection(member, values), label);
-
-    private static void SetCollectionMembersByName<T>(object target, List<T> values, string[] nameParts, string label) where T : AbstractModel
-    {
-        var type = target.GetType();
-        foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
-        {
-            if (!nameParts.Any(part => field.Name.Contains(part, StringComparison.OrdinalIgnoreCase))) continue;
-            var converted = ConvertCollection(field.FieldType, values);
-            if (converted != null) field.SetValue(target, converted);
-        }
-        foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
-        {
-            if (!property.CanWrite || !nameParts.Any(part => property.Name.Contains(part, StringComparison.OrdinalIgnoreCase))) continue;
-            var converted = ConvertCollection(property.PropertyType, values);
-            if (converted != null) property.SetValue(target, converted);
-        }
-        MainFile.Logger.Info($"Applied {label} on {type.Name}.");
-    }
-
-    private static void SetMember(object target, IEnumerable<string> names, Func<Type, object?> convert, string label)
-    {
-        var type = target.GetType();
-        foreach (var name in names)
-        {
-            var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            if (field != null)
-            {
-                var value = convert(field.FieldType);
-                if (value != null) { field.SetValue(target, value); MainFile.Logger.Info($"Applied {label} on {type.Name}.{name}."); return; }
-            }
-            var property = type.GetProperty(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            if (property?.CanWrite == true)
-            {
-                var value = convert(property.PropertyType);
-                if (value != null) { property.SetValue(target, value); MainFile.Logger.Info($"Applied {label} on {type.Name}.{name}."); return; }
-            }
-        }
-        MainFile.Logger.Warn($"Could not apply {label}: no writable member found on {type.Name}.");
-    }
-
-    private static object? ConvertCollection<T>(Type targetType, List<T> values)
-    {
-        if (targetType.IsArray && targetType.GetElementType()?.IsAssignableFrom(typeof(T)) == true)
-            return values.ToArray();
-        if (targetType.IsAssignableFrom(values.GetType())) return values;
-        if (targetType.IsGenericType && targetType.GetGenericArguments()[0].IsAssignableFrom(typeof(T)))
-            return values;
-        return null;
+            Act = MainFile.Runtime.CurrentAct,
+            Floor = MainFile.Runtime.CurrentFloor,
+            Row = coord.Row,
+            Column = coord.Column,
+            RoomType = "unknown",
+            VisitIndex = MainFile.Runtime.Engine.CurrentVisit("unknown"),
+            Event = eventModel.Id.Entry
+        });
+        return decision?.Set.EventRandomization;
     }
 
     private static EventModel ReplaceEvent(EventRoom room, string eventId)
@@ -411,8 +308,7 @@ public sealed class ScenarioHooks : AbstractModel
 
         var replacement = ModelDb.GetById<EventModel>(new ModelId(
             ModelId.SlugifyCategory<EventModel>(), eventId.ToUpperInvariant())).ToMutable();
-        ApplyEventRandomization(replacement, decision.Set.EventRandomization);
-        MainFile.Runtime.SetActiveEventRandomization(decision.Set.EventRandomization);
+        MainFile.Runtime.SetCurrentRoomDecision(decision);
         MainFile.Logger.Info($"Applied event '{eventId}'.");
         return replacement;
     }
@@ -422,6 +318,23 @@ public sealed class ScenarioHooks : AbstractModel
         List<CardCreationResult> cardRewardOptions,
         CardCreationOptions creationOptions)
     {
+        if (RandomizationScopeContext.Current is { Cards.Count: > 0 } scope)
+        {
+            var scopeModified = false;
+            for (var index = 0; index < cardRewardOptions.Count; index++)
+            {
+                if (!scope.TryDequeueCard(out var scopedCardId)) break;
+                if (!TryGetCanonicalModel<CardModel>(scopedCardId, out var scopedCanonical)) continue;
+                cardRewardOptions[index] = new CardCreationResult(player.RunState.CreateCard(scopedCanonical, player));
+                scopeModified = true;
+            }
+            if (scopeModified)
+            {
+                MainFile.Logger.Info($"Applied scoped card reward override for {scope.SourceId}.");
+                return true;
+            }
+        }
+
         var coordinate = CurrentMapCoordinate();
         var coordDecision = MainFile.Runtime.Engine.Peek(new RunContext
         {
@@ -585,60 +498,665 @@ public sealed class ScenarioHooks : AbstractModel
         private static void Postfix(MerchantInventory __instance) => MainFile.Runtime.ApplyShop(__instance);
     }
 
-    [HarmonyPatch]
-    private static class SpecialRelicRandomizationPatch
+    // =========================================================================
+    // Lifecycle Binding Patches (L1, L2, L3)
+    // =========================================================================
+
+    [HarmonyPatch(typeof(EventModel), nameof(EventModel.BeginEvent), [typeof(Player), typeof(EventCombatSynchronizer), typeof(bool)])]
+    private static class EventBeginPatch
     {
-        private static IEnumerable<MethodBase> TargetMethods()
+        private static void Prefix(EventModel __instance, out ImmutableStack<RandomizationScope>? __state)
         {
-            foreach (var typeName in new[]
+            __state = null;
+            try
             {
-                "MegaCrit.Sts2.Core.Models.Relics.ToyBox",
-                "MegaCrit.Sts2.Core.Models.Relics.NeowsBones",
-                "MegaCrit.Sts2.Core.Models.Relics.SmallCapsule",
-                "MegaCrit.Sts2.Core.Models.Relics.LargeCapsule"
-            })
+                var plan = ResolveEventPlan(__instance);
+                if (plan == null) return;
+                var scope = RandomizationScope.ForEvent(__instance.Id.Entry, plan);
+                RandomizationScopeContext.BindEvent(__instance, scope);
+                __state = RandomizationScopeContext.Push(scope);
+                MainFile.Logger.Info($"Bound randomization scope for event '{__instance.Id.Entry}'.");
+            }
+            catch (Exception ex)
             {
-                var type = AccessTools.TypeByName(typeName);
-                var method = type?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                    .FirstOrDefault(candidate => candidate.Name == "AfterObtained");
-                if (method != null) yield return method;
+                MainFile.Logger.Warn($"EventBeginPatch skipped for {__instance.Id.Entry}: {ex.Message}");
             }
         }
 
-        private static void Prefix(object __instance)
+        private static Exception? Finalizer(ImmutableStack<RandomizationScope>? __state, Exception? __exception)
         {
-            var plan = MainFile.Runtime.ActiveEventRandomization;
-            if (plan != null) ApplyRelicRandomization(__instance, plan);
+            if (__state != null)
+                RandomizationScopeContext.Restore(__state);
+            return __exception;
         }
     }
 
-
-    [HarmonyPatch]
-    private static class EventChoiceRandomizationPatch
+    [HarmonyPatch(typeof(EventSynchronizer), "ChooseOrFinish", [typeof(EventModel), typeof(EventOption)])]
+    private static class EventChooseOrFinishPatch
     {
-        private static MethodBase? TargetMethod() =>
-            AccessTools.Method(AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Events.TinkerTime"), "RiderChosen");
-
-        private static void Prefix(object[] __args)
+        private static void Prefix(EventModel eventModel, out ImmutableStack<RandomizationScope>? __state)
         {
-            var riders = MainFile.Runtime.ActiveEventRandomization?.TinkerTimeRiders;
-            if (riders is not { Count: > 0 } || __args.Length == 0 || __args[0] == null) return;
-            var enumType = __args[0].GetType();
-            __args[0] = Enum.Parse(enumType, riders[0], true);
+            __state = null;
+            if (eventModel != null && RandomizationScopeContext.TryGetEventScope(eventModel, out var scope))
+                __state = RandomizationScopeContext.Push(scope);
+        }
+
+        private static Exception? Finalizer(ImmutableStack<RandomizationScope>? __state, Exception? __exception)
+        {
+            if (__state != null)
+                RandomizationScopeContext.Restore(__state);
+            return __exception;
         }
     }
 
+    [HarmonyPatch(typeof(RelicCmd), nameof(RelicCmd.Obtain), [typeof(RelicModel), typeof(Player), typeof(int)])]
+    private static class RelicObtainPatch
+    {
+        private static void Prefix(RelicModel relic, out ImmutableStack<RandomizationScope>? __state)
+        {
+            __state = null;
+            if (relic == null) return;
+            try
+            {
+                var plan = RandomizationScopeContext.ResolveRelicPlan(
+                    MainFile.Runtime.CurrentRoomSet,
+                    MainFile.Runtime.Engine.Document,
+                    relic.Id.Entry);
+                if (plan == null) return;
+                var scope = RandomizationScope.ForRelic(relic.Id.Entry, plan);
+                __state = RandomizationScopeContext.Push(scope);
+                MainFile.Logger.Info($"Pushed randomization scope for relic '{relic.Id.Entry}'.");
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"RelicObtainPatch skipped for {relic.Id.Entry}: {ex.Message}");
+            }
+        }
+
+        private static Exception? Finalizer(ImmutableStack<RandomizationScope>? __state, Exception? __exception)
+        {
+            if (__state != null)
+                RandomizationScopeContext.Restore(__state);
+            return __exception;
+        }
+    }
+
+    // =========================================================================
+    // Shared Randomization Pipeline Patches (P1, P2, P2b, P3)
+    // =========================================================================
+
     [HarmonyPatch]
+    private static class RelicFactoryPullPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            var paramTypes = new[] { typeof(Player), typeof(RelicRarity), typeof(Func<RelicModel, bool>) };
+            var front = AccessTools.Method(typeof(RelicFactory), nameof(RelicFactory.PullNextRelicFromFront), paramTypes);
+            if (front != null) yield return front;
+            var back = AccessTools.Method(typeof(RelicFactory), nameof(RelicFactory.PullNextRelicFromBack), paramTypes);
+            if (back != null) yield return back;
+        }
+
+        private static bool Prefix(Player player, ref RelicModel __result)
+        {
+            var scope = RandomizationScopeContext.Current;
+            if (scope == null || scope.Relics.Count == 0) return true;
+
+            while (scope.TryDequeueRelic(out var relicId))
+            {
+                if (!TryGetCanonicalModel<RelicModel>(relicId, out var canonical)) continue;
+                try
+                {
+                    player?.RelicGrabBag?.Remove(canonical);
+                    player?.RunState?.SharedRelicGrabBag?.Remove(canonical);
+                }
+                catch (Exception ex)
+                {
+                    MainFile.Logger.Warn($"Grab bag cleanup warning for '{relicId}': {ex.Message}");
+                }
+                __result = canonical;
+                MainFile.Logger.Info($"Applied scoped relic '{relicId}' for {scope.SourceId}.");
+                return false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PotionFactory), "CreateRandomPotions", [typeof(IEnumerable<PotionModel>), typeof(int), typeof(Rng)])]
+    private static class PotionFactoryCreateRandomPatch
+    {
+        private static bool Prefix(IEnumerable<PotionModel> options, int count, Rng rng, ref IEnumerable<PotionModel> __result)
+        {
+            var scope = RandomizationScopeContext.Current;
+            if (scope == null || scope.Potions.Count == 0 || count <= 0) return true;
+
+            var selected = new List<PotionModel>(count);
+            while (selected.Count < count && scope.TryDequeuePotion(out var potionId))
+            {
+                if (TryGetCanonicalModel<PotionModel>(potionId, out var canonical))
+                    selected.Add(canonical);
+            }
+            if (selected.Count == 0) return true;
+
+            if (selected.Count < count && options != null)
+            {
+                var pool = options.ToList();
+                while (selected.Count < count && pool.Count > 0)
+                {
+                    var pick = rng != null ? rng.NextItem(pool) : pool[0];
+                    if (pick == null) break;
+                    selected.Add(pick);
+                }
+            }
+            __result = selected;
+            MainFile.Logger.Info($"Applied scoped potions [{string.Join(", ", selected.Select(item => item.Id.Entry))}] for {scope.SourceId}.");
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PotionReward), MethodType.Constructor, [typeof(PotionModel), typeof(Player)])]
+    private static class PotionRewardCtorPatch
+    {
+        private static void Prefix(ref PotionModel potion)
+        {
+            var scope = RandomizationScopeContext.Current;
+            if (scope == null || scope.IsRelic || scope.Potions.Count == 0) return;
+            if (potion != null && string.Equals(potion.Id.Entry, "FOUL_POTION", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            while (scope.TryDequeuePotion(out var potionId))
+            {
+                if (!TryGetCanonicalModel<PotionModel>(potionId, out var canonical)) continue;
+                potion = canonical.ToMutable();
+                MainFile.Logger.Info($"Applied scoped PotionReward '{potionId}' for {scope.SourceId}.");
+                return;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(CardPoolModel), nameof(CardPoolModel.GetUnlockedCards), [typeof(UnlockState), typeof(CardMultiplayerConstraint)])]
+    private static class CursePoolUnlockedCardsPatch
+    {
+        private static void Postfix(CardPoolModel __instance, ref IEnumerable<CardModel> __result)
+        {
+            if (__instance is not CurseCardPool) return;
+            var scope = RandomizationScopeContext.Current;
+            if (scope == null || scope.Curses.Count == 0) return;
+
+            var configuredIds = scope.DrainCurses();
+            var resolved = new List<CardModel>(configuredIds.Count);
+            foreach (var curseId in configuredIds)
+            {
+                if (!TryGetCanonicalModel<CardModel>(curseId, out var card)) continue;
+                if (!card.CanBeGeneratedByModifiers)
+                {
+                    MainFile.Logger.Warn($"Curse '{curseId}' cannot be generated by modifiers; skipping in {scope.SourceId}.");
+                    continue;
+                }
+                resolved.Add(card);
+            }
+            if (resolved.Count > 0)
+            {
+                __result = resolved;
+                MainFile.Logger.Info($"Applied scoped curse pool [{string.Join(", ", resolved.Select(item => item.Id.Entry))}] for {scope.SourceId}.");
+            }
+        }
+    }
+
+    // =========================================================================
+    // Specific Event & Relic Patches (S1 - S6)
+    // =========================================================================
+
+    [HarmonyPatch(typeof(NeowsBones), "GetValidRelics", [typeof(Player)])]
     private static class NeowsBonesRelicPoolPatch
     {
-        private static MethodBase? TargetMethod() =>
-            AccessTools.Method(AccessTools.TypeByName("MegaCrit.Sts2.Core.Models.Relics.NeowsBones"), "GetValidRelics");
-
         private static void Postfix(ref IEnumerable<RelicModel> __result)
         {
-            var relics = MainFile.Runtime.ActiveEventRandomization?.Relics;
-            if (relics is { Count: > 0 })
-                __result = BuildModels<RelicModel>(relics);
+            var scope = RandomizationScopeContext.Current;
+            if (scope is not { IsRelic: true, SourceId: "NEOWS_BONES" } || scope.Relics.Count == 0) return;
+
+            var selected = new List<RelicModel>(2);
+            while (selected.Count < 2 && scope.TryDequeueRelic(out var relicId))
+            {
+                if (!TryGetCanonicalModel<RelicModel>(relicId, out var canonical)) continue;
+                if (selected.All(existing => existing.Id != canonical.Id))
+                    selected.Add(canonical);
+            }
+            if (selected.Count == 0) return;
+
+            if (selected.Count == 1 && __result != null)
+            {
+                var fallback = __result.FirstOrDefault(candidate => candidate.Id != selected[0].Id);
+                if (fallback != null) selected.Add(fallback);
+            }
+            __result = selected;
+            MainFile.Logger.Info($"Applied NeowsBones relic pool [{string.Join(", ", selected.Select(item => item.Id.Entry))}].");
+        }
+    }
+
+    [HarmonyPatch(typeof(MuseumOfTorture), "CalculateVars")]
+    private static class MuseumOfTortureVarsPatch
+    {
+        private static readonly PropertyInfo? OfferedRelicProp =
+            typeof(MuseumOfTorture).GetProperty("OfferedRelic", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+        private static void Postfix(MuseumOfTorture __instance)
+        {
+            var scope = RandomizationScopeContext.TryGetEventScope(__instance, out var bound)
+                ? bound
+                : RandomizationScopeContext.Current;
+            var exhibitId = scope?.EventPlan?.MuseumExhibit;
+            if (string.IsNullOrWhiteSpace(exhibitId)) return;
+            if (!TryGetCanonicalModel<RelicModel>(exhibitId, out var canonical)) return;
+            if (OfferedRelicProp?.SetMethod == null)
+            {
+                MainFile.Logger.Warn("MuseumOfTorture.OfferedRelic setter not found.");
+                return;
+            }
+            OfferedRelicProp.SetValue(__instance, canonical);
+            MainFile.Logger.Info($"Applied MuseumOfTorture exhibit '{exhibitId.ToUpperInvariant()}'.");
+        }
+    }
+
+    [HarmonyPatch(typeof(Trial), "Accept")]
+    private static class TrialAcceptPatch
+    {
+        private static readonly MethodInfo? NextIntMethod =
+            AccessTools.Method(typeof(Rng), nameof(Rng.NextInt), [typeof(int)]);
+        private static readonly MethodInfo ResolveTrialCaseMethod =
+            AccessTools.Method(typeof(TrialAcceptPatch), nameof(ResolveTrialCase))!;
+
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var replaced = false;
+            foreach (var instruction in instructions)
+            {
+                if (!replaced && NextIntMethod != null && instruction.Calls(NextIntMethod))
+                {
+                    yield return new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(instruction);
+                    yield return new CodeInstruction(OpCodes.Call, ResolveTrialCaseMethod);
+                    replaced = true;
+                    continue;
+                }
+                yield return instruction;
+            }
+            if (!replaced)
+                MainFile.Logger.Warn("TrialAcceptPatch could not locate Rng.NextInt(int) in Trial.Accept.");
+        }
+
+        private static int ResolveTrialCase(Rng rng, int maxExclusive, Trial self)
+        {
+            var scope = RandomizationScopeContext.TryGetEventScope(self, out var bound)
+                ? bound
+                : RandomizationScopeContext.Current;
+            var trialCase = scope?.EventPlan?.TrialCase?.Trim().ToUpperInvariant();
+            var mapped = trialCase switch
+            {
+                "MERCHANT" => 0,
+                "NOBLE" => 1,
+                "NONDESCRIPT" => 2,
+                _ => -1
+            };
+            if (mapped >= 0)
+            {
+                MainFile.Logger.Info($"Applied Trial case '{trialCase}' ({mapped}).");
+                return mapped;
+            }
+            return rng.NextInt(maxExclusive);
+        }
+    }
+
+    private static class DollRoomHelper
+    {
+        private static readonly FieldInfo? DollsField =
+            typeof(DollRoom).GetField("_dolls", BindingFlags.Static | BindingFlags.NonPublic);
+        private static readonly MethodInfo? ChooseDollMethod =
+            typeof(DollRoom).GetMethod("ChooseDollAndShowDescription", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo? OptionFromChoiceMethod =
+            typeof(DollRoom).GetMethod("OptionFromChoice", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static FieldInfo? _choiceRelicField;
+
+        public static List<object> ResolveOrderedChoices(DollRoom dollRoom, int targetCount)
+        {
+            var result = new List<object>();
+            var scope = RandomizationScopeContext.TryGetEventScope(dollRoom, out var bound)
+                ? bound
+                : RandomizationScopeContext.Current;
+            var configuredDolls = scope?.EventPlan?.Dolls;
+            if (configuredDolls is not { Count: > 0 }) return result;
+
+            if (DollsField?.GetValue(null) is not Array nativeChoices || nativeChoices.Length == 0)
+                return result;
+
+            var nativeList = new List<(string RelicId, object Choice)>(nativeChoices.Length);
+            foreach (var entry in nativeChoices)
+            {
+                if (entry == null) continue;
+                _choiceRelicField ??= entry.GetType().GetField("relic", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (_choiceRelicField?.GetValue(entry) is RelicModel relic)
+                    nativeList.Add((relic.Id.Entry.ToUpperInvariant(), entry));
+            }
+
+            var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var rawId in configuredDolls)
+            {
+                if (result.Count >= targetCount) break;
+                var normalized = rawId?.Trim().ToUpperInvariant();
+                if (string.IsNullOrEmpty(normalized) || !used.Add(normalized)) continue;
+                var match = nativeList.FirstOrDefault(item => item.RelicId == normalized);
+                if (match.Choice != null)
+                    result.Add(match.Choice);
+                else
+                    MainFile.Logger.Warn($"DollRoom unknown doll ID '{rawId}'; skipping.");
+            }
+            if (result.Count == 0) return result;
+
+            foreach (var item in nativeList)
+            {
+                if (result.Count >= targetCount) break;
+                if (used.Add(item.RelicId))
+                    result.Add(item.Choice);
+            }
+            return result;
+        }
+
+        public static Task? InvokeChooseDoll(DollRoom dollRoom, object choice) =>
+            ChooseDollMethod?.Invoke(dollRoom, [choice]) as Task;
+
+        public static EventOption? InvokeOptionFromChoice(DollRoom dollRoom, object choice) =>
+            OptionFromChoiceMethod?.Invoke(dollRoom, [choice]) as EventOption;
+    }
+
+    [HarmonyPatch(typeof(DollRoom), "ChooseRandom")]
+    private static class DollRoomChooseRandomPatch
+    {
+        private static bool Prefix(DollRoom __instance, ref Task __result)
+        {
+            var choices = DollRoomHelper.ResolveOrderedChoices(__instance, 1);
+            if (choices.Count == 0) return true;
+            var task = DollRoomHelper.InvokeChooseDoll(__instance, choices[0]);
+            if (task == null) return true;
+            __result = task;
+            MainFile.Logger.Info("Applied DollRoom ChooseRandom override.");
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(EventModel), "SetEventState", [typeof(LocString), typeof(IEnumerable<EventOption>)])]
+    private static class DollRoomSetEventStatePatch
+    {
+        private static void Prefix(EventModel __instance, LocString description, ref IEnumerable<EventOption> eventOptions)
+        {
+            if (__instance is not DollRoom dollRoom || description == null) return;
+            var targetCount = description.LocEntryKey switch
+            {
+                "DOLL_ROOM.pages.TAKE_SOME_TIME.description" => 2,
+                "DOLL_ROOM.pages.EXAMINE.description" => 3,
+                _ => 0
+            };
+            if (targetCount == 0) return;
+            var choices = DollRoomHelper.ResolveOrderedChoices(dollRoom, targetCount);
+            if (choices.Count == 0) return;
+
+            var rebuilt = new List<EventOption>(choices.Count);
+            foreach (var choice in choices)
+            {
+                var option = DollRoomHelper.InvokeOptionFromChoice(dollRoom, choice);
+                if (option != null) rebuilt.Add(option);
+            }
+            if (rebuilt.Count > 0)
+            {
+                eventOptions = rebuilt;
+                MainFile.Logger.Info($"Applied DollRoom SetEventState override ({description.LocEntryKey}, count={rebuilt.Count}).");
+            }
+        }
+    }
+
+    private static class TinkerTimeHelper
+    {
+        private static readonly MethodInfo? AttackMethod =
+            typeof(TinkerTime).GetMethod("Attack", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo? SkillMethod =
+            typeof(TinkerTime).GetMethod("Skill", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo? PowerMethod =
+            typeof(TinkerTime).GetMethod("Power", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo? GetCardTypeHoverTipMethod =
+            typeof(TinkerTime).GetMethod("GetCardTypeHoverTip", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo? GetRiderHoverTipMethod =
+            typeof(TinkerTime).GetMethod("GetRiderHoverTip", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo? GetRiderLocKeyMethod =
+            typeof(TinkerTime).GetMethod("GetRiderLocKey", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly MethodInfo? RiderChosenMethod =
+            typeof(TinkerTime).GetMethod("RiderChosen", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo? L10NLookupMethod =
+            typeof(EventModel).GetMethod("L10NLookup", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        private static readonly MethodInfo? SetEventStateMethod =
+            typeof(EventModel).GetMethod("SetEventState", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, [typeof(LocString), typeof(IEnumerable<EventOption>)]);
+        private static readonly PropertyInfo? ChosenCardTypeProp =
+            typeof(TinkerTime).GetProperty("ChosenCardType", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly PropertyInfo? RngProp =
+            typeof(EventModel).GetProperty("Rng", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly Type? RiderEnumType =
+            typeof(TinkerTime).GetNestedType("RiderEffect", BindingFlags.Public | BindingFlags.NonPublic);
+
+        public static bool TryOverrideChooseCardType(TinkerTime instance)
+        {
+            var scope = RandomizationScopeContext.TryGetEventScope(instance, out var bound)
+                ? bound
+                : RandomizationScopeContext.Current;
+            var plan = scope?.EventPlan;
+            if (plan == null) return false;
+
+            var rawTypes = new List<string>();
+            if (plan.TinkerTimeCardTypes is { Count: > 0 })
+                rawTypes.AddRange(plan.TinkerTimeCardTypes);
+            else if (plan.TinkerTimeType is { Length: > 0 } singleType && !string.IsNullOrWhiteSpace(singleType))
+                rawTypes.Add(singleType);
+            if (rawTypes.Count == 0) return false;
+
+            var selected = new List<CardType>(2);
+            foreach (var raw in rawTypes)
+            {
+                if (selected.Count >= 2) break;
+                if (!TryParseTinkerCardType(raw, out var cardType))
+                {
+                    MainFile.Logger.Warn($"TinkerTime invalid card type '{raw}'; skipping.");
+                    continue;
+                }
+                if (!selected.Contains(cardType))
+                    selected.Add(cardType);
+            }
+            if (selected.Count == 0) return false;
+
+            if (selected.Count < 2)
+            {
+                var remaining = new[] { CardType.Attack, CardType.Skill, CardType.Power }
+                    .Where(candidate => !selected.Contains(candidate))
+                    .ToList();
+                var rng = RngProp?.GetValue(instance) as Rng;
+                if (remaining.Count > 0)
+                    selected.Add(rng != null ? rng.NextItem(remaining) : remaining[0]);
+            }
+
+            if (L10NLookupMethod == null || SetEventStateMethod == null || GetCardTypeHoverTipMethod == null)
+                return false;
+
+            var options = new List<EventOption>(selected.Count);
+            foreach (var cardType in selected)
+            {
+                var (method, textKey) = cardType switch
+                {
+                    CardType.Attack => (AttackMethod, "TINKER_TIME.pages.CHOOSE_CARD_TYPE.options.ATTACK"),
+                    CardType.Skill => (SkillMethod, "TINKER_TIME.pages.CHOOSE_CARD_TYPE.options.SKILL"),
+                    CardType.Power => (PowerMethod, "TINKER_TIME.pages.CHOOSE_CARD_TYPE.options.POWER"),
+                    _ => (null, "")
+                };
+                if (method == null) return false;
+                var onChosen = (Func<Task>)Delegate.CreateDelegate(typeof(Func<Task>), instance, method);
+                var tip = (IHoverTip)GetCardTypeHoverTipMethod.Invoke(instance, [cardType])!;
+                options.Add(new EventOption(instance, onChosen, textKey, [tip]));
+            }
+
+            var description = (LocString)L10NLookupMethod.Invoke(instance, ["TINKER_TIME.pages.CHOOSE_CARD_TYPE.description"])!;
+            SetEventStateMethod.Invoke(instance, [description, options]);
+            MainFile.Logger.Info($"Applied TinkerTime card types [{string.Join(", ", selected)}].");
+            return true;
+        }
+
+        public static bool TryOverrideChooseRiderEffect(TinkerTime instance)
+        {
+            var scope = RandomizationScopeContext.TryGetEventScope(instance, out var bound)
+                ? bound
+                : RandomizationScopeContext.Current;
+            var configured = scope?.EventPlan?.TinkerTimeRiders;
+            if (configured is not { Count: > 0 }) return false;
+            if (RiderEnumType == null || ChosenCardTypeProp == null || GetRiderLocKeyMethod == null ||
+                GetRiderHoverTipMethod == null || RiderChosenMethod == null ||
+                L10NLookupMethod == null || SetEventStateMethod == null)
+                return false;
+
+            var chosenCardType = (CardType)ChosenCardTypeProp.GetValue(instance)!;
+            var validNames = chosenCardType switch
+            {
+                CardType.Attack => new[] { "Sapping", "Violence", "Choking" },
+                CardType.Skill => new[] { "Energized", "Wisdom", "Chaos" },
+                CardType.Power => new[] { "Expertise", "Curious", "Improvement" },
+                _ => Array.Empty<string>()
+            };
+            if (validNames.Length == 0) return false;
+
+            var selectedNames = new List<string>(2);
+            foreach (var raw in configured)
+            {
+                if (selectedNames.Count >= 2) break;
+                var matched = validNames.FirstOrDefault(name => string.Equals(name, raw?.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (matched != null && !selectedNames.Contains(matched))
+                    selectedNames.Add(matched);
+            }
+            if (selectedNames.Count == 0) return false;
+
+            if (selectedNames.Count < 2)
+            {
+                var remaining = validNames.Where(name => !selectedNames.Contains(name)).ToList();
+                var rng = RngProp?.GetValue(instance) as Rng;
+                if (remaining.Count > 0)
+                    selectedNames.Add(rng?.NextItem(remaining) ?? remaining[0]);
+            }
+
+            var options = new List<EventOption>(selectedNames.Count);
+            foreach (var riderName in selectedNames)
+            {
+                var riderValue = Enum.Parse(RiderEnumType, riderName, ignoreCase: true);
+                var locKey = (string)GetRiderLocKeyMethod.Invoke(null, [riderValue])!;
+                var tip = (IHoverTip)GetRiderHoverTipMethod.Invoke(instance, [riderValue])!;
+                Func<Task> onChosen = () => (Task)RiderChosenMethod.Invoke(instance, [riderValue])!;
+                options.Add(new EventOption(instance, onChosen, locKey, [tip]));
+            }
+
+            var description = (LocString)L10NLookupMethod.Invoke(instance, ["TINKER_TIME.pages.CHOOSE_RIDER.description"])!;
+            SetEventStateMethod.Invoke(instance, [description, options]);
+            MainFile.Logger.Info($"Applied TinkerTime riders [{string.Join(", ", selectedNames)}] for {chosenCardType}.");
+            return true;
+        }
+
+        private static bool TryParseTinkerCardType(string? raw, out CardType cardType)
+        {
+            cardType = raw?.Trim().ToUpperInvariant() switch
+            {
+                "ATTACK" => CardType.Attack,
+                "SKILL" => CardType.Skill,
+                "POWER" => CardType.Power,
+                _ => CardType.None
+            };
+            return cardType != CardType.None;
+        }
+    }
+
+    [HarmonyPatch(typeof(TinkerTime), "ChooseCardType")]
+    private static class TinkerTimeChooseCardTypePatch
+    {
+        private static bool Prefix(TinkerTime __instance, ref Task __result)
+        {
+            try
+            {
+                if (!TinkerTimeHelper.TryOverrideChooseCardType(__instance)) return true;
+                __result = Task.CompletedTask;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"TinkerTimeChooseCardTypePatch failed: {ex.Message}");
+                return true;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(TinkerTime), "ChooseRiderEffect")]
+    private static class TinkerTimeChooseRiderEffectPatch
+    {
+        private static bool Prefix(TinkerTime __instance, ref Task __result)
+        {
+            try
+            {
+                if (!TinkerTimeHelper.TryOverrideChooseRiderEffect(__instance)) return true;
+                __result = Task.CompletedTask;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"TinkerTimeChooseRiderEffectPatch failed: {ex.Message}");
+                return true;
+            }
+        }
+    }
+
+    [HarmonyPatch]
+    private static class TrashHeapRelicsPatch
+    {
+        private static MethodBase? TargetMethod() =>
+            AccessTools.PropertyGetter(typeof(TrashHeap), "Relics");
+
+        private static void Postfix(ref RelicModel[] __result)
+        {
+            var scope = RandomizationScopeContext.Current;
+            if (scope is not { IsRelic: false, SourceId: "TRASH_HEAP" } || scope.Relics.Count == 0) return;
+
+            var resolved = new List<RelicModel>();
+            while (scope.TryDequeueRelic(out var relicId))
+            {
+                if (TryGetCanonicalModel<RelicModel>(relicId, out var canonical))
+                    resolved.Add(canonical);
+            }
+            if (resolved.Count > 0)
+            {
+                __result = resolved.ToArray();
+                MainFile.Logger.Info($"Applied TrashHeap relic pool [{string.Join(", ", resolved.Select(item => item.Id.Entry))}].");
+            }
+        }
+    }
+
+    [HarmonyPatch]
+    private static class TrashHeapCardsPatch
+    {
+        private static MethodBase? TargetMethod() =>
+            AccessTools.PropertyGetter(typeof(TrashHeap), "Cards");
+
+        private static void Postfix(ref CardModel[] __result)
+        {
+            var scope = RandomizationScopeContext.Current;
+            if (scope is not { IsRelic: false, SourceId: "TRASH_HEAP" } || scope.Cards.Count == 0) return;
+
+            var resolved = new List<CardModel>();
+            while (scope.TryDequeueCard(out var cardId))
+            {
+                if (TryGetCanonicalModel<CardModel>(cardId, out var canonical))
+                    resolved.Add(canonical);
+            }
+            if (resolved.Count > 0)
+            {
+                __result = resolved.ToArray();
+                MainFile.Logger.Info($"Applied TrashHeap card pool [{string.Join(", ", resolved.Select(item => item.Id.Entry))}].");
+            }
         }
     }
 

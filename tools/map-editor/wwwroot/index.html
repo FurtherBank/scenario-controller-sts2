@@ -20,6 +20,8 @@
       --ok: #7bc793;
       --ok-soft: rgba(123, 199, 147, 0.14);
       --warn: #e07b67;
+      --warn-soft: rgba(224, 123, 103, 0.14);
+      --warn-line: rgba(224, 123, 103, 0.55);
       --info: #7ab2e0;
       --info-soft: rgba(122, 178, 224, 0.14);
       --radius: 10px;
@@ -437,6 +439,247 @@
       padding: 10px;
     }
     .empty { color: var(--muted); padding: 14px 4px; font-size: 13px; }
+    .workspace-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .workspace-tab {
+      flex: 1;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .workspace-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .workspace-tab .count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #20160a;
+    }
+    .link-banner,
+    .alert-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .link-banner {
+      background: var(--surface-2);
+      border: 1px dashed var(--accent);
+      color: var(--text);
+    }
+    .alert-box.warn {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-line);
+      color: #f6bfb3;
+    }
+    .alert-box.info {
+      background: var(--info-soft);
+      border: 1px solid rgba(122, 178, 224, 0.45);
+      color: #cde3f7;
+    }
+    .binding-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .binding-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      flex: 1;
+    }
+    .inline-creator {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .choice-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .relic-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .choice-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: #36291a;
+    }
+    .choice-card.has-config:not(.selected) {
+      border-color: rgba(123, 199, 147, 0.65);
+    }
+    .choice-card:disabled,
+    .choice-card.is-disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .choice-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .choice-card-head img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .rand-section {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .rand-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pool-accordion {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .pool-accordion summary {
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      list-style: none;
+    }
+    .pool-accordion[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ordered-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-3);
+      font-size: 12px;
+    }
+    .chip-item.conflict {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .chip-item img {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      object-fit: contain;
+    }
+    .chip-index {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .chip-btn {
+      padding: 1px 5px;
+      font-size: 11px;
+      border-radius: 4px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip-btn:hover { color: var(--text); border-color: var(--accent); }
+    .rider-groups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .rider-group {
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rider-group.dimmed { opacity: 0.45; }
+    .slot-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 0 0;
+    }
+    .slot-title-row h4 { margin: 0; }
   </style>
 </head>
 <body>
@@ -449,6 +692,8 @@
       <label class="field">本局种子<input id="seed" value="EXAMPLE" required></label>
       <label class="field">进阶等级<input id="ascension" type="number" min="0" max="10" value="10" style="width:76px"></label>
       <button type="submit" class="primary">生成地图</button>
+      <button type="button" id="importButton">导入剧本</button>
+      <input id="importInput" type="file" accept="application/json,.json" hidden>
       <button type="button" id="download">导出 active.json</button>
     </form>
   </header>
@@ -469,35 +714,74 @@
     </aside>
 
     <section id="editorPane" class="pane">
-      <div class="breadcrumb-bar">
-        <div class="crumbs">
-          <div class="path" id="crumbPath">等待生成地图</div>
-          <h2 id="crumbTitle">请在顶部输入种子并生成地图</h2>
+      <nav class="workspace-tabs" id="workspaceTabs" aria-label="编辑视图切换">
+        <button type="button" class="workspace-tab active" data-tab="node">
+          🗺️ 地图节点编排
+        </button>
+        <button type="button" class="workspace-tab" data-tab="randomization">
+          🎲 事件与遗物随机配置
+          <span class="count" id="randTotalBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div id="nodeEditorView">
+        <div class="breadcrumb-bar">
+          <div class="crumbs">
+            <div class="path" id="crumbPath">等待生成地图</div>
+            <h2 id="crumbTitle">请在顶部输入种子并生成地图</h2>
+          </div>
+          <div class="actions">
+            <button id="saveNode" class="primary" disabled>写入本格剧本</button>
+            <button id="clearNode" class="danger" disabled>恢复种子默认</button>
+          </div>
         </div>
-        <div class="actions">
-          <button id="saveNode" class="primary" disabled>写入本格剧本</button>
-          <button id="clearNode" class="danger" disabled>恢复种子默认</button>
+
+        <div id="workspace" hidden>
+          <section class="layer">
+            <div class="layer-head">
+              <div class="title"><span class="layer-step">1</span>节点类型</div>
+              <div class="hint" id="typeHint">选择该节点在进入时的房间身份</div>
+            </div>
+            <div class="type-strip" id="typeStrip"></div>
+          </section>
+
+          <section class="layer" style="margin-top:14px">
+            <div class="layer-head">
+              <div class="title"><span class="layer-step">2</span>节点内容覆写</div>
+              <div class="hint" id="contentHint">未覆写的部分继续沿用种子原版生成</div>
+            </div>
+            <div id="unknownSubtypeHost"></div>
+            <div class="summary-strip" id="summaryStrip"></div>
+            <div class="part-tabs" id="partTabs"></div>
+            <div class="part-panel" id="partPanel"></div>
+          </section>
         </div>
       </div>
 
-      <div id="workspace" hidden>
-        <section class="layer">
-          <div class="layer-head">
-            <div class="title"><span class="layer-step">1</span>节点类型</div>
-            <div class="hint" id="typeHint">选择该节点在进入时的房间身份</div>
+      <div id="randomizationView" hidden>
+        <div class="breadcrumb-bar">
+          <div class="crumbs">
+            <div class="path">事件与特殊遗物 · 不依赖玩家当前状态的随机点</div>
+            <h2>
+              <span>🎲 事件与遗物随机配置</span>
+              <span class="badge" id="randStatusBadge">全部保持原版随机</span>
+            </h2>
           </div>
-          <div class="type-strip" id="typeStrip"></div>
-        </section>
+          <div class="actions">
+            <button type="button" id="clearAllRand" class="danger" disabled>清空全部随机覆写</button>
+          </div>
+        </div>
 
-        <section class="layer" style="margin-top:14px">
-          <div class="layer-head">
-            <div class="title"><span class="layer-step">2</span>节点内容覆写</div>
-            <div class="hint" id="contentHint">未覆写的部分继续沿用种子原版生成</div>
+        <section class="layer">
+          <div class="part-tabs" id="randSubTabs">
+            <button type="button" class="part-tab active" data-subtab="events">
+              📜 事件随机配置 <span class="count" id="randEventsBadge" hidden>0</span>
+            </button>
+            <button type="button" class="part-tab" data-subtab="relics">
+              🏺 特殊遗物随机配置 <span class="count" id="randRelicsBadge" hidden>0</span>
+            </button>
           </div>
-          <div id="unknownSubtypeHost"></div>
-          <div class="summary-strip" id="summaryStrip"></div>
-          <div class="part-tabs" id="partTabs"></div>
-          <div class="part-panel" id="partPanel"></div>
+          <div id="randSubPanel" class="part-panel"></div>
         </section>
       </div>
 
@@ -618,6 +902,7 @@
       act: 0,
       selected: null,
       steps: [],
+      relicRandomization: {},
       activePart: null,
       cardSlotFocus: 0,
       shopFocus: { bucket: "cards", index: 0 },
@@ -627,7 +912,90 @@
       encounterThemeFilter: null,
       ancientActFilter: null,
       draft: null,
+      workspaceTab: "node",
+      randSubTab: "events",
+      randSelectedStepId: null,
+      randSelectedSpecialRelic: "TOY_BOX",
+      randCreatorOpen: false,
+      randAddRelicOpen: false,
+      randNeowOnlyFilter: true,
+      randNotice: null,
     };
+
+    const VALID_RANDOM_CURSES = [
+      "CLUMSY", "DEBT", "DECAY", "DOUBT", "GUILTY",
+      "INJURY", "NORMALITY", "REGRET", "SHAME", "WRITHE",
+    ];
+    const VALID_RANDOM_CURSE_SET = new Set(VALID_RANDOM_CURSES);
+
+    const DOLL_RELIC_IDS = ["DAUGHTER_OF_THE_WIND", "MR_STRUGGLES", "BING_BONG"];
+    const MUSEUM_EXHIBIT_IDS = ["OBSIDIAN_VICE", "THUMBSCREW", "TORMENTOUS_COLLAR"];
+
+    const TINKER_TIME_TYPES = [
+      { id: "ATTACK", label: "攻击牌", icon: "⚔️" },
+      { id: "SKILL", label: "技能牌", icon: "🛡️" },
+      { id: "POWER", label: "能力牌", icon: "✨" },
+    ];
+    const TINKER_TIME_RIDERS = [
+      { id: "SAPPING", label: "虚弱", type: "ATTACK" },
+      { id: "VIOLENCE", label: "暴力", type: "ATTACK" },
+      { id: "CHOKING", label: "窒息", type: "ATTACK" },
+      { id: "ENERGIZED", label: "充能", type: "SKILL" },
+      { id: "WISDOM", label: "智慧", type: "SKILL" },
+      { id: "CHAOS", label: "混沌", type: "SKILL" },
+      { id: "EXPERTISE", label: "专精", type: "POWER" },
+      { id: "CURIOUS", label: "好奇", type: "POWER" },
+      { id: "IMPROVEMENT", label: "精进", type: "POWER" },
+    ];
+    const TINKER_RIDER_MAP = Object.fromEntries(TINKER_TIME_RIDERS.map(item => [item.id, item]));
+
+    const TRIAL_CASES = [
+      { id: "MERCHANT", label: "商人", icon: "🪙", desc: "有罪：2 随机遗物 + 悔恨；无罪：升级 2 牌 + 羞耻" },
+      { id: "NOBLE", label: "贵族", icon: "👑", desc: "有罪：回复 10 生命；无罪：300 金币 + 悔恨" },
+      { id: "NONDESCRIPT", label: "无名者", icon: "👤", desc: "有罪：2 组选牌 + 疑虑；无罪：变化 2 牌 + 疑虑" },
+    ];
+
+    const SPECIAL_RELIC_CONFIGS = [
+      {
+        id: "TOY_BOX",
+        act: 2,
+        ancientId: "TEZCATARA",
+        fields: ["relics"],
+        relicMax: 5,
+        subtitle: "第 2 幕 · 特兹卡塔拉（最多 5 个蜡制遗物）",
+        relicHint: "按顺序依次覆盖开出的蜡制遗物（最多 5 个），不足部分回退原版随机。",
+      },
+      {
+        id: "NEOWS_BONES",
+        act: 1,
+        ancientId: "NEOW",
+        fields: ["relics", "curses"],
+        relicMax: 2,
+        curseMax: 1,
+        neowPool: true,
+        subtitle: "第 1 幕 · 涅奥（2 涅奥遗物 + 1 随机诅咒）",
+        relicHint: "配置 1~2 个涅奥遗物（默认可筛选涅奥遗物池），将必出现在奖励中。",
+      },
+      {
+        id: "SMALL_CAPSULE",
+        act: 1,
+        ancientId: "NEOW",
+        fields: ["relics"],
+        relicMax: 1,
+        subtitle: "第 1 幕 · 涅奥（1 个随机遗物）",
+        relicHint: "#1 将作为小型扭蛋直接开出的遗物。",
+      },
+      {
+        id: "LARGE_CAPSULE",
+        act: 1,
+        ancientId: "NEOW",
+        fields: ["relics"],
+        relicMax: 2,
+        subtitle: "第 1 幕 · 涅奥（2 个随机遗物）",
+        relicHint: "按顺序依次覆盖巨大扭蛋开出的 2 个遗物。",
+      },
+    ];
+    const SPECIAL_RELIC_MAP = Object.fromEntries(SPECIAL_RELIC_CONFIGS.map(item => [item.id, item]));
 
     function emptyCardSlots() {
       return [null, null, null];
@@ -672,6 +1040,7 @@
         potion: null,
         relic: null,
         event: null,
+        eventRandomization: null,
         shop: emptyShop(),
         ancient: act.ancient || null,
         ancientSlots: [null, null, null],
@@ -686,7 +1055,19 @@
     });
     document.querySelector("#saveNode").addEventListener("click", saveNode);
     document.querySelector("#clearNode").addEventListener("click", clearNode);
+    document.querySelector("#importButton").addEventListener("click", () => document.querySelector("#importInput").click());
+    document.querySelector("#importInput").addEventListener("change", importScenarioFile);
     document.querySelector("#download").addEventListener("click", downloadScenario);
+    document.querySelectorAll("#workspaceTabs .workspace-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchWorkspaceTab(btn.dataset.tab));
+    });
+    document.querySelectorAll("#randSubTabs .part-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.randSubTab = btn.dataset.subtab;
+        renderRandomization();
+      });
+    });
+    document.querySelector("#clearAllRand").addEventListener("click", clearAllRandomization);
     loadCatalog();
 
     async function loadCatalog() {
@@ -706,6 +1087,80 @@
       state.draft = null;
       state.activePart = null;
       renderAll();
+    }
+
+    async function importScenarioFile(event) {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        const scenario = JSON.parse(await file.text());
+        validateImportedScenario(scenario);
+        const seedMatch = typeof scenario.id === "string" ? scenario.id.match(/^seed-(.+)$/) : null;
+        const currentSeed = document.querySelector("#seed").value.trim();
+        if (seedMatch && seedMatch[1] && seedMatch[1] !== currentSeed) {
+          document.querySelector("#seed").value = seedMatch[1];
+        }
+        if (!state.map || (seedMatch && seedMatch[1] && seedMatch[1] !== currentSeed)) {
+          await loadMap();
+        }
+        state.steps = scenario.steps.map(step => ({
+          id: step.id,
+          when: { ...step.when },
+          set: cloneStepSet(step.set),
+          ...(step.branches ? { branches: step.branches } : {}),
+        }));
+        state.relicRandomization = serializeRelicRandomizationMap(scenario.relicRandomization) || {};
+        hydrateRandomizationSelection();
+        state.selected = null;
+        state.draft = null;
+        state.activePart = null;
+        renderAll();
+        const unmatched = state.map && state.steps.some(step => step.when.act && !state.map.acts.some(act => act.act === step.when.act));
+        const relicCount = Object.keys(state.relicRandomization).length;
+        const suffix = relicCount ? `与 ${relicCount} 件特殊遗物随机配置` : "";
+        window.alert(unmatched ? `剧本已导入（含 ${state.steps.length} 个步骤${suffix}），但部分步骤的幕次不在当前地图中。` : `已导入 ${state.steps.length} 个剧本步骤${suffix}。`);
+      } catch (error) {
+        window.alert(`导入失败：${error.message}`);
+      }
+    }
+
+    function validateImportedScenario(document) {
+      if (!document || typeof document !== "object" || Array.isArray(document)) {
+        throw new Error("文件顶层必须是 JSON 对象");
+      }
+      if (document.schemaVersion !== 1) throw new Error("只支持 schemaVersion=1 的剧本");
+      if (!Array.isArray(document.steps)) throw new Error("剧本缺少 steps 数组");
+      if (document.relicRandomization !== undefined) {
+        if (!document.relicRandomization || typeof document.relicRandomization !== "object" || Array.isArray(document.relicRandomization)) {
+          throw new Error("顶层 relicRandomization 必须是对象");
+        }
+        for (const [relicId, cfg] of Object.entries(document.relicRandomization)) {
+          validateRelicRandomizationObject(cfg, `relicRandomization.${relicId}`);
+        }
+      }
+      const ids = new Set();
+      for (const [index, step] of document.steps.entries()) {
+        if (!step || typeof step !== "object" || !step.id || !step.when || !step.set) {
+          throw new Error(`steps[${index}] 缺少 id、when 或 set`);
+        }
+        if (ids.has(step.id)) throw new Error(`steps[${index}] 的 id 重复：${step.id}`);
+        ids.add(step.id);
+        if (step.set.eventRandomization !== undefined) {
+          const check = validateEventRandomization(step.set.eventRandomization);
+          if (check.errors.length) {
+            throw new Error(`steps[${index}].set.eventRandomization 无效：${check.errors[0]}`);
+          }
+        }
+        if (step.set.relicRandomization !== undefined) {
+          if (!step.set.relicRandomization || typeof step.set.relicRandomization !== "object" || Array.isArray(step.set.relicRandomization)) {
+            throw new Error(`steps[${index}].set.relicRandomization 必须是对象`);
+          }
+          for (const [relicId, cfg] of Object.entries(step.set.relicRandomization)) {
+            validateRelicRandomizationObject(cfg, `steps[${index}].set.relicRandomization.${relicId}`);
+          }
+        }
+      }
     }
 
     function currentAct() {
@@ -749,6 +1204,7 @@
         }
         if (s.relic) draft.relic = s.relic;
         if (s.event) draft.event = s.event;
+        if (s.eventRandomization) draft.eventRandomization = cloneEventRandomization(s.eventRandomization);
         if (s.shop) draft.shop = normalizeShop(s.shop);
         if (s.ancient) draft.ancient = s.ancient;
         if (s.ancientSlots) draft.ancientSlots = [s.ancientSlots[0] || null, s.ancientSlots[1] || null, s.ancientSlots[2] || null];
@@ -831,6 +1287,7 @@
       renderActs();
       renderMap();
       renderEditor();
+      renderRandomization();
       renderScenario();
     }
 
@@ -1445,6 +1902,27 @@
         : "";
       panel.append(note(`默认按当前章节主题「${ACT_THEMES[act.id]?.title || act.id}」筛选，展示该幕真实可出现的章节专属事件（含跨章重合）与该幕合法的通用事件。${extra}`));
 
+      if (draft.event) {
+        const banner = document.createElement("div");
+        banner.className = "link-banner";
+        const existingStep = state.selected ? stepFor(state.selected, act.act) : null;
+        const erCount = countEventRandomizationFields(draft.eventRandomization || existingStep?.set?.eventRandomization);
+        const info = document.createElement("span");
+        info.textContent = `当前事件「${displayName("events", draft.event)}」支持配置内部随机项（${erCount ? `已覆写 ${erCount} 项` : "保持原版随机"}）`;
+        const goBtn = document.createElement("button");
+        goBtn.type = "button";
+        goBtn.textContent = "前往事件随机配置 →";
+        goBtn.onclick = () => {
+          saveNode();
+          const sid = stepId(act.act, state.selected);
+          state.randSelectedStepId = sid;
+          state.randSubTab = "events";
+          switchWorkspaceTab("randomization");
+        };
+        banner.append(info, goBtn);
+        panel.append(banner);
+      }
+
       const filters = document.createElement("div");
       filters.className = "filters";
       const search = document.createElement("input");
@@ -1812,10 +2290,27 @@
 
       const offer = ancientOffer(draft.ancient);
       offer.slots.forEach((slotKey, index) => {
+        const titleRow = document.createElement("div");
+        titleRow.className = "slot-title-row";
         const sh = document.createElement("h4");
-        sh.style.margin = "8px 0 0";
         sh.textContent = `${offer.label} · 祝福槽位 ${index + 1}`;
-        panel.append(sh);
+        titleRow.append(sh);
+        const slotted = draft.ancientSlots[index];
+        if (slotted && SPECIAL_RELIC_MAP[slotted.toUpperCase()]) {
+          const relicId = slotted.toUpperCase();
+          const count = countRelicRandomizationItems(state.relicRandomization[relicId]);
+          const jumpBtn = document.createElement("button");
+          jumpBtn.type = "button";
+          jumpBtn.className = "chip-btn";
+          jumpBtn.textContent = `⚙ 随机池（${count ? `已配 ${count}` : "原版"}）`;
+          jumpBtn.onclick = () => {
+            state.randSelectedSpecialRelic = relicId;
+            state.randSubTab = "relics";
+            switchWorkspaceTab("randomization");
+          };
+          titleRow.append(jumpBtn);
+        }
+        panel.append(titleRow);
         panel.append(buildPicker({
           title: `${offer.label} 槽位 ${index + 1}`,
           items: ancientRelicSource(slotKey),
@@ -2078,6 +2573,16 @@
       }
 
       const id = stepId(act.act, node);
+      const prevStep = state.steps.find(step => step.id === id);
+      const serializedEr = serializeEventRandomization(draft.eventRandomization || prevStep?.set?.eventRandomization);
+      if (serializedEr && (rt === "unknown" || draft.event)) {
+        set.eventRandomization = serializedEr;
+      }
+      const serializedStepRelicRand = serializeRelicRandomizationMap(prevStep?.set?.relicRandomization);
+      if (serializedStepRelicRand) {
+        set.relicRandomization = serializedStepRelicRand;
+      }
+
       state.steps = state.steps.filter(step => step.id !== id);
       if (Object.keys(set).length > 0) {
         state.steps.push({
@@ -2155,44 +2660,98 @@
     }
 
     function scenarioDocument() {
-      return {
+      const cleanSteps = state.steps.map(step => {
+        const nextSet = { ...step.set };
+        if ("eventRandomization" in nextSet) {
+          const cleanEr = serializeEventRandomization(nextSet.eventRandomization);
+          if (cleanEr) nextSet.eventRandomization = cleanEr;
+          else delete nextSet.eventRandomization;
+        }
+        if ("relicRandomization" in nextSet) {
+          const cleanRr = serializeRelicRandomizationMap(nextSet.relicRandomization);
+          if (cleanRr) nextSet.relicRandomization = cleanRr;
+          else delete nextSet.relicRandomization;
+        }
+        return {
+          id: step.id,
+          when: { ...step.when },
+          set: nextSet,
+          ...(step.branches ? { branches: step.branches } : {}),
+        };
+      }).filter(step => Object.keys(step.set).length > 0);
+
+      const doc = {
         schemaVersion: 1,
         id: `seed-${state.map?.seed || "draft"}`,
         gameVersion: "0.114.0",
         policy: { unmatched: "vanilla", conflict: "error", strictIds: true },
-        steps: state.steps,
+        steps: cleanSteps,
       };
+      const cleanRelicRand = serializeRelicRandomizationMap(state.relicRandomization);
+      if (cleanRelicRand) {
+        doc.relicRandomization = cleanRelicRand;
+      }
+      return doc;
     }
 
     function renderScenario() {
-      document.querySelector("#scenario").value = JSON.stringify(scenarioDocument(), null, 2);
-      document.querySelector("#stepCount").textContent = `${state.steps.length} 个已编排节点`;
+      const doc = scenarioDocument();
+      document.querySelector("#scenario").value = JSON.stringify(doc, null, 2);
+      const relicCount = doc.relicRandomization ? Object.keys(doc.relicRandomization).length : 0;
+      document.querySelector("#stepCount").textContent = relicCount
+        ? `${doc.steps.length} 个步骤 · ${relicCount} 件特殊遗物`
+        : `${doc.steps.length} 个已编排节点`;
       const list = document.querySelector("#stepsList");
       list.replaceChildren();
-      for (const step of state.steps) {
+      for (const step of doc.steps) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "step-pill";
         const targetType = step.set.roomType || step.when.roomType;
         const icon = NODE_TYPE_MAP[targetType]?.icon || "📍";
-        btn.textContent = `${icon} 第${step.when.act}幕 (${step.when.row},${step.when.column})`;
+        const hasCoord = step.when.row !== undefined && step.when.column !== undefined;
+        btn.textContent = hasCoord
+          ? `${icon} 第${step.when.act}幕 (${step.when.row},${step.when.column})`
+          : `${icon} ${step.when.act ? `第${step.when.act}幕` : "全局"}${step.when.visitIndex ? ` 第${step.when.visitIndex}次` : ""} · ${step.set.event ? displayName("events", step.set.event) : step.id}`;
         btn.onclick = () => {
-          const actIdx = state.map?.acts.findIndex(a => a.act === step.when.act);
-          if (actIdx >= 0) {
-            state.act = actIdx;
-            const target = state.map.acts[actIdx].nodes.find(n => n.row === step.when.row && n.column === step.when.column);
-            if (target) {
-              state.selected = target;
-              loadNodeIntoDraft(target);
-              renderAll();
+          if (hasCoord) {
+            const actIdx = state.map?.acts.findIndex(a => a.act === step.when.act);
+            if (actIdx >= 0) {
+              state.act = actIdx;
+              const target = state.map.acts[actIdx].nodes.find(n => n.row === step.when.row && n.column === step.when.column);
+              if (target) {
+                state.selected = target;
+                loadNodeIntoDraft(target);
+                switchWorkspaceTab("node");
+                renderAll();
+                return;
+              }
             }
           }
+          state.randSelectedStepId = step.id;
+          state.randSubTab = "events";
+          switchWorkspaceTab("randomization");
         };
         list.append(btn);
       }
     }
 
     function downloadScenario() {
+      for (const step of state.steps) {
+        if (step.set?.eventRandomization) {
+          const check = validateEventRandomization(step.set.eventRandomization);
+          if (check.errors.length) {
+            const msg = `无法导出：步骤 ${step.id} 的事件随机配置存在冲突——${check.errors[0]}`;
+            state.randSelectedStepId = step.id;
+            state.randSubTab = "events";
+            state.randNotice = { type: "warn", text: msg };
+            switchWorkspaceTab("randomization");
+            window.alert(msg);
+            return;
+          }
+        }
+      }
+      state.randNotice = null;
       const blob = new Blob([JSON.stringify(scenarioDocument(), null, 2)], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -2216,6 +2775,1369 @@
 
     function escapeHtml(text) {
       return String(text).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    // =========================================================================
+    // 事件与特殊遗物随机配置子 Tab
+    // =========================================================================
+
+    function cloneStepSet(rawSet) {
+      const copy = { ...rawSet };
+      if (rawSet?.eventRandomization) {
+        copy.eventRandomization = cloneEventRandomization(rawSet.eventRandomization);
+      }
+      if (rawSet?.relicRandomization) {
+        copy.relicRandomization = serializeRelicRandomizationMap(rawSet.relicRandomization) || {};
+      }
+      return copy;
+    }
+
+    function cloneEventRandomization(raw) {
+      if (!raw || typeof raw !== "object") return {};
+      const out = {};
+      for (const key of ["relics", "cards", "potions", "curses", "dolls", "tinkerTimeCardTypes", "tinkerTimeRiders"]) {
+        if (Array.isArray(raw[key])) out[key] = raw[key].map(item => String(item).toUpperCase());
+      }
+      if (typeof raw.tinkerTimeType === "string" && raw.tinkerTimeType.trim()) {
+        if (!out.tinkerTimeCardTypes?.length) {
+          out.tinkerTimeCardTypes = [raw.tinkerTimeType.trim().toUpperCase()];
+        }
+      }
+      if (typeof raw.trialCase === "string" && raw.trialCase.trim()) {
+        out.trialCase = raw.trialCase.trim().toUpperCase();
+      }
+      if (typeof raw.museumExhibit === "string" && raw.museumExhibit.trim()) {
+        out.museumExhibit = raw.museumExhibit.trim().toUpperCase();
+      }
+      return out;
+    }
+
+    function serializeEventRandomization(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const out = {};
+      const arrayKeys = ["relics", "cards", "potions", "curses", "dolls", "tinkerTimeCardTypes", "tinkerTimeRiders"];
+      for (const key of arrayKeys) {
+        const arr = Array.isArray(raw[key])
+          ? raw[key].map(x => String(x || "").trim().toUpperCase()).filter(Boolean)
+          : [];
+        if (arr.length) out[key] = arr;
+      }
+      if (!out.tinkerTimeCardTypes && typeof raw.tinkerTimeType === "string" && raw.tinkerTimeType.trim()) {
+        out.tinkerTimeCardTypes = [raw.tinkerTimeType.trim().toUpperCase()];
+      }
+      if (typeof raw.trialCase === "string" && raw.trialCase.trim()) {
+        out.trialCase = raw.trialCase.trim().toUpperCase();
+      }
+      if (typeof raw.museumExhibit === "string" && raw.museumExhibit.trim()) {
+        out.museumExhibit = raw.museumExhibit.trim().toUpperCase();
+      }
+      return Object.keys(out).length ? out : null;
+    }
+
+    function serializeRelicRandomization(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const out = {};
+      for (const key of ["relics", "cards", "potions", "curses"]) {
+        const arr = Array.isArray(raw[key])
+          ? raw[key].map(x => String(x || "").trim().toUpperCase()).filter(Boolean)
+          : [];
+        if (arr.length) out[key] = arr;
+      }
+      return Object.keys(out).length ? out : null;
+    }
+
+    function serializeRelicRandomizationMap(rawMap) {
+      if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return null;
+      const out = {};
+      for (const [key, cfg] of Object.entries(rawMap)) {
+        const cleanKey = String(key || "").trim().toUpperCase();
+        if (!cleanKey) continue;
+        const cleanCfg = serializeRelicRandomization(cfg);
+        if (cleanCfg) out[cleanKey] = cleanCfg;
+      }
+      return Object.keys(out).length ? out : null;
+    }
+
+    function validateRelicRandomizationObject(cfg, path) {
+      if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) {
+        throw new Error(`${path} 必须是对象`);
+      }
+      const limits = { relics: 10, cards: 20, potions: 10, curses: 5 };
+      for (const [field, values] of Object.entries(cfg)) {
+        if (!(field in limits)) throw new Error(`${path}.${field} 是未定义字段`);
+        if (!Array.isArray(values) || values.length === 0 || values.length > limits[field]) {
+          throw new Error(`${path}.${field} 必须是长度 1~${limits[field]} 的数组`);
+        }
+        if (field === "curses") {
+          for (const curseId of values) {
+            if (!VALID_RANDOM_CURSE_SET.has(String(curseId).toUpperCase())) {
+              throw new Error(`${path}.curses 包含非法随机诅咒 '${curseId}'`);
+            }
+          }
+        }
+      }
+    }
+
+    function validateEventRandomization(raw) {
+      const errors = [];
+      const warnings = [];
+      const conflictRiders = new Set();
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        errors.push("eventRandomization 必须是对象");
+        return { errors, warnings, conflictRiders };
+      }
+      const limits = { relics: 20, cards: 20, potions: 20, curses: 10, dolls: 3, tinkerTimeCardTypes: 2, tinkerTimeRiders: 6 };
+      for (const [field, maxLen] of Object.entries(limits)) {
+        if (raw[field] === undefined || raw[field] === null) continue;
+        if (!Array.isArray(raw[field]) || raw[field].length > maxLen) {
+          errors.push(`${field} 长度不能超过 ${maxLen}`);
+        }
+      }
+      if (Array.isArray(raw.curses)) {
+        for (const curse of raw.curses) {
+          if (!VALID_RANDOM_CURSE_SET.has(String(curse).toUpperCase())) {
+            errors.push(`诅咒 '${curse}' 不在合法随机诅咒池（10 张）中`);
+          }
+        }
+      }
+      if (Array.isArray(raw.dolls)) {
+        for (const doll of raw.dolls) {
+          if (!DOLL_RELIC_IDS.includes(String(doll).toUpperCase())) {
+            errors.push(`玩偶 '${doll}' 非法，仅支持 ${DOLL_RELIC_IDS.join(" / ")}`);
+          }
+        }
+      }
+      if (raw.trialCase && !TRIAL_CASES.some(item => item.id === String(raw.trialCase).toUpperCase())) {
+        errors.push(`审判对象 '${raw.trialCase}' 非法`);
+      }
+      if (raw.museumExhibit && !MUSEUM_EXHIBIT_IDS.includes(String(raw.museumExhibit).toUpperCase())) {
+        errors.push(`酷刑博物馆展品 '${raw.museumExhibit}' 非法`);
+      }
+      const types = Array.isArray(raw.tinkerTimeCardTypes) && raw.tinkerTimeCardTypes.length
+        ? raw.tinkerTimeCardTypes.map(t => String(t).toUpperCase())
+        : (raw.tinkerTimeType ? [String(raw.tinkerTimeType).toUpperCase()] : []);
+      const riders = Array.isArray(raw.tinkerTimeRiders) ? raw.tinkerTimeRiders.map(r => String(r).toUpperCase()) : [];
+      if (types.length && riders.length) {
+        for (const rider of riders) {
+          const info = TINKER_RIDER_MAP[rider];
+          if (!info) {
+            errors.push(`未知 Rider '${rider}'`);
+            conflictRiders.add(rider);
+          } else if (!types.includes(info.type)) {
+            conflictRiders.add(rider);
+          }
+        }
+        if (conflictRiders.size) {
+          errors.push(`已选 Rider（${[...conflictRiders].join("、")}）不属于当前已选牌型（${types.join(" / ")}）`);
+        }
+      } else if (!types.length && riders.length) {
+        warnings.push("当前牌型为原版随机；若局内未随到对应牌型，所选 Rider 将不生效。");
+      }
+      return { errors, warnings, conflictRiders };
+    }
+
+    function countEventRandomizationFields(er) {
+      const clean = serializeEventRandomization(er);
+      return clean ? Object.keys(clean).length : 0;
+    }
+
+    function countRelicRandomizationItems(rr) {
+      const clean = serializeRelicRandomization(rr);
+      if (!clean) return 0;
+      return Object.values(clean).reduce((sum, arr) => sum + arr.length, 0);
+    }
+
+    function hydrateRandomizationSelection() {
+      const firstEventStep = state.steps.find(step => step.set?.eventRandomization || step.set?.event || step.when?.roomType === "unknown");
+      state.randSelectedStepId = firstEventStep?.id || null;
+      const configuredRelics = Object.keys(state.relicRandomization || {});
+      if (configuredRelics.length) {
+        state.randSelectedSpecialRelic = configuredRelics[0];
+      }
+    }
+
+    function switchWorkspaceTab(tab) {
+      state.workspaceTab = tab === "randomization" ? "randomization" : "node";
+      document.querySelectorAll("#workspaceTabs .workspace-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.workspaceTab);
+      });
+      document.querySelector("#nodeEditorView").hidden = state.workspaceTab !== "node";
+      document.querySelector("#randomizationView").hidden = state.workspaceTab !== "randomization";
+      if (state.workspaceTab === "randomization") {
+        renderRandomization();
+      }
+    }
+
+    function clearAllRandomization() {
+      state.steps = state.steps.map(step => {
+        if (!step.set?.eventRandomization) return step;
+        const nextSet = { ...step.set };
+        delete nextSet.eventRandomization;
+        return { ...step, set: nextSet };
+      }).filter(step => Object.keys(step.set).length > 0);
+      if (state.draft) state.draft.eventRandomization = null;
+      state.relicRandomization = {};
+      renderAll();
+    }
+
+    function renderRandomization() {
+      const configuredEventSteps = state.steps.filter(step => countEventRandomizationFields(step.set?.eventRandomization) > 0);
+      const configuredRelicIds = Object.keys(serializeRelicRandomizationMap(state.relicRandomization) || {});
+      const total = configuredEventSteps.length + configuredRelicIds.length;
+
+      const totalBadge = document.querySelector("#randTotalBadge");
+      totalBadge.textContent = String(total);
+      totalBadge.hidden = total === 0;
+
+      const evBadge = document.querySelector("#randEventsBadge");
+      evBadge.textContent = String(configuredEventSteps.length);
+      evBadge.hidden = configuredEventSteps.length === 0;
+
+      const relBadge = document.querySelector("#randRelicsBadge");
+      relBadge.textContent = String(configuredRelicIds.length);
+      relBadge.hidden = configuredRelicIds.length === 0;
+
+      const statusBadge = document.querySelector("#randStatusBadge");
+      statusBadge.textContent = total
+        ? `已覆写 ${configuredEventSteps.length} 个事件 · ${configuredRelicIds.length} 件特殊遗物`
+        : "全部保持原版随机";
+      document.querySelector("#clearAllRand").disabled = total === 0;
+
+      document.querySelectorAll("#randSubTabs .part-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.subtab === state.randSubTab);
+      });
+
+      const panel = document.querySelector("#randSubPanel");
+      if (!panel) return;
+      panel.replaceChildren();
+      if (state.randNotice) {
+        const banner = document.createElement("div");
+        banner.className = `alert-box ${state.randNotice.type === "warn" ? "warn" : "info"}`;
+        const msg = document.createElement("span");
+        msg.textContent = state.randNotice.text;
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "chip-btn";
+        closeBtn.textContent = "知道了";
+        closeBtn.onclick = () => {
+          state.randNotice = null;
+          renderRandomization();
+        };
+        banner.append(msg, closeBtn);
+        panel.append(banner);
+      }
+      if (!state.catalog) {
+        panel.append(emptyEl("正在加载游戏目录..."));
+        return;
+      }
+      if (state.randSubTab === "relics") {
+        renderSpecialRelicRandomizationView(panel);
+      } else {
+        renderEventRandomizationView(panel);
+      }
+    }
+
+    function getBindableEventSteps() {
+      return state.steps.filter(step =>
+        step.set?.event ||
+        step.set?.eventRandomization ||
+        step.when?.roomType === "unknown" ||
+        step.set?.roomType === "unknown"
+      );
+    }
+
+    function ensureCurrentDraftAsStep() {
+      const act = currentAct();
+      const node = state.selected;
+      if (!act || !node) return null;
+      const id = stepId(act.act, node);
+      let existing = state.steps.find(step => step.id === id);
+      if (!existing) {
+        existing = {
+          id,
+          when: { act: act.act, row: node.row, column: node.column, roomType: node.roomType },
+          set: state.draft?.event ? { event: state.draft.event } : {},
+        };
+        state.steps.push(existing);
+      }
+      return existing;
+    }
+
+    function updateStepEventRandomization(step, mutator) {
+      state.randNotice = null;
+      const nextEr = cloneEventRandomization(step.set.eventRandomization);
+      mutator(nextEr);
+      const serialized = serializeEventRandomization(nextEr);
+      if (serialized) {
+        step.set.eventRandomization = serialized;
+      } else {
+        delete step.set.eventRandomization;
+      }
+      const currentSelectedId = state.selected && currentAct() ? stepId(currentAct().act, state.selected) : null;
+      if (currentSelectedId === step.id && state.draft) {
+        state.draft.eventRandomization = serialized ? cloneEventRandomization(serialized) : null;
+      }
+      if (Object.keys(step.set).length === 0) {
+        state.steps = state.steps.filter(item => item.id !== step.id);
+        if (state.randSelectedStepId === step.id) state.randSelectedStepId = null;
+      }
+      renderAll();
+    }
+
+    function renderEventRandomizationView(host) {
+      if (!state.map) {
+        const info = document.createElement("div");
+        info.className = "alert-box info";
+        info.textContent = "尚未生成地图，你仍可直接新增按幕次/访问顺序触发的事件随机步骤，或预配置特殊遗物；生成地图后可精确绑定到具体坐标节点。";
+        host.append(info);
+      }
+
+      const bindable = getBindableEventSteps();
+      const selectedAct = currentAct();
+      const selectedNodeIsUnknown = state.selected && (state.selected.roomType === "unknown" || state.draft?.roomType === "unknown");
+      const selectedNodeStepId = selectedNodeIsUnknown && selectedAct ? stepId(selectedAct.act, state.selected) : null;
+      const draftNotInSteps = selectedNodeStepId && !bindable.some(s => s.id === selectedNodeStepId);
+
+      if (!state.randSelectedStepId || (!bindable.some(s => s.id === state.randSelectedStepId) && state.randSelectedStepId !== "__draft__")) {
+        state.randSelectedStepId = bindable[0]?.id || (draftNotInSteps ? "__draft__" : null);
+      }
+
+      // Step binding bar
+      const bar = document.createElement("div");
+      bar.className = "binding-bar";
+      const pills = document.createElement("div");
+      pills.className = "binding-pills";
+
+      for (const step of bindable) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = state.randSelectedStepId === step.id;
+        btn.className = "mode-btn" + (active ? " active" : "");
+        const hasCoord = step.when.row !== undefined && step.when.column !== undefined;
+        const loc = hasCoord
+          ? `第${step.when.act}幕 (${step.when.row},${step.when.column})`
+          : `${step.when.act ? `第${step.when.act}幕` : "全局"}${step.when.visitIndex ? `·第${step.when.visitIndex}次` : ""}`;
+        const evLabel = step.set.event ? displayName("events", step.set.event) : "未指定事件";
+        const cnt = countEventRandomizationFields(step.set.eventRandomization);
+        btn.textContent = `${loc} · ${evLabel}${cnt ? ` [${cnt}]` : ""}`;
+        btn.onclick = () => {
+          state.randSelectedStepId = step.id;
+          renderRandomization();
+        };
+        pills.append(btn);
+      }
+
+      if (draftNotInSteps) {
+        const draftBtn = document.createElement("button");
+        draftBtn.type = "button";
+        draftBtn.className = "mode-btn" + (state.randSelectedStepId === "__draft__" ? " active" : "");
+        draftBtn.textContent = `当前选中 第${selectedAct.act}幕 (${state.selected.row},${state.selected.column}) [草稿]`;
+        draftBtn.onclick = () => {
+          state.randSelectedStepId = "__draft__";
+          renderRandomization();
+        };
+        pills.append(draftBtn);
+      }
+
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "6px";
+      actions.style.flexWrap = "wrap";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "primary";
+      addBtn.textContent = state.randCreatorOpen ? "收起新增" : "＋ 新增事件随机步骤";
+      addBtn.onclick = () => {
+        state.randCreatorOpen = !state.randCreatorOpen;
+        renderRandomization();
+      };
+      actions.append(addBtn);
+      bar.append(pills, actions);
+      host.append(bar);
+
+      // Inline creator for generic event step
+      if (state.randCreatorOpen) {
+        const creator = document.createElement("div");
+        creator.className = "inline-creator";
+        const evSelect = document.createElement("select");
+        const featured = ["DOLL_ROOM", "TINKER_TIME", "TRIAL", "MUSEUM_OF_TORTURE", "THIS_OR_THAT", "TRASH_HEAP"];
+        const sortedEvents = [...state.catalog.events].sort((a, b) => {
+          const ai = featured.indexOf(a.id);
+          const bi = featured.indexOf(b.id);
+          if (ai >= 0 || bi >= 0) return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+          return displayName("events", a.id).localeCompare(displayName("events", b.id), "zh");
+        });
+        evSelect.append(new Option("（不指定具体事件 / 仅配通用池）", ""));
+        for (const ev of sortedEvents) {
+          const tag = featured.includes(ev.id) ? "★ " : "";
+          evSelect.append(new Option(`${tag}${displayName("events", ev.id)} (${ev.id})`, ev.id));
+        }
+        evSelect.value = "DOLL_ROOM";
+
+        const actSelect = document.createElement("select");
+        actSelect.append(
+          new Option("任意幕次", ""),
+          new Option("第 1 幕", "1"),
+          new Option("第 2 幕", "2"),
+          new Option("第 3 幕", "3"),
+        );
+        const visitInput = document.createElement("input");
+        visitInput.type = "number";
+        visitInput.min = "1";
+        visitInput.placeholder = "第 N 次问号（可选）";
+        visitInput.style.width = "150px";
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.className = "primary";
+        confirmBtn.textContent = "创建步骤";
+        confirmBtn.onclick = () => {
+          const chosenEv = evSelect.value || null;
+          const when = { roomType: "unknown" };
+          if (actSelect.value) when.act = Number(actSelect.value);
+          if (visitInput.value && Number(visitInput.value) >= 1) when.visitIndex = Number(visitInput.value);
+          const baseId = `event-rand-${(chosenEv || "any").toLowerCase()}`;
+          let uniqueId = baseId;
+          let seq = 2;
+          while (state.steps.some(s => s.id === uniqueId)) {
+            uniqueId = `${baseId}-${seq++}`;
+          }
+          const newStep = {
+            id: uniqueId,
+            when,
+            set: chosenEv ? { event: chosenEv } : { eventRandomization: { relics: [] } },
+          };
+          state.steps.push(newStep);
+          state.randSelectedStepId = uniqueId;
+          state.randCreatorOpen = false;
+          renderAll();
+        };
+        creator.append(evSelect, actSelect, visitInput, confirmBtn);
+        host.append(creator);
+      }
+
+      // Resolve active step
+      let activeStep = state.steps.find(s => s.id === state.randSelectedStepId) || null;
+      if (!activeStep && state.randSelectedStepId === "__draft__" && selectedNodeIsUnknown) {
+        activeStep = {
+          id: selectedNodeStepId,
+          when: { act: selectedAct.act, row: state.selected.row, column: state.selected.column, roomType: state.selected.roomType },
+          set: state.draft?.event ? { event: state.draft.event } : {},
+          _isDraft: true,
+        };
+      }
+
+      if (!activeStep) {
+        const emptyBox = document.createElement("div");
+        emptyBox.className = "rand-section";
+        emptyBox.innerHTML = `<div class="empty">当前尚无已绑定的事件步骤。你可以点击上方「＋ 新增事件随机步骤」，或在左侧地图选中一个 ❔ 问号节点后再来配置。</div>`;
+        host.append(emptyBox);
+        return;
+      }
+
+      const mutateActive = fn => {
+        const target = activeStep._isDraft ? ensureCurrentDraftAsStep() : activeStep;
+        if (!target) return;
+        state.randSelectedStepId = target.id;
+        updateStepEventRandomization(target, fn);
+      };
+
+      const er = cloneEventRandomization(activeStep.set.eventRandomization);
+      const eventId = (activeStep.set.event || "").toUpperCase();
+      const validation = validateEventRandomization(er);
+
+      // Top action bar for active step
+      const stepBar = document.createElement("div");
+      stepBar.className = "rand-section-head";
+      const titleSpan = document.createElement("div");
+      titleSpan.innerHTML = `<strong>${eventId ? escapeHtml(displayName("events", eventId)) : "未指定具体事件"}</strong> <small style="color:var(--muted)">(${escapeHtml(activeStep.id)})</small>`;
+      const stepBtns = document.createElement("div");
+      stepBtns.style.display = "flex";
+      stepBtns.style.gap = "6px";
+      stepBtns.style.flexWrap = "wrap";
+
+      if (activeStep.when.row !== undefined && activeStep.when.column !== undefined && state.map) {
+        const locateBtn = document.createElement("button");
+        locateBtn.type = "button";
+        locateBtn.textContent = "🗺️ 在地图中选中";
+        locateBtn.onclick = () => {
+          const actIdx = state.map.acts.findIndex(a => a.act === activeStep.when.act);
+          if (actIdx >= 0) {
+            state.act = actIdx;
+            const targetNode = state.map.acts[actIdx].nodes.find(n => n.row === activeStep.when.row && n.column === activeStep.when.column);
+            if (targetNode) {
+              state.selected = targetNode;
+              loadNodeIntoDraft(targetNode);
+              switchWorkspaceTab("node");
+              renderAll();
+            }
+          }
+        };
+        stepBtns.append(locateBtn);
+      }
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "danger";
+      resetBtn.textContent = "恢复本事件原版随机";
+      resetBtn.disabled = countEventRandomizationFields(er) === 0;
+      resetBtn.onclick = () => {
+        const stepLabel = activeStep.id;
+        const willRemoveEmpty = !activeStep._isDraft && !activeStep.set.event && Object.keys(activeStep.set).every(k => k === "eventRandomization");
+        mutateActive(obj => {
+          for (const k of Object.keys(obj)) delete obj[k];
+        });
+        state.randNotice = {
+          type: "info",
+          text: willRemoveEmpty
+            ? `已恢复步骤「${stepLabel}」为原版随机，并自动移除空步骤。`
+            : `已清空步骤「${stepLabel}」的事件随机覆写，恢复为原版随机。`,
+        };
+        renderRandomization();
+      };
+      stepBtns.append(resetBtn);
+
+      const isGenericStep = !activeStep._isDraft && activeStep.when.row === undefined && activeStep.when.column === undefined;
+      if (isGenericStep) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "删除此通用步骤";
+        delBtn.onclick = () => {
+          const removedId = activeStep.id;
+          state.steps = state.steps.filter(item => item.id !== removedId);
+          state.randSelectedStepId = null;
+          state.randNotice = { type: "info", text: `已删除通用事件步骤「${removedId}」。` };
+          renderAll();
+        };
+        stepBtns.append(delBtn);
+      }
+
+      stepBar.append(titleSpan, stepBtns);
+      host.append(stepBar);
+
+      // Summary strip
+      const strip = document.createElement("div");
+      strip.className = "summary-strip";
+      const summaryItems = [];
+      if (er.dolls?.length) summaryItems.push(`玩偶池: ${er.dolls.length}/3`);
+      if (er.tinkerTimeCardTypes?.length) summaryItems.push(`牌型: ${er.tinkerTimeCardTypes.join(" / ")}`);
+      if (er.tinkerTimeRiders?.length) summaryItems.push(`Rider: ${er.tinkerTimeRiders.length} 项`);
+      if (er.trialCase) summaryItems.push(`审判: ${TRIAL_CASES.find(c => c.id === er.trialCase)?.label || er.trialCase}`);
+      if (er.museumExhibit) summaryItems.push(`展品: ${displayName("relics", er.museumExhibit)}`);
+      if (er.relics?.length) summaryItems.push(`随机遗物: ${er.relics.length} 项`);
+      if (er.cards?.length) summaryItems.push(`随机卡牌: ${er.cards.length} 项`);
+      if (er.potions?.length) summaryItems.push(`随机药水: ${er.potions.length} 项`);
+      if (er.curses?.length) summaryItems.push(`随机诅咒: ${er.curses.length} 项`);
+      if (!summaryItems.length) {
+        const chip = document.createElement("span");
+        chip.className = "summary-chip";
+        chip.textContent = "当前全部保持原版随机";
+        strip.append(chip);
+      } else {
+        for (const label of summaryItems) {
+          const chip = document.createElement("span");
+          chip.className = "summary-chip active";
+          chip.textContent = label;
+          strip.append(chip);
+        }
+      }
+      host.append(strip);
+
+      // Event selector when event is not specified
+      if (!eventId) {
+        const hintBox = document.createElement("div");
+        hintBox.className = "alert-box info";
+        const msg = document.createElement("span");
+        msg.textContent = "尚未指定具体事件，当前仅开放通用随机候选池；如需配置玩偶室、打造时间、审判或酷刑博物馆，请先指定对应事件：";
+        const quickSelect = document.createElement("select");
+        quickSelect.append(
+          new Option("快速指定专属事件...", ""),
+          new Option("玩偶室 (DOLL_ROOM)", "DOLL_ROOM"),
+          new Option("打造时间 (TINKER_TIME)", "TINKER_TIME"),
+          new Option("审判 (TRIAL)", "TRIAL"),
+          new Option("酷刑博物馆 (MUSEUM_OF_TORTURE)", "MUSEUM_OF_TORTURE"),
+          new Option("这个还是那个？ (THIS_OR_THAT)", "THIS_OR_THAT"),
+        );
+        quickSelect.onchange = () => {
+          if (!quickSelect.value) return;
+          const target = activeStep._isDraft ? ensureCurrentDraftAsStep() : activeStep;
+          if (!target) return;
+          target.set.event = quickSelect.value;
+          if (state.draft && state.selected && currentAct() && stepId(currentAct().act, state.selected) === target.id) {
+            state.draft.event = quickSelect.value;
+          }
+          state.randSelectedStepId = target.id;
+          renderAll();
+        };
+        hintBox.append(msg, quickSelect);
+        host.append(hintBox);
+      }
+
+      // Exclusive mechanism controls for the 4 special events
+      if (eventId === "DOLL_ROOM") {
+        renderDollRoomControls(host, er, mutateActive);
+      } else if (eventId === "TINKER_TIME") {
+        renderTinkerTimeControls(host, er, validation, mutateActive);
+      } else if (eventId === "TRIAL") {
+        renderTrialControls(host, er, mutateActive);
+      } else if (eventId === "MUSEUM_OF_TORTURE") {
+        renderMuseumControls(host, er, mutateActive);
+      }
+
+      // 4 General candidate pools
+      const recommendedPool = {
+        THIS_OR_THAT: "relics",
+        TRIAL: "relics",
+        TRASH_HEAP: "relics",
+        POTION_COURIER: "potions",
+        THE_FUTURE_OF_POTIONS: "potions",
+        BRAIN_LEECH: "cards",
+        ROOM_FULL_OF_CHEESE: "cards",
+        INFESTED_AUTOMATON: "cards",
+      }[eventId] || null;
+
+      const poolDefs = [
+        { key: "relics", title: "随机遗物候选池 (relics)", pickerTitle: "遗物", max: 20, catalog: "relics", nameKey: "relics", imageKey: "relics", items: state.catalog.relics },
+        { key: "cards", title: "随机卡牌候选池 (cards)", pickerTitle: "卡牌", max: 20, catalog: "cards", nameKey: "cards", imageKey: "cards", items: state.catalog.cards.filter(c => !c.multiplayer) },
+        { key: "potions", title: "随机药水候选池 (potions)", pickerTitle: "药水", max: 20, catalog: "potions", nameKey: "potions", imageKey: "potions", items: state.catalog.potions },
+        {
+          key: "curses",
+          title: "随机诅咒牌候选池 (curses · 10 张合法随机诅咒)",
+          pickerTitle: "诅咒牌",
+          max: 10,
+          catalog: "cards",
+          nameKey: "cards",
+          imageKey: "cards",
+          items: state.catalog.cards.filter(c => VALID_RANDOM_CURSE_SET.has(c.id.toUpperCase())),
+        },
+      ];
+
+      // Skip duplicate curses accordion for MUSEUM_OF_TORTURE since it is already rendered inline
+      const filteredPools = eventId === "MUSEUM_OF_TORTURE"
+        ? poolDefs.filter(p => p.key !== "curses")
+        : poolDefs;
+
+      for (const def of filteredPools) {
+        const values = er[def.key] || [];
+        const details = document.createElement("details");
+        details.className = "pool-accordion";
+        details.open = values.length > 0 || def.key === recommendedPool;
+        const summary = document.createElement("summary");
+        const left = document.createElement("span");
+        left.textContent = def.title + (def.key === recommendedPool ? " · 推荐配置" : "");
+        const right = document.createElement("span");
+        right.className = "badge";
+        right.textContent = values.length ? `已选 ${values.length} / ${def.max}` : "原版随机";
+        summary.append(left, right);
+        details.append(summary);
+        details.append(buildCandidatePoolEditor({
+          title: def.pickerTitle,
+          values,
+          max: def.max,
+          items: def.items,
+          nameKey: def.nameKey,
+          imageKey: def.imageKey,
+          onChange: nextValues => mutateActive(obj => {
+            if (nextValues.length) obj[def.key] = nextValues;
+            else delete obj[def.key];
+          }),
+        }));
+        host.append(details);
+      }
+    }
+
+    function renderDollRoomControls(host, er, mutateActive) {
+      const sec = document.createElement("div");
+      sec.className = "rand-section";
+      const head = document.createElement("div");
+      head.className = "rand-section-head";
+      head.innerHTML = `<div><strong>🎎 玩偶室（DOLL_ROOM）· 玩偶候选顺序</strong> <span class="badge">事件专属机制</span></div>`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "chip-btn";
+      clearBtn.textContent = "清空恢复原版";
+      clearBtn.disabled = !(er.dolls?.length);
+      clearBtn.onclick = () => mutateActive(obj => delete obj.dolls);
+      head.append(clearBtn);
+      sec.append(head);
+
+      const selected = er.dolls || [];
+      sec.append(note("顺序说明：随机抓取取 #1；花时间挑选取 #1~#2；仔细检查按 #1~#3 展示；不足项自动用剩余玩偶补齐。"));
+      sec.append(buildOrderedChips(selected, "relics", "relics", next => mutateActive(obj => {
+        if (next.length) obj.dolls = next;
+        else delete obj.dolls;
+      })));
+
+      const grid = document.createElement("div");
+      grid.className = "choice-grid-3";
+      for (const dollId of DOLL_RELIC_IDS) {
+        const idx = selected.indexOf(dollId);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "choice-card" + (idx >= 0 ? " selected" : "");
+        const headRow = document.createElement("div");
+        headRow.className = "choice-card-head";
+        const left = document.createElement("span");
+        left.style.display = "inline-flex";
+        left.style.alignItems = "center";
+        left.style.gap = "8px";
+        left.append(visual("relics", dollId));
+        const nameEl = document.createElement("strong");
+        nameEl.textContent = displayName("relics", dollId);
+        left.append(nameEl);
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = idx >= 0 ? `#${idx + 1}` : "未选";
+        headRow.append(left, badge);
+        const sub = document.createElement("small");
+        sub.style.color = "var(--muted)";
+        sub.textContent = dollId;
+        card.append(headRow, sub);
+        card.onclick = () => {
+          const next = [...selected];
+          if (idx >= 0) next.splice(idx, 1);
+          else if (next.length < 3) next.push(dollId);
+          mutateActive(obj => {
+            if (next.length) obj.dolls = next;
+            else delete obj.dolls;
+          });
+        };
+        grid.append(card);
+      }
+      sec.append(grid);
+      host.append(sec);
+    }
+
+    function renderTinkerTimeControls(host, er, validation, mutateActive) {
+      const sec = document.createElement("div");
+      sec.className = "rand-section";
+      const head = document.createElement("div");
+      head.className = "rand-section-head";
+      head.innerHTML = `<div><strong>⚙️ 打造时间（TINKER_TIME）· 牌型 × Rider 联动</strong> <span class="badge">事件专属机制</span></div>`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "chip-btn";
+      clearBtn.textContent = "清空牌型与 Rider";
+      clearBtn.disabled = !(er.tinkerTimeCardTypes?.length || er.tinkerTimeRiders?.length);
+      clearBtn.onclick = () => mutateActive(obj => {
+        delete obj.tinkerTimeCardTypes;
+        delete obj.tinkerTimeType;
+        delete obj.tinkerTimeRiders;
+      });
+      head.append(clearBtn);
+      sec.append(head);
+
+      const selectedTypes = er.tinkerTimeCardTypes || [];
+      const selectedRiders = er.tinkerTimeRiders || [];
+
+      if (validation.errors.length) {
+        const warn = document.createElement("div");
+        warn.className = "alert-box warn";
+        const msg = document.createElement("span");
+        msg.textContent = validation.errors[0];
+        const fixBtn = document.createElement("button");
+        fixBtn.type = "button";
+        fixBtn.textContent = "清除不合法 Rider";
+        fixBtn.onclick = () => mutateActive(obj => {
+          const allowed = new Set(selectedTypes);
+          const kept = selectedRiders.filter(r => TINKER_RIDER_MAP[r] && allowed.has(TINKER_RIDER_MAP[r].type));
+          if (kept.length) obj.tinkerTimeRiders = kept;
+          else delete obj.tinkerTimeRiders;
+        });
+        warn.append(msg, fixBtn);
+        sec.append(warn);
+      } else if (validation.warnings.length) {
+        const info = document.createElement("div");
+        info.className = "alert-box info";
+        const msg = document.createElement("span");
+        msg.textContent = validation.warnings[0];
+        const inferredTypes = [...new Set(selectedRiders.map(r => TINKER_RIDER_MAP[r]?.type).filter(Boolean))].slice(0, 2);
+        info.append(msg);
+        if (inferredTypes.length) {
+          const autoBtn = document.createElement("button");
+          autoBtn.type = "button";
+          autoBtn.textContent = `自动匹配牌型 (${inferredTypes.join(" / ")})`;
+          autoBtn.onclick = () => mutateActive(obj => {
+            obj.tinkerTimeCardTypes = inferredTypes;
+            delete obj.tinkerTimeType;
+          });
+          info.append(autoBtn);
+        }
+        sec.append(info);
+      }
+
+      // Step 1: 1~2 card types
+      const typeLabel = document.createElement("div");
+      typeLabel.style.marginBottom = "6px";
+      typeLabel.innerHTML = `<strong style="font-size:13px">1. 牌型选项（最多选 2 个，控制第一阶段出现的 2 个牌型）</strong>`;
+      sec.append(typeLabel);
+
+      const typeGrid = document.createElement("div");
+      typeGrid.className = "choice-grid-3";
+      for (const t of TINKER_TIME_TYPES) {
+        const idx = selectedTypes.indexOf(t.id);
+        const card = document.createElement("button");
+        card.type = "button";
+        const disabled = idx < 0 && selectedTypes.length >= 2;
+        card.className = "choice-card" + (idx >= 0 ? " selected" : "") + (disabled ? " is-disabled" : "");
+        card.disabled = disabled;
+        card.innerHTML = `<div class="choice-card-head"><strong>${t.icon} ${t.label}</strong><span class="badge">${idx >= 0 ? `#${idx + 1}` : "未选"}</span></div><small style="color:var(--muted)">${t.id}</small>`;
+        card.onclick = () => {
+          const next = [...selectedTypes];
+          if (idx >= 0) next.splice(idx, 1);
+          else if (next.length < 2) next.push(t.id);
+          mutateActive(obj => {
+            delete obj.tinkerTimeType;
+            if (next.length) obj.tinkerTimeCardTypes = next;
+            else delete obj.tinkerTimeCardTypes;
+          });
+        };
+        typeGrid.append(card);
+      }
+      sec.append(typeGrid);
+
+      // Step 2: grouped riders
+      const riderLabel = document.createElement("div");
+      riderLabel.style.margin = "12px 0 6px";
+      riderLabel.innerHTML = `<strong style="font-size:13px">2. Rider 效果候选（运行时按玩家所选牌型过滤并取前 2 个，允许为最多 2 个牌型各预配）</strong>`;
+      sec.append(riderLabel);
+
+      if (selectedRiders.length) {
+        const chipRow = document.createElement("div");
+        chipRow.className = "ordered-chips";
+        selectedRiders.forEach((rid, idx) => {
+          const info = TINKER_RIDER_MAP[rid];
+          const chip = document.createElement("span");
+          chip.className = "chip-item" + (validation.conflictRiders.has(rid) ? " conflict" : "");
+          chip.innerHTML = `<span class="chip-index">#${idx + 1}</span><span>${escapeHtml(info ? `${info.label} (${rid})` : rid)}</span>`;
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "chip-btn";
+          rm.textContent = "×";
+          rm.onclick = () => {
+            const next = selectedRiders.filter(x => x !== rid);
+            mutateActive(obj => {
+              if (next.length) obj.tinkerTimeRiders = next;
+              else delete obj.tinkerTimeRiders;
+            });
+          };
+          chip.append(rm);
+          chipRow.append(chip);
+        });
+        sec.append(chipRow);
+      }
+
+      const groups = document.createElement("div");
+      groups.className = "rider-groups";
+      for (const t of TINKER_TIME_TYPES) {
+        const allowed = selectedTypes.length === 0 || selectedTypes.includes(t.id);
+        const group = document.createElement("div");
+        group.className = "rider-group" + (allowed ? "" : " dimmed");
+        const gh = document.createElement("div");
+        gh.style.fontSize = "12px";
+        gh.style.fontWeight = "600";
+        gh.textContent = `${t.icon} ${t.label} Rider`;
+        group.append(gh);
+        for (const r of TINKER_TIME_RIDERS.filter(item => item.type === t.id)) {
+          const isSel = selectedRiders.includes(r.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-card" + (isSel ? " selected" : "");
+          btn.disabled = !allowed && !isSel;
+          btn.title = allowed ? "" : `仅适用于${t.label}牌型`;
+          btn.innerHTML = `<div class="choice-card-head"><strong>${r.label}</strong><small style="color:var(--muted)">${r.id}</small></div>`;
+          btn.onclick = () => {
+            const next = [...selectedRiders];
+            const pos = next.indexOf(r.id);
+            if (pos >= 0) next.splice(pos, 1);
+            else if (next.length < 6) next.push(r.id);
+            mutateActive(obj => {
+              if (next.length) obj.tinkerTimeRiders = next;
+              else delete obj.tinkerTimeRiders;
+            });
+          };
+          group.append(btn);
+        }
+        groups.append(group);
+      }
+      sec.append(groups);
+      host.append(sec);
+    }
+
+    function renderTrialControls(host, er, mutateActive) {
+      const sec = document.createElement("div");
+      sec.className = "rand-section";
+      const head = document.createElement("div");
+      head.className = "rand-section-head";
+      head.innerHTML = `<div><strong>⚖️ 审判（TRIAL）· 判局对象</strong> <span class="badge">事件专属机制</span></div>`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "chip-btn";
+      clearBtn.textContent = "保持原版随机";
+      clearBtn.disabled = !er.trialCase;
+      clearBtn.onclick = () => mutateActive(obj => delete obj.trialCase);
+      head.append(clearBtn);
+      sec.append(head);
+
+      const grid = document.createElement("div");
+      grid.className = "choice-grid-3";
+      for (const item of TRIAL_CASES) {
+        const selected = er.trialCase === item.id;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "choice-card" + (selected ? " selected" : "");
+        card.innerHTML = `<div class="choice-card-head"><strong>${item.icon} ${item.label}</strong><small style="color:var(--muted)">${item.id}</small></div><small style="color:var(--muted)">${item.desc}</small>`;
+        card.onclick = () => mutateActive(obj => {
+          if (selected) delete obj.trialCase;
+          else obj.trialCase = item.id;
+        });
+        grid.append(card);
+      }
+      sec.append(grid);
+      host.append(sec);
+    }
+
+    function renderMuseumControls(host, er, mutateActive) {
+      const sec = document.createElement("div");
+      sec.className = "rand-section";
+      const head = document.createElement("div");
+      head.className = "rand-section-head";
+      head.innerHTML = `<div><strong>🏛️ 酷刑博物馆（MUSEUM_OF_TORTURE）· 展品与随机诅咒</strong> <span class="badge">事件专属机制</span></div>`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "chip-btn";
+      clearBtn.textContent = "清空展品";
+      clearBtn.disabled = !er.museumExhibit;
+      clearBtn.onclick = () => mutateActive(obj => delete obj.museumExhibit);
+      head.append(clearBtn);
+      sec.append(head);
+
+      const grid = document.createElement("div");
+      grid.className = "choice-grid-3";
+      for (const exhibitId of MUSEUM_EXHIBIT_IDS) {
+        const selected = er.museumExhibit === exhibitId;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "choice-card" + (selected ? " selected" : "");
+        const row = document.createElement("div");
+        row.className = "choice-card-head";
+        const left = document.createElement("span");
+        left.style.display = "inline-flex";
+        left.style.alignItems = "center";
+        left.style.gap = "8px";
+        left.append(visual("relics", exhibitId));
+        const nameEl = document.createElement("strong");
+        nameEl.textContent = displayName("relics", exhibitId);
+        left.append(nameEl);
+        row.append(left);
+        const sub = document.createElement("small");
+        sub.style.color = "var(--muted)";
+        sub.textContent = exhibitId;
+        card.append(row, sub);
+        card.onclick = () => mutateActive(obj => {
+          if (selected) delete obj.museumExhibit;
+          else obj.museumExhibit = exhibitId;
+        });
+        grid.append(card);
+      }
+      sec.append(grid);
+
+      const curseTitle = document.createElement("div");
+      curseTitle.style.margin = "12px 0 6px";
+      curseTitle.innerHTML = `<strong style="font-size:13px">拿走展品时附带的随机诅咒（10 张合法随机诅咒池）</strong>`;
+      sec.append(curseTitle);
+      sec.append(buildCandidatePoolEditor({
+        title: "诅咒牌",
+        values: er.curses || [],
+        max: 10,
+        items: state.catalog.cards.filter(c => VALID_RANDOM_CURSE_SET.has(c.id.toUpperCase())),
+        nameKey: "cards",
+        imageKey: "cards",
+        onChange: nextValues => mutateActive(obj => {
+          if (nextValues.length) obj.curses = nextValues;
+          else delete obj.curses;
+        }),
+      }));
+      host.append(sec);
+    }
+
+    function buildOrderedChips(values, nameKey, imageKey, onChange) {
+      const wrap = document.createElement("div");
+      wrap.className = "ordered-chips";
+      if (!values.length) {
+        const empty = document.createElement("span");
+        empty.style.color = "var(--muted)";
+        empty.style.fontSize = "12px";
+        empty.textContent = "留空 = 保持游戏原版随机池，点击下方卡片即可按顺序加入。";
+        wrap.append(empty);
+        return wrap;
+      }
+      values.forEach((id, index) => {
+        const chip = document.createElement("span");
+        chip.className = "chip-item";
+        chip.draggable = true;
+        chip.ondragstart = e => e.dataTransfer.setData("text/plain", String(index));
+        chip.ondragover = e => e.preventDefault();
+        chip.ondrop = e => {
+          e.preventDefault();
+          const from = Number(e.dataTransfer.getData("text/plain"));
+          if (Number.isNaN(from) || from === index) return;
+          const next = [...values];
+          const [moved] = next.splice(from, 1);
+          next.splice(index, 0, moved);
+          onChange(next);
+        };
+        const idxSpan = document.createElement("span");
+        idxSpan.className = "chip-index";
+        idxSpan.textContent = `#${index + 1}`;
+        const icon = visual(imageKey, id);
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = displayName(nameKey, id);
+        chip.append(idxSpan, icon, nameSpan);
+        if (index > 0) {
+          const leftBtn = document.createElement("button");
+          leftBtn.type = "button";
+          leftBtn.className = "chip-btn";
+          leftBtn.textContent = "←";
+          leftBtn.onclick = () => {
+            const next = [...values];
+            [next[index - 1], next[index]] = [next[index], next[index - 1]];
+            onChange(next);
+          };
+          chip.append(leftBtn);
+        }
+        if (index < values.length - 1) {
+          const rightBtn = document.createElement("button");
+          rightBtn.type = "button";
+          rightBtn.className = "chip-btn";
+          rightBtn.textContent = "→";
+          rightBtn.onclick = () => {
+            const next = [...values];
+            [next[index], next[index + 1]] = [next[index + 1], next[index]];
+            onChange(next);
+          };
+          chip.append(rightBtn);
+        }
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "chip-btn";
+        rmBtn.textContent = "×";
+        rmBtn.onclick = () => {
+          const next = values.filter((_, i) => i !== index);
+          onChange(next);
+        };
+        chip.append(rmBtn);
+        wrap.append(chip);
+      });
+      return wrap;
+    }
+
+    function buildCandidatePoolEditor({ title, values, max, items, nameKey, imageKey, onChange }) {
+      const wrap = document.createElement("div");
+      const head = document.createElement("div");
+      head.className = "rand-section-head";
+      const countEl = document.createElement("span");
+      countEl.style.fontSize = "12px";
+      countEl.style.color = values.length >= max ? "var(--accent)" : "var(--muted)";
+      countEl.textContent = values.length >= max
+        ? `已达上限（${values.length} / ${max}），请先移除已有项后再添加`
+        : `已选 ${values.length} / ${max}（支持拖拽或 ←/→ 排序）`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "chip-btn";
+      clearBtn.textContent = "清空恢复原版";
+      clearBtn.disabled = values.length === 0;
+      clearBtn.onclick = () => onChange([]);
+      head.append(countEl, clearBtn);
+      wrap.append(head);
+
+      wrap.append(buildOrderedChips(values, nameKey, imageKey, onChange));
+
+      const fallbackTitle = { relics: "遗物", cards: "卡牌", potions: "药水", events: "事件" }[nameKey] || "条目";
+      wrap.append(buildPicker({
+        title: title || fallbackTitle,
+        items,
+        nameKey,
+        imageKey,
+        multiple: true,
+        selected: values,
+        onChange: nextList => {
+          const trimmed = nextList.slice(0, max).map(x => String(x).toUpperCase());
+          onChange(trimmed);
+        },
+      }));
+      return wrap;
+    }
+
+    // =========================================================================
+    // 二级视图 B：特殊遗物随机配置（读写顶层 state.relicRandomization）
+    // =========================================================================
+
+    function updateRelicRandomization(relicId, mutator) {
+      const key = relicId.toUpperCase();
+      const current = { ...(state.relicRandomization[key] || {}) };
+      mutator(current);
+      const clean = serializeRelicRandomization(current);
+      if (clean) {
+        state.relicRandomization[key] = clean;
+      } else {
+        delete state.relicRandomization[key];
+      }
+      renderAll();
+    }
+
+    function renderSpecialRelicRandomizationView(host) {
+      host.append(note("特殊遗物配置写入文档顶层 relicRandomization，按遗物 ID 生效：无论从先古、宝箱、商店、精英还是事件获得该遗物均自动生效，同幕多件特殊遗物互不冲突。"));
+
+      const builtinIds = SPECIAL_RELIC_CONFIGS.map(c => c.id);
+      const customIds = Object.keys(state.relicRandomization || {}).filter(id => !builtinIds.includes(id));
+      const allIds = [...builtinIds, ...customIds];
+      if (!allIds.includes(state.randSelectedSpecialRelic)) {
+        state.randSelectedSpecialRelic = builtinIds[0];
+      }
+
+      // Overview grid
+      const grid = document.createElement("div");
+      grid.className = "relic-overview-grid";
+      for (const relicId of allIds) {
+        const preset = SPECIAL_RELIC_MAP[relicId];
+        const cfg = state.relicRandomization[relicId];
+        const totalItems = countRelicRandomizationItems(cfg);
+        const isSelected = state.randSelectedSpecialRelic === relicId;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "choice-card" + (isSelected ? " selected" : "") + (totalItems > 0 ? " has-config" : "");
+        const row = document.createElement("div");
+        row.className = "choice-card-head";
+        const left = document.createElement("span");
+        left.style.display = "inline-flex";
+        left.style.alignItems = "center";
+        left.style.gap = "8px";
+        left.append(visual("relics", relicId));
+        const nameEl = document.createElement("strong");
+        nameEl.textContent = displayName("relics", relicId);
+        left.append(nameEl);
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = totalItems ? `已配 ${totalItems} 项` : "原版随机";
+        row.append(left, badge);
+
+        const sub = document.createElement("small");
+        sub.style.color = "var(--muted)";
+        sub.textContent = preset ? preset.subtitle : `自定义特殊遗物 (${relicId})`;
+        card.append(row, sub);
+        card.onclick = () => {
+          state.randSelectedSpecialRelic = relicId;
+          renderRandomization();
+        };
+        grid.append(card);
+      }
+      host.append(grid);
+
+      // Add other special relic toolbar
+      const addRow = document.createElement("div");
+      addRow.className = "rand-section-head";
+      const addToggle = document.createElement("button");
+      addToggle.type = "button";
+      addToggle.textContent = state.randAddRelicOpen ? "收起添加其他遗物" : "＋ 添加其他特殊遗物（如召唤铃铛、炼金箱、奥术卷轴…）";
+      addToggle.onclick = () => {
+        state.randAddRelicOpen = !state.randAddRelicOpen;
+        renderRandomization();
+      };
+      addRow.append(addToggle);
+      host.append(addRow);
+
+      if (state.randAddRelicOpen) {
+        const box = document.createElement("div");
+        box.className = "inline-creator";
+        const relSelect = document.createElement("select");
+        const suggested = ["CALLING_BELL", "ALCHEMICAL_COFFER", "PHIAL_HOLSTER", "CAULDRON", "LOST_COFFER", "ARCANE_SCROLL", "LEAD_PAPERWEIGHT", "ORRERY", "DISTINGUISHED_CAPE"];
+        const sortedRelics = [...state.catalog.relics].sort((a, b) => {
+          const ai = suggested.indexOf(a.id);
+          const bi = suggested.indexOf(b.id);
+          if (ai >= 0 || bi >= 0) return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+          return displayName("relics", a.id).localeCompare(displayName("relics", b.id), "zh");
+        });
+        for (const rel of sortedRelics) {
+          if (allIds.includes(rel.id)) continue;
+          const star = suggested.includes(rel.id) ? "★ " : "";
+          relSelect.append(new Option(`${star}${displayName("relics", rel.id)} (${rel.id})`, rel.id));
+        }
+        const confirmAdd = document.createElement("button");
+        confirmAdd.type = "button";
+        confirmAdd.className = "primary";
+        confirmAdd.textContent = "添加并配置";
+        confirmAdd.onclick = () => {
+          if (!relSelect.value) return;
+          state.randSelectedSpecialRelic = relSelect.value.toUpperCase();
+          if (!state.relicRandomization[state.randSelectedSpecialRelic]) {
+            state.relicRandomization[state.randSelectedSpecialRelic] = {};
+          }
+          state.randAddRelicOpen = false;
+          renderRandomization();
+        };
+        box.append(relSelect, confirmAdd);
+        host.append(box);
+      }
+
+      // Detail panel for active special relic
+      const relicId = state.randSelectedSpecialRelic;
+      const preset = SPECIAL_RELIC_MAP[relicId];
+      const cfg = state.relicRandomization[relicId] || {};
+
+      const detail = document.createElement("div");
+      detail.className = "rand-section";
+      const dHead = document.createElement("div");
+      dHead.className = "rand-section-head";
+      dHead.innerHTML = `<div><strong>${escapeHtml(displayName("relics", relicId))}</strong> <small style="color:var(--muted)">(${escapeHtml(relicId)})</small></div>`;
+      const clearOne = document.createElement("button");
+      clearOne.type = "button";
+      clearOne.className = "danger";
+      clearOne.textContent = "清空本遗物配置";
+      clearOne.disabled = countRelicRandomizationItems(cfg) === 0;
+      clearOne.onclick = () => {
+        delete state.relicRandomization[relicId];
+        renderAll();
+      };
+      dHead.append(clearOne);
+      detail.append(dHead);
+
+      // Optional quick link to slot this relic into its corresponding ancient if map exists
+      if (preset && state.map) {
+        const targetAct = state.map.acts.find(a => a.act === preset.act);
+        const ancientNode = targetAct?.nodes.find(n => n.roomType === "ancient");
+        if (targetAct && ancientNode) {
+          const sid = stepId(targetAct.act, ancientNode);
+          const ancientStep = state.steps.find(s => s.id === sid);
+          const slotted = (ancientStep?.set?.ancientSlots || []).some(x => x && x.toUpperCase() === relicId);
+          if (!slotted) {
+            const helper = document.createElement("div");
+            helper.className = "alert-box info";
+            const msg = document.createElement("span");
+            msg.textContent = `第 ${preset.act} 幕先古节点尚未指定「${displayName("relics", relicId)}」（也可通过其他途径获得时自动生效）。`;
+            const slotBtn = document.createElement("button");
+            slotBtn.type = "button";
+            slotBtn.textContent = "一键填入先古空槽位";
+            slotBtn.onclick = () => {
+              let step = state.steps.find(s => s.id === sid);
+              if (!step) {
+                step = {
+                  id: sid,
+                  when: { act: targetAct.act, row: ancientNode.row, column: ancientNode.column, roomType: "ancient" },
+                  set: { ancient: preset.ancientId, ancientSlots: [null, null, null] },
+                };
+                state.steps.push(step);
+              }
+              step.set.ancient = step.set.ancient || preset.ancientId;
+              const slots = [step.set.ancientSlots?.[0] || null, step.set.ancientSlots?.[1] || null, step.set.ancientSlots?.[2] || null];
+              const emptyIdx = slots.findIndex(x => !x);
+              slots[emptyIdx >= 0 ? emptyIdx : 2] = relicId;
+              step.set.ancientSlots = slots;
+              renderAll();
+            };
+            helper.append(msg, slotBtn);
+            detail.append(helper);
+          }
+        }
+      }
+
+      const fieldsToShow = preset ? preset.fields : ["relics", "cards", "potions", "curses"];
+      for (const field of fieldsToShow) {
+        const subBox = document.createElement("div");
+        subBox.style.marginTop = "10px";
+        if (field === "relics") {
+          const title = document.createElement("div");
+          title.className = "rand-section-head";
+          const left = document.createElement("strong");
+          left.style.fontSize = "13px";
+          left.textContent = preset?.neowPool ? "涅奥遗物候选池 (relics)" : "随机遗物候选池 (relics)";
+          title.append(left);
+          if (preset?.neowPool) {
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "chip-btn";
+            toggleBtn.textContent = state.randNeowOnlyFilter ? "当前：仅看涅奥遗物池（切换全部）" : "当前：全部遗物（切换涅奥池）";
+            toggleBtn.onclick = () => {
+              state.randNeowOnlyFilter = !state.randNeowOnlyFilter;
+              renderRandomization();
+            };
+            title.append(toggleBtn);
+          }
+          subBox.append(title);
+          if (preset?.relicHint) subBox.append(note(preset.relicHint));
+          const relicItems = preset?.neowPool && state.randNeowOnlyFilter
+            ? ancientRelicSource("neow")
+            : state.catalog.relics;
+          subBox.append(buildCandidatePoolEditor({
+            title: "遗物",
+            values: cfg.relics || [],
+            max: preset?.relicMax || 10,
+            items: relicItems,
+            nameKey: "relics",
+            imageKey: "relics",
+            onChange: nextValues => updateRelicRandomization(relicId, obj => {
+              if (nextValues.length) obj.relics = nextValues;
+              else delete obj.relics;
+            }),
+          }));
+        } else if (field === "curses") {
+          const title = document.createElement("div");
+          title.style.marginBottom = "6px";
+          title.innerHTML = `<strong style="font-size:13px">随机诅咒牌候选池 (curses · 10 张合法随机诅咒)</strong>`;
+          subBox.append(title);
+          subBox.append(buildCandidatePoolEditor({
+            title: "诅咒牌",
+            values: cfg.curses || [],
+            max: preset?.curseMax || 5,
+            items: state.catalog.cards.filter(c => VALID_RANDOM_CURSE_SET.has(c.id.toUpperCase())),
+            nameKey: "cards",
+            imageKey: "cards",
+            onChange: nextValues => updateRelicRandomization(relicId, obj => {
+              if (nextValues.length) obj.curses = nextValues;
+              else delete obj.curses;
+            }),
+          }));
+        } else if (field === "cards") {
+          const title = document.createElement("div");
+          title.style.marginBottom = "6px";
+          title.innerHTML = `<strong style="font-size:13px">随机卡牌候选池 (cards)</strong>`;
+          subBox.append(title);
+          subBox.append(buildCandidatePoolEditor({
+            title: "卡牌",
+            values: cfg.cards || [],
+            max: 20,
+            items: state.catalog.cards.filter(c => !c.multiplayer),
+            nameKey: "cards",
+            imageKey: "cards",
+            onChange: nextValues => updateRelicRandomization(relicId, obj => {
+              if (nextValues.length) obj.cards = nextValues;
+              else delete obj.cards;
+            }),
+          }));
+        } else if (field === "potions") {
+          const title = document.createElement("div");
+          title.style.marginBottom = "6px";
+          title.innerHTML = `<strong style="font-size:13px">随机药水候选池 (potions)</strong>`;
+          subBox.append(title);
+          subBox.append(buildCandidatePoolEditor({
+            title: "药水",
+            values: cfg.potions || [],
+            max: 10,
+            items: state.catalog.potions,
+            nameKey: "potions",
+            imageKey: "potions",
+            onChange: nextValues => updateRelicRandomization(relicId, obj => {
+              if (nextValues.length) obj.potions = nextValues;
+              else delete obj.potions;
+            }),
+          }));
+        }
+        detail.append(subBox);
+      }
+      host.append(detail);
     }
   </script>
 </body>

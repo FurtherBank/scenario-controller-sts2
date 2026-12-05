@@ -36,6 +36,15 @@
     "policy": {
       "$ref": "#/$defs/policy"
     },
+    "relicRandomization": {
+      "type": "object",
+      "title": "全局特殊遗物随机产物配置",
+      "description": "按遗物 ModelId（导出统一大写，运行时大小写不敏感，如 TOY_BOX、NEOWS_BONES、SMALL_CAPSULE、LARGE_CAPSULE 等）映射其获取时无状态随机产物的覆盖规则。无论从先古、宝箱、商店、精英还是事件获得该遗物均自动生效；若当前步骤同时定义了 set.relicRandomization[ID]，优先使用步骤级配置。",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/relicRandomization"
+      }
+    },
     "steps": {
       "type": "array",
       "title": "剧本步骤列表",
@@ -377,6 +386,15 @@
         "eventRandomization": {
           "$ref": "#/$defs/eventRandomization",
           "description": "事件内部随机结果与随机选项覆盖。与 set.event 一起使用，在替换出的事件模型上生效。"
+        },
+        "relicRandomization": {
+          "type": "object",
+          "title": "步骤级特殊遗物随机产物覆盖",
+          "description": "可选的步骤级特殊遗物随机产物配置，按遗物 ModelId 映射，优先级高于文档顶层 relicRandomization。",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/relicRandomization"
+          }
         }
       },
       "allOf": [
@@ -546,11 +564,77 @@
         }
       }
     },
+    "validRandomCurse": {
+      "type": "string",
+      "enum": [
+        "CLUMSY",
+        "DEBT",
+        "DECAY",
+        "DOUBT",
+        "GUILTY",
+        "INJURY",
+        "NORMALITY",
+        "REGRET",
+        "SHAME",
+        "WRITHE"
+      ],
+      "title": "合法随机诅咒牌 ID",
+      "description": "CurseCardPool 中 CanBeGeneratedByModifiers == true 的 10 张合法随机诅咒牌。"
+    },
+    "relicRandomization": {
+      "type": "object",
+      "title": "特殊遗物随机产物定义（RelicRandomization）",
+      "description": "覆盖特殊遗物获取时产出的无状态随机遗物、卡牌、药水或诅咒牌，按数组顺序依次消费，不足部分回退原版随机。",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "relics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "遗物产物顺序列表"
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "卡牌产物顺序列表"
+        },
+        "potions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": "药水产物顺序列表"
+        },
+        "curses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/validRandomCurse"
+          },
+          "title": "随机诅咒产物顺序列表"
+        }
+      }
+    },
     "eventRandomization": {
       "type": "object",
       "title": "事件随机结果与随机选项定义（EventRandomization）",
-      "description": "覆盖事件或特殊遗物内部与玩家当前状态无关的随机池。字段省略或为空时保持原版随机。",
+      "description": "覆盖事件内部与玩家当前状态无关的随机池与随机选项。字段省略或为空时保持原版随机。",
       "additionalProperties": false,
+      "minProperties": 1,
       "properties": {
         "relics": {
           "type": "array",
@@ -585,10 +669,9 @@
         "curses": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 20,
+          "maxItems": 10,
           "items": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "#/$defs/validRandomCurse"
           },
           "title": "随机诅咒牌候选池"
         },
@@ -596,11 +679,31 @@
           "type": "array",
           "minItems": 1,
           "maxItems": 3,
+          "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 1
+            "enum": [
+              "DAUGHTER_OF_THE_WIND",
+              "MR_STRUGGLES",
+              "BING_BONG"
+            ]
           },
           "title": "玩偶室玩偶遗物候选池"
+        },
+        "tinkerTimeCardTypes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ATTACK",
+              "SKILL",
+              "POWER"
+            ]
+          },
+          "title": "打造时间（Tinker Time）牌型选项列表（1~2 项）"
         },
         "tinkerTimeType": {
           "type": "string",
@@ -609,12 +712,13 @@
             "SKILL",
             "POWER"
           ],
-          "title": "Tinker Time 牌类型"
+          "title": "兼容旧字段：Tinker Time 单牌型（等价于 [tinkerTimeType]）"
         },
         "tinkerTimeRiders": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 3,
+          "maxItems": 6,
+          "uniqueItems": true,
           "items": {
             "type": "string",
             "enum": [
@@ -642,8 +746,12 @@
         },
         "museumExhibit": {
           "type": "string",
-          "minLength": 1,
-          "title": "Museum of Torture 展品键"
+          "enum": [
+            "OBSIDIAN_VICE",
+            "THUMBSCREW",
+            "TORMENTOUS_COLLAR"
+          ],
+          "title": "Museum of Torture 展品遗物"
         }
       }
     }

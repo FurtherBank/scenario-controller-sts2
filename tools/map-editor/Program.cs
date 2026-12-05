@@ -129,6 +129,11 @@ internal sealed class MapCatalog
                 if (!seen.Add(relic.Id.Entry)) continue;
                 relics.Add(new ContentResponse(relic.Id.Entry, "ancient", "ancient", null, null, null, null, null));
             }
+            foreach (var relic in ModelDb.All<RelicModel>().Where(relic => relic.Rarity == RelicRarity.Event))
+            {
+                if (!seen.Add(relic.Id.Entry)) continue;
+                relics.Add(new ContentResponse(relic.Id.Entry, "event", "event", null, null, null, null, null));
+            }
             return relics;
         }
 

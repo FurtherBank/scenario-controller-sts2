@@ -107,17 +107,17 @@
 
 ## 可定义的事件内部随机点
 
-`set.eventRandomization` 只覆盖事件或特殊遗物内部的无状态随机候选池，不改变选项是否因金币、生命、牌组或已有物品而锁定。
+`set.eventRandomization` 覆盖事件内部无状态随机池与选项；文档顶层 `relicRandomization`（及步骤级 `set.relicRandomization`）按遗物 ID 覆盖特殊遗物获取时的无状态随机产物（如 `TOY_BOX`、`NEOWS_BONES`、`SMALL_CAPSULE`、`LARGE_CAPSULE`）。两者均不改变依赖金币、生命、牌组或已有物品的前置条件。
 
 | 类别 | 字段 | Wiki/游戏行为示例 |
 | --- | --- | --- |
-| 随机遗物 | `relics` | 这个还是那个、Ranwid、遗物交换商、重拳出击、冷光合唱团、圆桌茶会、无休之处、旺购百货、审判·商人有罪、垃圾堆的遗忘遗物 |
-| 随机卡牌 | `cards` | 脑蛭、满屋芝士、被寄生的自动机械、无尽传送带的随机无色牌 |
-| 随机药水 | `potions` | 战痕累累的训练假人、药水快递员、传说是真的、战争史学家付袭、水泉、低语空谷 |
-| 随机诅咒牌 | `curses` | 涅奥骨骰 |
-| 玩偶候选 | `dolls` | 玩偶室的随机、二选一、三选一 |
-| 随机事件选项 | `tinkerTimeType`、`tinkerTimeRiders` | 打造时间（疯狂科学）的牌类型和 rider |
-| 随机判局对象 | `trialCase` | 审判的商人、贵族或无名者 |
-| 随机展品 | `museumExhibit` | 酷刑博物馆的展品 |
+| 随机遗物 | `relics` | 这个还是那个、Ranwid、遗物交换商、重拳出击、冷光合唱团、圆桌茶会、无休之处、旺购百货、审判·商人有罪、垃圾堆；特殊遗物：玩具盒(`TOY_BOX`)、涅奥骨骰(`NEOWS_BONES`)、小型扭蛋(`SMALL_CAPSULE`)、巨大扭蛋(`LARGE_CAPSULE`) |
+| 随机卡牌 | `cards` | 脑蛭、满屋芝士、被寄生的自动机械、无尽传送带的随机无色牌；特殊遗物：奥术卷轴、铅制镇纸、星象仪等 |
+| 随机药水 | `potions` | 战痕累累的训练假人、药水快递员、传说是真的、战争史学家付袭、水泉、低语空谷；特殊遗物：炼金箱、药瓶皮套、坩埚等 |
+| 随机诅咒牌 | `curses` | 酷刑博物馆、涅奥骨骰、卓越斗篷（仅限 10 张合法随机诅咒：`CLUMSY`/`DEBT`/`DECAY`/`DOUBT`/`GUILTY`/`INJURY`/`NORMALITY`/`REGRET`/`SHAME`/`WRITHE`） |
+| 玩偶候选 | `dolls` | 玩偶室的随机、二选一、三选一（`DAUGHTER_OF_THE_WIND`、`MR_STRUGGLES`、`BING_BONG`） |
+| 随机事件选项 | `tinkerTimeCardTypes`（兼容 `tinkerTimeType`）、`tinkerTimeRiders` | 打造时间（疯狂科学）的 1~2 个牌型选项及对应 rider |
+| 随机判局对象 | `trialCase` | 审判的商人（`MERCHANT`）、贵族（`NOBLE`）或无名者（`NONDESCRIPT`） |
+| 随机展品 | `museumExhibit` | 酷刑博物馆的 3 件展品（`OBSIDIAN_VICE`、`THUMBSCREW`、`TORMENTOUS_COLLAR`） |
 
 字段 ID 必须来自 `catalog.json`，枚举型事件键必须使用 Schema 中列出的英文键。未配置时保持原版候选池。
