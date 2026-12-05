@@ -8,9 +8,29 @@ public sealed class ScenarioDocument
     public int SchemaVersion { get; set; } = 1;
     public string Id { get; set; } = "unnamed";
     public string? GameVersion { get; set; }
+    public string? Seed { get; set; }
+    public int? Ascension { get; set; }
     public ScenarioPolicy Policy { get; set; } = new();
     public Dictionary<string, ScenarioRelicRandomization>? RelicRandomization { get; set; }
+    public ScenarioTransformQueues? TransformQueues { get; set; }
     public List<ScenarioStep> Steps { get; set; } = [];
+
+    public string? ResolveSeed()
+    {
+        if (!string.IsNullOrWhiteSpace(Seed))
+            return Seed.Trim();
+        if (!string.IsNullOrWhiteSpace(Id) &&
+            Id.StartsWith("seed-", StringComparison.OrdinalIgnoreCase))
+        {
+            var suffix = Id["seed-".Length..].Trim();
+            if (!string.IsNullOrEmpty(suffix) &&
+                !string.Equals(suffix, "draft", StringComparison.OrdinalIgnoreCase))
+            {
+                return suffix;
+            }
+        }
+        return null;
+    }
 }
 
 public sealed class ScenarioPolicy
@@ -68,6 +88,24 @@ public sealed class ScenarioRelicRandomization
     public List<string>? Curses { get; set; }
 }
 
+public sealed class ScenarioTransformQueues
+{
+    public bool IncludeCombat { get; set; }
+    public List<string?>? Character { get; set; }
+    public List<string?>? Colorless { get; set; }
+    public List<string?>? Curse { get; set; }
+    public List<string?>? Status { get; set; }
+
+    public IReadOnlyList<string?>? GetQueue(string key) => key switch
+    {
+        "character" => Character,
+        "colorless" => Colorless,
+        "curse" => Curse,
+        "status" => Status,
+        _ => null
+    };
+}
+
 public sealed class ScenarioEventRandomization
 {
     public List<string>? Relics { get; set; }
@@ -116,9 +154,11 @@ public sealed class RunContext
 public sealed class ScenarioState
 {
     public string? ScenarioId { get; set; }
+    public string? SourcePath { get; set; }
     public string? RunFingerprint { get; set; }
     public HashSet<string> AppliedStepIds { get; set; } = [];
     public Dictionary<string, int> VisitCounts { get; set; } = [];
+    public Dictionary<string, int> TransformCounts { get; set; } = [];
     public Dictionary<string, string> Variables { get; set; } = [];
 
     public int NextVisit(string roomType)

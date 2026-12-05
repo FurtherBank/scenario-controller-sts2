@@ -21,6 +21,7 @@ using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Unlocks;
 
 namespace ScenarioController;
@@ -34,6 +35,76 @@ namespace ScenarioController;
 public sealed class ScenarioHooks : AbstractModel
 {
     public override bool ShouldReceiveCombatHooks => false;
+
+    private static readonly FieldInfo? RunManagerStartTimeField =
+        typeof(RunManager).GetField("_startTime", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    internal static string BuildRunFingerprint(RunState state, long startTime)
+    {
+        var seed = state.Rng?.StringSeed ?? "unknown";
+        return $"{seed}:{state.AscensionLevel}:{startTime}";
+    }
+
+    private static long ReadRunStartTime(RunManager runManager)
+    {
+        if (RunManagerStartTimeField?.GetValue(runManager) is long value)
+            return value;
+        return 0L;
+    }
+
+    [HarmonyPatch(typeof(RunManager), nameof(RunManager.SetUpNewSingleplayer))]
+    private static class SetUpNewSingleplayerPatch
+    {
+        private static void Postfix(RunManager __instance, RunState state)
+        {
+            if (state == null) return;
+            MainFile.Runtime.ObserveRun(state);
+            var fingerprint = BuildRunFingerprint(state, ReadRunStartTime(__instance));
+            MainFile.Runtime.OnNewSingleplayerRunStarted(fingerprint);
+        }
+    }
+
+    [HarmonyPatch(typeof(RunManager), nameof(RunManager.SetUpSavedSingleplayer))]
+    private static class SetUpSavedSingleplayerPatch
+    {
+        private static void Prefix(RunState state, SerializableRun save)
+        {
+            if (state == null || save == null) return;
+            MainFile.Runtime.ObserveRun(state);
+            var fingerprint = BuildRunFingerprint(state, save.StartTime);
+            MainFile.Runtime.OnSavedSingleplayerRunLoaded(fingerprint);
+        }
+    }
+
+    [HarmonyPatch(typeof(RunManager), nameof(RunManager.SetUpNewMultiplayer))]
+    private static class SetUpNewMultiplayerPatch
+    {
+        private static void Prefix() => MainFile.Runtime.DetachCurrentRun();
+    }
+
+    [HarmonyPatch(typeof(RunManager), nameof(RunManager.SetUpSavedMultiplayer))]
+    private static class SetUpSavedMultiplayerPatch
+    {
+        private static void Prefix() => MainFile.Runtime.DetachCurrentRun();
+    }
+
+    [HarmonyPatch(typeof(RunManager), nameof(RunManager.SetUpReplay))]
+    private static class SetUpReplayPatch
+    {
+        private static void Prefix() => MainFile.Runtime.DetachCurrentRun();
+    }
+
+    [HarmonyPatch(typeof(RunManager), nameof(RunManager.CleanUp))]
+    private static class CleanUpRunPatch
+    {
+        private static void Postfix() => MainFile.Runtime.DetachCurrentRun();
+    }
+
+    [HarmonyPatch(typeof(SaveManager), nameof(SaveManager.DeleteCurrentRun))]
+    private static class DeleteCurrentRunPatch
+    {
+        private static void Postfix() => MainFile.Runtime.ClearPersistedBinding();
+    }
 
     [HarmonyPatch(typeof(RunManager), nameof(RunManager.EnterRoom))]
     private static class EnterRoomPatch
@@ -160,6 +231,12 @@ public sealed class ScenarioHooks : AbstractModel
     {
         var roomType = NormalizeRoomType(room);
         var coordinate = CurrentMapCoordinate();
+        if (roomType == "ancient" && coordinate.Row == 0 && coordinate.Column == 0)
+        {
+            var startCoord = StartingMapCoordinate();
+            if (startCoord.Row != 0 || startCoord.Column != 0)
+                coordinate = startCoord;
+        }
         MainFile.Runtime.Engine.Visit(roomType);
         var context = new RunContext
         {
@@ -171,6 +248,16 @@ public sealed class ScenarioHooks : AbstractModel
             VisitIndex = MainFile.Runtime.Engine.CurrentVisit(roomType)
         };
         var decision = PeekCoordinateAware(context);
+        if (decision == null && roomType == "ancient")
+        {
+            decision = MainFile.Runtime.Engine.Peek(new RunContext
+            {
+                Act = context.Act,
+                Floor = context.Floor,
+                RoomType = "ancient",
+                VisitIndex = context.VisitIndex
+            });
+        }
         MainFile.Runtime.SetCurrentRoomDecision(decision);
         var encounterId = decision?.Set.Encounter ?? (roomType == "boss" ? decision?.Set.Boss : null);
         if (encounterId is { Length: > 0 } && room is CombatRoom combatRoom)
@@ -179,6 +266,19 @@ public sealed class ScenarioHooks : AbstractModel
                 MainFile.Runtime.Engine.Resolve(context);
             ReplaceEncounter(combatRoom, encounterId);
             MainFile.Logger.Info($"Applied encounter '{encounterId}' at {roomType} visit {context.VisitIndex}.");
+        }
+        if (decision?.Set.Ancient is { Length: > 0 } ancientId && room is EventRoom ancientEventRoom)
+        {
+            var currentAncientId = ancientEventRoom.CanonicalEvent?.Id.Entry;
+            if (!string.Equals(currentAncientId, ancientId, StringComparison.OrdinalIgnoreCase))
+            {
+                ReplaceEvent(ancientEventRoom, ancientId);
+                MainFile.Logger.Info($"Applied ancient '{ancientId}' at ({coordinate.Row},{coordinate.Column}).");
+            }
+            if (decision.Set.AncientSlots == null || decision.Set.AncientSlots.Count == 0)
+            {
+                MainFile.Runtime.Engine.MarkApplied(decision.Step.Id);
+            }
         }
         if (decision?.Set.Event is { Length: > 0 } eventId && room is EventRoom eventRoom)
         {
@@ -209,6 +309,7 @@ public sealed class ScenarioHooks : AbstractModel
 
     private static string NormalizeRoomType(AbstractRoom room) => room switch
     {
+        EventRoom { CanonicalEvent: AncientEventModel } => "ancient",
         EventRoom => "unknown",
         MerchantRoom => "shop",
         _ => room.RoomType.ToString().ToLowerInvariant()
@@ -224,6 +325,13 @@ public sealed class ScenarioHooks : AbstractModel
         var row = (int)(type.GetField("row")?.GetValue(last) ?? 0);
         var column = (int)(type.GetField("col")?.GetValue(last) ?? 0);
         return new ScenarioMapCoordinate(row, column);
+    }
+
+    private static ScenarioMapCoordinate StartingMapCoordinate()
+    {
+        var startPoint = RunManager.Instance.DebugOnlyGetState()?.Map?.StartingMapPoint;
+        if (startPoint == null) return new ScenarioMapCoordinate(0, 0);
+        return new ScenarioMapCoordinate(startPoint.coord.row, startPoint.coord.col);
     }
 
     internal static bool TryGetCanonicalModel<T>(string rawId, out T model) where T : AbstractModel
@@ -269,9 +377,8 @@ public sealed class ScenarioHooks : AbstractModel
             ModelId.SlugifyCategory<EventModel>(), eventId.ToUpperInvariant()));
         var field = room.GetType().GetField("<CanonicalEvent>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new MissingFieldException(room.GetType().FullName, "<CanonicalEvent>k__BackingField");
-        var replacement = canonical.ToMutable();
-        field.SetValue(room, replacement);
-        return replacement;
+        field.SetValue(room, canonical);
+        return canonical;
     }
 
     private static void ReplaceEncounter(CombatRoom room, string encounterId)
@@ -279,6 +386,21 @@ public sealed class ScenarioHooks : AbstractModel
         var canonical = ModelDb.GetById<EncounterModel>(new ModelId(
             ModelId.SlugifyCategory<EncounterModel>(), encounterId.ToUpperInvariant()));
         var mutable = canonical.ToMutable();
+        if (room.CombatState != null)
+        {
+            var stateProperty = room.CombatState.GetType().GetProperty("Encounter", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (stateProperty?.SetMethod != null)
+            {
+                stateProperty.SetValue(room.CombatState, mutable);
+                return;
+            }
+            var stateField = room.CombatState.GetType().GetField("_encounter", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (stateField != null)
+            {
+                stateField.SetValue(room.CombatState, mutable);
+                return;
+            }
+        }
         var property = room.GetType().GetProperty("Encounter", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         if (property?.SetMethod != null)
         {
@@ -307,10 +429,106 @@ public sealed class ScenarioHooks : AbstractModel
             return currentEvent;
 
         var replacement = ModelDb.GetById<EventModel>(new ModelId(
-            ModelId.SlugifyCategory<EventModel>(), eventId.ToUpperInvariant())).ToMutable();
+            ModelId.SlugifyCategory<EventModel>(), eventId.ToUpperInvariant()));
         MainFile.Runtime.SetCurrentRoomDecision(decision);
         MainFile.Logger.Info($"Applied event '{eventId}'.");
         return replacement;
+    }
+
+    [HarmonyPatch(typeof(AncientEventModel), "GenerateInitialOptionsWrapper")]
+    private static class AncientInitialOptionsPatch
+    {
+        private static readonly MethodInfo? RelicOptionMethod =
+            typeof(AncientEventModel).GetMethod(
+                "RelicOption",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
+                null,
+                [typeof(RelicModel), typeof(string)],
+                null);
+
+        private static readonly PropertyInfo? GeneratedOptionsProperty =
+            typeof(AncientEventModel).GetProperty(
+                "GeneratedOptions",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+        private static void Postfix(AncientEventModel __instance, ref IReadOnlyList<EventOption> __result)
+        {
+            var decision = MainFile.Runtime.CurrentRoomDecision;
+            if (decision?.Set.AncientSlots is not { Count: > 0 })
+            {
+                var coord = CurrentMapCoordinate();
+                if (coord.Row == 0 && coord.Column == 0)
+                {
+                    var startCoord = StartingMapCoordinate();
+                    if (startCoord.Row != 0 || startCoord.Column != 0)
+                        coord = startCoord;
+                }
+                decision = PeekCoordinateAware(new RunContext
+                {
+                    Act = MainFile.Runtime.CurrentAct,
+                    Floor = MainFile.Runtime.CurrentFloor,
+                    Row = coord.Row,
+                    Column = coord.Column,
+                    RoomType = "ancient",
+                    VisitIndex = MainFile.Runtime.Engine.CurrentVisit("ancient")
+                }) ?? MainFile.Runtime.Engine.Peek(new RunContext
+                {
+                    Act = MainFile.Runtime.CurrentAct,
+                    Floor = MainFile.Runtime.CurrentFloor,
+                    RoomType = "ancient",
+                    VisitIndex = MainFile.Runtime.Engine.CurrentVisit("ancient")
+                });
+            }
+
+            var slots = decision?.Set.AncientSlots;
+            if (slots == null || slots.Count == 0 || __result == null) return;
+
+            var updated = __result.ToList();
+            var possible = __instance.AllPossibleOptions?.ToList() ?? [];
+            var modified = false;
+
+            for (var index = 0; index < slots.Count; index++)
+            {
+                var rawRelicId = slots[index];
+                if (string.IsNullOrWhiteSpace(rawRelicId)) continue;
+                var targetId = rawRelicId.Trim().ToUpperInvariant();
+
+                var option = possible.FirstOrDefault(opt =>
+                    opt?.Relic != null &&
+                    string.Equals(opt.Relic.Id.Entry, targetId, StringComparison.OrdinalIgnoreCase));
+
+                if (option == null && RelicOptionMethod != null && TryGetCanonicalModel<RelicModel>(targetId, out var canonicalRelic))
+                {
+                    try
+                    {
+                        var mutableRelic = canonicalRelic.ToMutable();
+                        option = RelicOptionMethod.Invoke(__instance, [mutableRelic, "INITIAL"]) as EventOption;
+                    }
+                    catch (Exception ex)
+                    {
+                        MainFile.Logger.Warn($"Failed to construct fallback RelicOption for '{targetId}' on {__instance.Id.Entry}: {ex.Message}");
+                    }
+                }
+
+                if (option == null)
+                {
+                    MainFile.Logger.Warn($"Failed to build ancient slot {index} option for relic '{targetId}' on {__instance.Id.Entry}.");
+                    continue;
+                }
+
+                if (index < updated.Count) updated[index] = option;
+                else updated.Add(option);
+                modified = true;
+            }
+
+            if (modified)
+            {
+                GeneratedOptionsProperty?.SetValue(__instance, updated);
+                __result = updated;
+                if (decision != null) MainFile.Runtime.Engine.MarkApplied(decision.Step.Id);
+                MainFile.Logger.Info($"Applied ancientSlots [{string.Join(", ", updated.Select(o => o.Relic?.Id.Entry ?? o.TextKey))}] for {__instance.Id.Entry}.");
+            }
+        }
     }
 
     public override bool TryModifyCardRewardOptions(
@@ -697,6 +915,19 @@ public sealed class ScenarioHooks : AbstractModel
             }
             if (resolved.Count > 0)
             {
+                var minRequired = string.Equals(scope.SourceId, "DISTINGUISHED_CAPE", StringComparison.OrdinalIgnoreCase)
+                    ? 2
+                    : 1;
+                if (resolved.Count < minRequired && __result != null)
+                {
+                    foreach (var vanillaCard in __result)
+                    {
+                        if (resolved.Count >= minRequired) break;
+                        if (vanillaCard == null || !vanillaCard.CanBeGeneratedByModifiers) continue;
+                        if (resolved.Any(existing => existing.Id == vanillaCard.Id)) continue;
+                        resolved.Add(vanillaCard);
+                    }
+                }
                 __result = resolved;
                 MainFile.Logger.Info($"Applied scoped curse pool [{string.Join(", ", resolved.Select(item => item.Id.Entry))}] for {scope.SourceId}.");
             }
@@ -720,14 +951,15 @@ public sealed class ScenarioHooks : AbstractModel
             {
                 if (!TryGetCanonicalModel<RelicModel>(relicId, out var canonical)) continue;
                 if (selected.All(existing => existing.Id != canonical.Id))
-                    selected.Add(canonical);
+                    selected.Add(canonical.ToMutable());
             }
             if (selected.Count == 0) return;
 
             if (selected.Count == 1 && __result != null)
             {
                 var fallback = __result.FirstOrDefault(candidate => candidate.Id != selected[0].Id);
-                if (fallback != null) selected.Add(fallback);
+                if (fallback != null)
+                    selected.Add(fallback.IsMutable ? fallback : fallback.ToMutable());
             }
             __result = selected;
             MainFile.Logger.Info($"Applied NeowsBones relic pool [{string.Join(", ", selected.Select(item => item.Id.Entry))}].");
@@ -1158,6 +1390,94 @@ public sealed class ScenarioHooks : AbstractModel
                 MainFile.Logger.Info($"Applied TrashHeap card pool [{string.Join(", ", resolved.Select(item => item.Id.Entry))}].");
             }
         }
+    }
+
+    // =========================================================================
+    // Card Transform Queue Patches
+    // =========================================================================
+
+    [HarmonyPatch(typeof(CardFactory), nameof(CardFactory.CreateRandomCardForTransform),
+        [typeof(CardModel), typeof(bool), typeof(Rng)])]
+    private static class CardFactoryTransformDefaultPatch
+    {
+        private static bool Prefix(CardModel original, bool isInCombat, ref CardModel __result)
+            => !TryResolveTransformedCard(original, isInCombat, out __result);
+    }
+
+    [HarmonyPatch(typeof(CardFactory), nameof(CardFactory.CreateRandomCardForTransform),
+        [typeof(CardModel), typeof(IEnumerable<CardModel>), typeof(bool), typeof(Rng)])]
+    private static class CardFactoryTransformWithOptionsPatch
+    {
+        private static bool Prefix(CardModel original, bool isInCombat, ref CardModel __result)
+            => !TryResolveTransformedCard(original, isInCombat, out __result);
+    }
+
+    internal static string ResolveTransformQueueKey(CardModel original)
+    {
+        var useOriginalPool =
+            original.Type != CardType.Quest &&
+            original.Rarity != CardRarity.Event &&
+            original.Rarity != CardRarity.Ancient &&
+            original.Rarity != CardRarity.Token;
+
+        if (!useOriginalPool || original.Pool is ColorlessCardPool)
+            return "colorless";
+
+        if (original.Pool is CurseCardPool || original.Rarity == CardRarity.Curse)
+            return "curse";
+
+        if (original.Pool is StatusCardPool || original.Rarity == CardRarity.Status)
+            return "status";
+
+        return "character";
+    }
+
+    private static bool TryResolveTransformedCard(CardModel original, bool isInCombat, out CardModel replacement)
+    {
+        replacement = null!;
+        var runtime = MainFile.Runtime;
+        var queues = runtime?.ActiveDocument?.TransformQueues;
+        if (queues == null || original == null) return false;
+
+        if (isInCombat && !queues.IncludeCombat)
+            return false;
+
+        var queueKey = ResolveTransformQueueKey(original);
+        var queue = queues.GetQueue(queueKey);
+        if (queue == null || queue.Count == 0)
+            return false;
+
+        var index = runtime!.Engine.CurrentTransformCount(queueKey);
+        if (index >= queue.Count)
+        {
+            MainFile.Logger.Info($"Transform queue '{queueKey}' exhausted (used {index}/{queue.Count}); falling back to vanilla.");
+            return false;
+        }
+
+        runtime.Engine.ConsumeTransform(queueKey);
+        var cardId = queue[index];
+        if (string.IsNullOrWhiteSpace(cardId))
+        {
+            MainFile.Logger.Info($"Transform queue '{queueKey}[{index}]' is empty/null; falling back to vanilla.");
+            return false;
+        }
+
+        if (!TryGetCanonicalModel<CardModel>(cardId, out var canonical))
+        {
+            MainFile.Logger.Warn($"Transform queue '{queueKey}[{index}]' has unknown card ID '{cardId}'; falling back to vanilla.");
+            return false;
+        }
+
+        var scope = original.CardScope;
+        if (scope == null)
+        {
+            MainFile.Logger.Warn($"Transform queue '{queueKey}[{index}]': original card '{original.Id.Entry}' has null CardScope; falling back to vanilla.");
+            return false;
+        }
+        replacement = scope.CreateCard(canonical, original.Owner);
+        MainFile.Logger.Info(
+            $"Transform override [{queueKey} #{index + 1}/{queue.Count}]: {original.Id.Entry} -> {canonical.Id.Entry} (inCombat={isInCombat}).");
+        return true;
     }
 
 }

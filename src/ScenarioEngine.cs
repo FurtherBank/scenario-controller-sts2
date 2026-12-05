@@ -13,13 +13,57 @@ public sealed class ScenarioEngine
         State = store.LoadState();
     }
 
-    public void Load(string path, string runFingerprint)
+    public void Load(string path, string runFingerprint, string? sourcePath = null)
     {
         _document = _store.Load(path);
         State.ScenarioId = _document.Id;
+        State.SourcePath = sourcePath ?? path;
         State.RunFingerprint = runFingerprint;
         State.AppliedStepIds.Clear();
         State.VisitCounts.Clear();
+        State.TransformCounts.Clear();
+        State.Variables.Clear();
+        _store.SaveState(State);
+    }
+
+    public void Restore(ScenarioDocument document, ScenarioState persistedState)
+    {
+        _document = document;
+        State.ScenarioId = persistedState.ScenarioId ?? document.Id;
+        State.SourcePath = persistedState.SourcePath;
+        State.RunFingerprint = persistedState.RunFingerprint;
+        State.AppliedStepIds = [.. persistedState.AppliedStepIds];
+        State.VisitCounts = new Dictionary<string, int>(persistedState.VisitCounts);
+        State.TransformCounts = new Dictionary<string, int>(persistedState.TransformCounts);
+        State.Variables = new Dictionary<string, string>(persistedState.Variables);
+    }
+
+    public void Detach()
+    {
+        _document = null;
+    }
+
+    public void ResetState(string? runFingerprint = null)
+    {
+        State.ScenarioId = _document?.Id;
+        if (!string.IsNullOrWhiteSpace(runFingerprint))
+            State.RunFingerprint = runFingerprint;
+        State.AppliedStepIds.Clear();
+        State.VisitCounts.Clear();
+        State.TransformCounts.Clear();
+        State.Variables.Clear();
+        _store.SaveState(State);
+    }
+
+    public void Unload()
+    {
+        _document = null;
+        State.ScenarioId = null;
+        State.SourcePath = null;
+        State.RunFingerprint = null;
+        State.AppliedStepIds.Clear();
+        State.VisitCounts.Clear();
+        State.TransformCounts.Clear();
         State.Variables.Clear();
         _store.SaveState(State);
     }
@@ -77,6 +121,17 @@ public sealed class ScenarioEngine
         var result = State.NextVisit(roomType);
         _store.SaveState(State);
         return result;
+    }
+
+    public int CurrentTransformCount(string queueKey) =>
+        State.TransformCounts.GetValueOrDefault(queueKey);
+
+    public int ConsumeTransform(string queueKey)
+    {
+        State.TransformCounts.TryGetValue(queueKey, out var current);
+        State.TransformCounts[queueKey] = current + 1;
+        _store.SaveState(State);
+        return current;
     }
 
     public void RecordOption(string eventId, string optionId)

@@ -7,6 +7,7 @@ public sealed class ScenarioStore
     private readonly string _root;
     public string ScenarioDirectory => Path.Combine(_root, "scenarios");
     public string StatePath => Path.Combine(_root, "state.json");
+    public string BoundScenarioPath => Path.Combine(_root, "bound_scenario.json");
 
     public ScenarioStore(string? root = null)
     {
@@ -37,6 +38,39 @@ public sealed class ScenarioStore
         var temporary = StatePath + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(state, ScenarioJson.Options));
         File.Move(temporary, StatePath, true);
+    }
+
+    public void ClearState()
+    {
+        if (File.Exists(StatePath))
+            File.Delete(StatePath);
+    }
+
+    public void SaveBoundScenario(string sourcePath)
+    {
+        var fullSource = Path.GetFullPath(sourcePath);
+        var target = Path.GetFullPath(BoundScenarioPath);
+        var comparison = OperatingSystem.IsMacOS() || OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        if (string.Equals(fullSource, target, comparison))
+            return;
+        var temporary = target + ".tmp";
+        File.Copy(fullSource, temporary, overwrite: true);
+        File.Move(temporary, target, overwrite: true);
+    }
+
+    public ScenarioDocument? LoadBoundScenario()
+    {
+        if (!File.Exists(BoundScenarioPath))
+            return null;
+        return Load(BoundScenarioPath);
+    }
+
+    public void DeleteBoundScenario()
+    {
+        if (File.Exists(BoundScenarioPath))
+            File.Delete(BoundScenarioPath);
     }
 
     public void Export(string path, ScenarioDocument document)

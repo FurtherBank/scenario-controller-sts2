@@ -17,10 +17,14 @@ namespace ScenarioController;
 public sealed class ScenarioRuntime
 {
     private readonly ScenarioStore _store;
-    private readonly FileSystemWatcher _watcher;
     private readonly object _loadGate = new();
-    private DateTime _lastLoadedWriteUtc;
+    private string? _pendingLaunchPath;
     public ScenarioEngine Engine { get; }
+    public string ScenarioDirectory => _store.ScenarioDirectory;
+    public string ActiveScenarioPath => Path.Combine(_store.ScenarioDirectory, "active.json");
+    public string BoundScenarioPath => _store.BoundScenarioPath;
+    public ScenarioDocument? ActiveDocument => Engine.Document;
+    public string? ActiveSourcePath { get; private set; }
     public int CurrentAct { get; private set; } = 1;
     public int CurrentFloor { get; private set; }
     public ScenarioDecision? CurrentRoomDecision { get; private set; }
@@ -32,15 +36,149 @@ public sealed class ScenarioRuntime
     {
         _store = store;
         Engine = new ScenarioEngine(store);
-        _watcher = new FileSystemWatcher(store.ScenarioDirectory, "active.json")
-        { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName };
-        _watcher.Changed += (_, _) => TryAutoLoad();
-        _watcher.Created += (_, _) => TryAutoLoad();
-        _watcher.EnableRaisingEvents = true;
-        TryAutoLoad();
     }
 
     public void LoadScenario(string path, string runFingerprint) => Engine.Load(path, runFingerprint);
+
+    public ScenarioDocument PreviewScenario(string path) => _store.Load(path);
+
+    public void ArmScenarioForNextRun(string sourcePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourcePath))
+            throw new ArgumentException("Scenario path is required.", nameof(sourcePath));
+        var fullSource = Path.GetFullPath(sourcePath);
+        _ = _store.Load(fullSource);
+        lock (_loadGate)
+        {
+            _pendingLaunchPath = fullSource;
+        }
+        MainFile.Logger.Info($"Armed scenario for next Scenario Mode run: '{fullSource}'.");
+    }
+
+    public void CancelPendingScenario()
+    {
+        lock (_loadGate)
+        {
+            _pendingLaunchPath = null;
+        }
+    }
+
+    public void OnNewSingleplayerRunStarted(string runFingerprint)
+    {
+        string? pendingPath;
+        lock (_loadGate)
+        {
+            pendingPath = _pendingLaunchPath;
+            _pendingLaunchPath = null;
+        }
+
+        if (string.IsNullOrWhiteSpace(pendingPath))
+        {
+            DeactivateForVanillaRun(clearPersistedBinding: true);
+            MainFile.Logger.Info($"New standard singleplayer run started ({runFingerprint}); scenario disabled.");
+            return;
+        }
+
+        lock (_loadGate)
+        {
+            _store.SaveBoundScenario(pendingPath);
+            Engine.Load(_store.BoundScenarioPath, runFingerprint, sourcePath: pendingPath);
+            CurrentRoomDecision = null;
+            ActiveSourcePath = pendingPath;
+        }
+
+        MainFile.Logger.Info(
+            $"Bound scenario '{Engine.Document?.Id}' to new run '{runFingerprint}' from '{pendingPath}'.");
+    }
+
+    public bool OnSavedSingleplayerRunLoaded(string runFingerprint)
+    {
+        lock (_loadGate)
+        {
+            _pendingLaunchPath = null;
+            CurrentRoomDecision = null;
+            try
+            {
+                var persistedState = _store.LoadState();
+                if (!string.Equals(persistedState.RunFingerprint, runFingerprint, StringComparison.Ordinal))
+                {
+                    Engine.Detach();
+                    ActiveSourcePath = null;
+                    MainFile.Logger.Info(
+                        $"Loaded saved run '{runFingerprint}' (no matching bound scenario; persisted='{persistedState.RunFingerprint ?? "none"}').");
+                    return false;
+                }
+
+                var boundDoc = _store.LoadBoundScenario();
+                if (boundDoc == null)
+                {
+                    Engine.Detach();
+                    ActiveSourcePath = null;
+                    MainFile.Logger.Warn($"Saved run '{runFingerprint}' matched state.json but bound_scenario.json is missing.");
+                    return false;
+                }
+
+                Engine.Restore(boundDoc, persistedState);
+                ActiveSourcePath = persistedState.SourcePath ?? _store.BoundScenarioPath;
+                MainFile.Logger.Info(
+                    $"Restored bound scenario '{boundDoc.Id}' for saved run '{runFingerprint}' (appliedSteps={Engine.State.AppliedStepIds.Count}).");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Engine.Detach();
+                ActiveSourcePath = null;
+                MainFile.Logger.Warn($"Failed to restore bound scenario for saved run '{runFingerprint}': {ex.Message}");
+                return false;
+            }
+        }
+    }
+
+    public void DetachCurrentRun()
+    {
+        lock (_loadGate)
+        {
+            Engine.Detach();
+            CurrentRoomDecision = null;
+            ActiveSourcePath = null;
+        }
+        MainFile.Logger.Info("Detached active scenario from memory (persisted run binding preserved).");
+    }
+
+    public void DeactivateForVanillaRun(bool clearPersistedBinding)
+    {
+        lock (_loadGate)
+        {
+            _pendingLaunchPath = null;
+            CurrentRoomDecision = null;
+            ActiveSourcePath = null;
+            if (clearPersistedBinding)
+            {
+                Engine.Unload();
+                _store.DeleteBoundScenario();
+                _store.ClearState();
+            }
+            else
+            {
+                Engine.Detach();
+            }
+        }
+    }
+
+    public void ClearPersistedBinding()
+    {
+        lock (_loadGate)
+        {
+            // Note: do NOT clear _pendingLaunchPath here, because ScenarioRunLauncher
+            // may delete an existing save right before starting a new Scenario Mode run.
+            Engine.Unload();
+            CurrentRoomDecision = null;
+            ActiveSourcePath = null;
+            _store.DeleteBoundScenario();
+            _store.ClearState();
+        }
+        MainFile.Logger.Info("Cleared persisted scenario run binding.");
+    }
 
     public void ObserveRun(RunState state)
     {
@@ -52,27 +190,6 @@ public sealed class ScenarioRuntime
     {
         if (Engine.Document == null) throw new InvalidOperationException("No scenario is loaded.");
         _store.Export(path, Engine.Document);
-    }
-
-    private void TryAutoLoad()
-    {
-        var path = Path.Combine(_store.ScenarioDirectory, "active.json");
-        if (!File.Exists(path)) return;
-        try
-        {
-            var writeUtc = File.GetLastWriteTimeUtc(path);
-            lock (_loadGate)
-            {
-                if (writeUtc <= _lastLoadedWriteUtc) return;
-                _lastLoadedWriteUtc = writeUtc;
-            }
-            LoadScenario(path, "live");
-            MainFile.Logger.Info($"Loaded scenario {Engine.Document?.Id} from active.json.");
-        }
-        catch (Exception ex)
-        {
-            MainFile.Logger.Warn($"Scenario load failed: {ex.Message}");
-        }
     }
 
     public void ApplyShop(MerchantInventory inventory)
