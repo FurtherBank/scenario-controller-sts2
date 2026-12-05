@@ -12,6 +12,24 @@ using Sts2Sim.Core.Rooms;
 using Sts2Sim.Core.Runs;
 using System.Reflection;
 
+if (args.Length >= 2 && string.Equals(args[0], "--dump-map", StringComparison.OrdinalIgnoreCase))
+{
+    var dumpSeed = args[1];
+    var dumpAscension = args.Length >= 3 && int.TryParse(args[2], out var parsedAsc) ? Math.Clamp(parsedAsc, 0, 10) : 0;
+    var map = new MapCatalog().Create(dumpSeed, dumpAscension);
+    var json = JsonSerializer.Serialize(map, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = true
+    });
+    var outIndex = Array.IndexOf(args, "--output");
+    if (outIndex >= 0 && outIndex + 1 < args.Length)
+        File.WriteAllText(args[outIndex + 1], json);
+    else
+        Console.WriteLine(json);
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<MapCatalog>();
 var app = builder.Build();
@@ -32,7 +50,8 @@ internal sealed class MapCatalog
         lock (_gate)
         {
             EnsureInitialized();
-            var run = new RunState(seed, ascensionLevel: ascension);
+            var canonicalSeed = CanonicalizeSeed(seed);
+            var run = new RunState(canonicalSeed, ascensionLevel: ascension);
             typeof(RunState).GetMethod("EnsureRoomsGenerated", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(run, null);
             var acts = new List<ActResponse>();
             for (var index = 0; index < run.Acts.Count; index++)
@@ -40,9 +59,12 @@ internal sealed class MapCatalog
                 acts.Add(ReadAct(index + 1, run));
                 if (index + 1 < run.Acts.Count) run.AdvanceToNextAct();
             }
-            return new MapResponse(seed, ascension, acts);
+            return new MapResponse(canonicalSeed, ascension, acts);
         }
     }
+
+    private static string CanonicalizeSeed(string seed) =>
+        seed.Trim().ToUpperInvariant().Replace('O', '0').Replace('I', '1');
 
     public CatalogResponse Catalog()
     {
