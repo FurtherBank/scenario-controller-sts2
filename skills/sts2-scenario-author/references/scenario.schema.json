@@ -33,6 +33,19 @@
       "title": "目标游戏版本",
       "description": "编写或导出本剧本时对应的《杀戮尖塔 2》游戏版本号（如 0.114.0）。"
     },
+    "seed": {
+      "type": "string",
+      "minLength": 1,
+      "title": "推荐开局种子（可选）",
+      "description": "可选的开局种子字符串，用于游戏内剧本界面与地图编辑器自动回填种子。"
+    },
+    "ascension": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "title": "推荐进阶等级（可选）",
+      "description": "可选的开局进阶等级（0~10），用于游戏内剧本界面与地图编辑器自动回填进阶。"
+    },
     "policy": {
       "$ref": "#/$defs/policy"
     },
@@ -44,6 +57,9 @@
       "additionalProperties": {
         "$ref": "#/$defs/relicRandomization"
       }
+    },
+    "transformQueues": {
+      "$ref": "#/$defs/transformQueues"
     },
     "steps": {
       "type": "array",
@@ -752,6 +768,76 @@
             "TORMENTOUS_COLLAR"
           ],
           "title": "Museum of Torture 展品遗物"
+        }
+      }
+    },
+    "transformQueues": {
+      "type": "object",
+      "title": "全局卡牌变化队列配置（TransformQueues）",
+      "description": "按游戏原版变牌目标池划分的顺序消费队列。每次随机变牌按顺序取对应队列的下一张牌；超过队列长度后自动回退为游戏原版随机变牌。队列支持重复填写同一卡牌 ID，也支持填 null 占位以跳过某次变牌走原版随机。",
+      "additionalProperties": false,
+      "properties": {
+        "includeCombat": {
+          "type": "boolean",
+          "default": false,
+          "title": "包含战斗内变牌",
+          "description": "默认 false（仅拦截局外牌组永久变牌，避免战斗内如 EntropyPower 消耗局外预留队列）；设为 true 时战斗内随机变牌也按队列消费。"
+        },
+        "character": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "title": "角色牌变化队列",
+          "description": "原牌为角色牌（含 Basic 打击/防御、Common、Uncommon、Rare）时的顺序变化目标。",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "colorless": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "title": "无色 / 特殊牌变化队列",
+          "description": "原牌为无色牌或 Event / Ancient / Token / Quest 牌（原版均映射至无色池）时的顺序变化目标。",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "curse": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "title": "诅咒牌变化队列",
+          "description": "原牌为可移除诅咒牌时的顺序变化目标。",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "status": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "title": "状态牌变化队列",
+          "description": "原牌为状态牌（主要在开启 includeCombat 后的战斗内）时的顺序变化目标。",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
         }
       }
     }

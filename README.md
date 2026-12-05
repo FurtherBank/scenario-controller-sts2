@@ -19,6 +19,10 @@
 
 在命中事件的步骤中，把 `eventRandomization` 与 `event` 放在同一个 `set` 内即可定义事件内部随机点；在文档顶层（或步骤级 `set.relicRandomization`）配置 `relicRandomization` 即可按遗物 ID 覆盖特殊遗物获取时的无状态随机产物。候选池使用 `catalog.json` 中的 ID，省略字段时保留游戏原版随机。
 
+### 全局卡牌变化队列（`transformQueues`）
+
+在文档顶层配置 `transformQueues` 可按原版变牌目标池顺序控制随机变牌结果（支持 `character`、`colorless`、`curse`、`status` 四类队列，允许重复 ID 与 `null` 占位，超长自动回退原版随机）；`includeCombat` 默认 `false`（仅局外变牌生效，避免战斗内消耗局外队列），设为 `true` 时战斗内随机变牌同样按队列消费。
+
 ```json
 {
   "relicRandomization": {

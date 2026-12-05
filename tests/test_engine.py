@@ -170,6 +170,33 @@ def test_randomization_validation_valid_and_invalid_cases():
     invalid_empty_step_relic_rand["steps"][3]["set"]["relicRandomization"] = {}
     assert run_validator(invalid_empty_step_relic_rand).returncode != 0
 
+    valid_transform_doc = json.loads(json.dumps(valid_doc))
+    valid_transform_doc["transformQueues"] = {
+        "includeCombat": True,
+        "character": ["OFFERING", "OFFERING", None, "CORRUPTION"],
+        "colorless": ["APOTHEOSIS"],
+        "curse": ["CLUMSY"],
+        "status": ["WOUND"],
+    }
+    res_tf = run_validator(valid_transform_doc)
+    assert res_tf.returncode == 0, f"Expected valid transformQueues doc to pass: {res_tf.stdout}\n{res_tf.stderr}"
+
+    invalid_empty_tf = json.loads(json.dumps(valid_doc))
+    invalid_empty_tf["transformQueues"] = {}
+    assert run_validator(invalid_empty_tf).returncode != 0
+
+    invalid_false_only_tf = json.loads(json.dumps(valid_doc))
+    invalid_false_only_tf["transformQueues"] = {"includeCombat": False}
+    assert run_validator(invalid_false_only_tf).returncode != 0
+
+    invalid_unknown_key_tf = json.loads(json.dumps(valid_doc))
+    invalid_unknown_key_tf["transformQueues"] = {"unknownPool": ["OFFERING"]}
+    assert run_validator(invalid_unknown_key_tf).returncode != 0
+
+    invalid_card_tf = json.loads(json.dumps(valid_doc))
+    invalid_card_tf["transformQueues"] = {"character": ["NOT_A_REAL_CARD_ID"]}
+    assert run_validator(invalid_card_tf).returncode != 0
+
 
 if __name__ == "__main__":
     test_direct_control_sequence()

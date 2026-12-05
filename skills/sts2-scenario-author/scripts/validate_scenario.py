@@ -17,6 +17,8 @@ UNKNOWN_OUTCOMES = set(SCHEMA["$defs"]["unknownOutcomeType"]["enum"])
 SET_FIELDS = set(SCHEMA["$defs"]["set"]["properties"].keys())
 EVENT_RANDOM_FIELDS = set(SCHEMA["$defs"]["eventRandomization"]["properties"].keys())
 RELIC_RANDOM_FIELDS = set(SCHEMA["$defs"]["relicRandomization"]["properties"].keys())
+TRANSFORM_QUEUE_FIELDS = set(SCHEMA["$defs"]["transformQueues"]["properties"].keys())
+TRANSFORM_QUEUE_KEYS = ("character", "colorless", "curse", "status")
 VALID_RANDOM_CURSES = set(SCHEMA["$defs"]["validRandomCurse"]["enum"])
 VALID_DOLLS = {"DAUGHTER_OF_THE_WIND", "MR_STRUGGLES", "BING_BONG"}
 VALID_MUSEUM_EXHIBITS = {"OBSIDIAN_VICE", "THUMBSCREW", "TORMENTOUS_COLLAR"}
@@ -134,6 +136,37 @@ def validate_relic_randomization_map(raw_map: object, path: str, idx: dict, erro
                     errors.append(f"{entry_path}.curses[{i}]: '{value}' 不在合法随机诅咒池（10 张）中")
                 else:
                     check_catalog_id(category, value, f"{entry_path}.{field}[{i}]", idx, errors, warnings)
+
+
+def validate_transform_queues(raw: object, path: str, idx: dict, errors: list[str], warnings: list[str]) -> None:
+    if not isinstance(raw, dict) or not raw:
+        errors.append(f"{path}: 必须是非空对象")
+        return
+    extra = set(raw.keys()) - TRANSFORM_QUEUE_FIELDS
+    if extra:
+        errors.append(f"{path}: 存在未定义字段 {sorted(extra)}")
+    include_combat = raw.get("includeCombat", False)
+    if "includeCombat" in raw and not isinstance(raw["includeCombat"], bool):
+        errors.append(f"{path}.includeCombat: 必须是布尔值")
+        include_combat = False
+    has_non_empty_queue = False
+    for key in TRANSFORM_QUEUE_KEYS:
+        if key not in raw:
+            continue
+        arr = raw[key]
+        if not isinstance(arr, list) or not (1 <= len(arr) <= 50):
+            errors.append(f"{path}.{key}: 必须是长度 1~50 的数组")
+            continue
+        has_non_empty_queue = True
+        for i, item in enumerate(arr):
+            if item is None:
+                continue
+            if not isinstance(item, str) or not item.strip():
+                errors.append(f"{path}.{key}[{i}]: 必须是 null 或非空卡牌 ID")
+            else:
+                check_catalog_id("cards", item, f"{path}.{key}[{i}]", idx, errors, warnings)
+    if not has_non_empty_queue and not include_combat:
+        errors.append(f"{path}: 至少需要配置一个非空变化队列，或启用 includeCombat")
 
 
 def validate_step(step: dict, path: str, idx: dict, errors: list[str], warnings: list[str]) -> None:
@@ -398,6 +431,12 @@ def cmd_validate(args: argparse.Namespace) -> int:
         errors.append(f"顶层存在未定义字段 {sorted(extra_top)}")
     if doc.get("schemaVersion") != 1:
         errors.append("schemaVersion 必须为 1")
+    if "seed" in doc and doc["seed"] is not None:
+        if not isinstance(doc["seed"], str) or not doc["seed"].strip():
+            errors.append("seed 必须是非空字符串")
+    if "ascension" in doc and doc["ascension"] is not None:
+        if isinstance(doc["ascension"], bool) or not isinstance(doc["ascension"], int) or not (0 <= doc["ascension"] <= 10):
+            errors.append("ascension 必须是 0~10 的整数")
     policy = doc.get("policy") or {}
     if policy.get("unmatched") not in {"vanilla", "error"}:
         errors.append("policy.unmatched 必须为 'vanilla' 或 'error'")
@@ -408,6 +447,9 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
     if "relicRandomization" in doc:
         validate_relic_randomization_map(doc["relicRandomization"], "relicRandomization", idx, errors, warnings)
+
+    if "transformQueues" in doc:
+        validate_transform_queues(doc["transformQueues"], "transformQueues", idx, errors, warnings)
 
     seen_ids = set()
     for i, step in enumerate(doc.get("steps") or []):

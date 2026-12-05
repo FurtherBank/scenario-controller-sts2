@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 1,
+  "id": "providence-corrupted-spire",
+  "gameVersion": "0.114.0",
+  "policy": {
+    "unmatched": "vanilla",
+    "conflict": "first",
+    "strictIds": true
+  },
+  "steps": [
+    {
+      "id": "act1-ancient-neow-fate",
+      "when": {
+        "act": 1,
+        "roomType": "ancient"
+      },
+      "set": {
+        "ancient": "NEOW",
+        "ancientSlots": [
+          "NEOWS_BONES",
+          "LARGE_CAPSULE",
+          "CURSED_PEARL"
+        ]
+      }
+    },
+    {
+      "id": "act1-monster-1-cultists",
+      "when": {
+        "act": 1,
+        "roomType": "monster"
+      },
+      "set": {
+        "encounter": "CULTISTS_NORMAL",
+        "cards": [
+          "MAYHEM",
+          "DISCOVERY",
+          "JACK_OF_ALL_TRADES"
+        ],
+        "potion": "DISTILLED_CHAOS"
+      }
+    },
+    {
+      "id": "act1-monster-2-fogmog",
+      "when": {
+        "act": 1,
+        "roomType": "monster"
+      },
+      "set": {
+        "encounter": "FOGMOG_NORMAL",
+        "cards": [
+          "ENTROPY",
+          "THE_GAMBIT",
+          "SPLASH"
+        ],
+        "potion": "GAMBLERS_BREW"
+      }
+    },
+    {
+      "id": "act1-monster-3-haunted-ship",
+      "when": {
+        "act": 1,
+        "roomType": "monster"
+      },
+      "set": {
+        "encounter": "HAUNTED_SHIP_NORMAL",
+        "cards": [
+          "JACKPOT",
+          "CALAMITY",
+          "AUTOMATION"
+        ],
+        "potion": "SNECKO_OIL"
+      }
+    },
+    {
+      "id": "act1-unknown-1-chaos-aroma",
+      "when": {
+        "act": 1,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "AROMA_OF_CHAOS"
+      }
+    },
+    {
+      "id": "act1-unknown-2-this-or-that",
+      "when": {
+        "act": 1,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "THIS_OR_THAT"
+      }
+    },
+    {
+      "id": "act1-unknown-3-future-of-potions",
+      "when": {
+        "act": 1,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "THE_FUTURE_OF_POTIONS"
+      }
+    },
+    {
+      "id": "act1-elite-1-bygone-effigy",
+      "when": {
+        "act": 1,
+        "roomType": "elite"
+      },
+      "set": {
+        "encounter": "BYGONE_EFFIGY_ELITE",
+        "cards": [
+          "ANOINTED",
+          "MAYHEM",
+          "CATASTROPHE"
+        ],
+        "relic": "GAMBLING_CHIP",
+        "potion": "ENTROPIC_BREW"
+      }
+    },
+    {
+      "id": "act1-elite-2-phantasmal-gardeners",
+      "when": {
+        "act": 1,
+        "roomType": "elite"
+      },
+      "set": {
+        "encounter": "PHANTASMAL_GARDENERS_ELITE",
+        "cards": [
+          "ENTROPY",
+          "SECRET_TECHNIQUE",
+          "SECRET_WEAPON"
+        ],
+        "relic": "VEXING_PUZZLEBOX",
+        "potion": "TOUCH_OF_INSANITY"
+      }
+    },
+    {
+      "id": "act1-treasure-1-white-star",
+      "when": {
+        "act": 1,
+        "roomType": "treasure"
+      },
+      "set": {
+        "relic": "WHITE_STAR"
+      }
+    },
+    {
+      "id": "act1-shop-1-fate-market",
+      "when": {
+        "act": 1,
+        "roomType": "shop"
+      },
+      "set": {
+        "shop": {
+          "cards": [
+            { "id": "MAYHEM" },
+            { "id": "DISCOVERY" },
+            { "id": "JACKPOT" },
+            { "id": "THE_BOMB" },
+            { "id": "ENTROPY" },
+            { "id": "JACK_OF_ALL_TRADES" },
+            { "id": "THE_GAMBIT" }
+          ],
+          "relics": [
+            { "id": "ORRERY" },
+            { "id": "TOOLBOX" },
+            { "id": "DOLLYS_MIRROR" }
+          ],
+          "potions": [
+            { "id": "DISTILLED_CHAOS" },
+            { "id": "ENTROPIC_BREW" },
+            { "id": "LUCKY_TONIC" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "act1-boss-vantom",
+      "when": {
+        "act": 1,
+        "roomType": "boss"
+      },
+      "set": {
+        "boss": "VANTOM_BOSS",
+        "encounter": "VANTOM_BOSS",
+        "cards": [
+          "ANOINTED",
+          "CALAMITY",
+          "MAYHEM"
+        ],
+        "potion": "DROPLET_OF_PRECOGNITION"
+      }
+    },
+    {
+      "id": "act2-ancient-darv-chaos",
+      "when": {
+        "act": 2,
+        "roomType": "ancient"
+      },
+      "set": {
+        "ancient": "DARV",
+        "ancientSlots": [
+          "SNECKO_EYE",
+          "PANDORAS_BOX",
+          "CALLING_BELL"
+        ]
+      }
+    },
+    {
+      "id": "act2-monster-1-obscura",
+      "when": {
+        "act": 2,
+        "roomType": "monster"
+      },
+      "set": {
+        "encounter": "THE_OBSCURA_NORMAL",
+        "cards": [
+          "MAYHEM",
+          "DISCOVERY",
+          "SPLASH"
+        ],
+        "potion": "SNECKO_OIL"
+      }
+    },
+    {
+      "id": "act2-monster-2-slumbering-party",
+      "when": {
+        "act": 2,
+        "roomType": "monster"
+      },
+      "set": {
+        "encounter": "SLUMBERING_BEETLE_NORMAL",
+        "cards": [
+          "ENTROPY",
+          "JACKPOT",
+          "CATASTROPHE"
+        ],
+        "potion": "BOTTLED_POTENTIAL"
+      }
+    },
+    {
+      "id": "act2-unknown-1-crystal-sphere",
+      "when": {
+        "act": 2,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "CRYSTAL_SPHERE"
+      }
+    },
+    {
+      "id": "act2-unknown-2-colorful-philosophers",
+      "when": {
+        "act": 2,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "COLORFUL_PHILOSOPHERS"
+      }
+    },
+    {
+      "id": "act2-unknown-3-fake-merchant",
+      "when": {
+        "act": 2,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "FAKE_MERCHANT"
+      }
+    },
+    {
+      "id": "act2-elite-1-infested-prisms",
+      "when": {
+        "act": 2,
+        "roomType": "elite"
+      },
+      "set": {
+        "encounter": "INFESTED_PRISMS_ELITE",
+        "cards": [
+          "ANOINTED",
+          "CALAMITY",
+          "THE_GAMBIT"
+        ],
+        "relic": "ORRERY",
+        "potion": "ENTROPIC_BREW"
+      }
+    },
+    {
+      "id": "act2-elite-2-entomancer",
+      "when": {
+        "act": 2,
+        "roomType": "elite"
+      },
+      "set": {
+        "encounter": "ENTOMANCER_ELITE",
+        "cards": [
+          "AUTOMATION",
+          "MAYHEM",
+          "SCRAWL"
+        ],
+        "relic": "POCKETWATCH",
+        "potion": "DISTILLED_CHAOS"
+      }
+    },
+    {
+      "id": "act2-treasure-1-planisphere",
+      "when": {
+        "act": 2,
+        "roomType": "treasure"
+      },
+      "set": {
+        "relic": "PLANISPHERE"
+      }
+    },
+    {
+      "id": "act2-shop-1-anomaly-bazaar",
+      "when": {
+        "act": 2,
+        "roomType": "shop"
+      },
+      "set": {
+        "shop": {
+          "cards": [
+            { "id": "ANOINTED" },
+            { "id": "CALAMITY" },
+            { "id": "ALCHEMIZE" },
+            { "id": "HAND_OF_GREED" },
+            { "id": "AUTOMATION" },
+            { "id": "DISCOVERY" },
+            { "id": "MAYHEM" }
+          ],
+          "relics": [
+            { "id": "MYSTIC_LIGHTER" },
+            { "id": "MERCURY_HOURGLASS" },
+            { "id": "TOOLBOX" }
+          ],
+          "potions": [
+            { "id": "SNECKO_OIL" },
+            { "id": "BOTTLED_POTENTIAL" },
+            { "id": "DUPLICATOR" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "act2-boss-knowledge-demon",
+      "when": {
+        "act": 2,
+        "roomType": "boss"
+      },
+      "set": {
+        "boss": "KNOWLEDGE_DEMON_BOSS",
+        "encounter": "KNOWLEDGE_DEMON_BOSS",
+        "cards": [
+          "ENTROPY",
+          "JACKPOT",
+          "MASTER_OF_STRATEGY"
+        ],
+        "potion": "FAIRY_IN_A_BOTTLE"
+      }
+    },
+    {
+      "id": "act3-ancient-vakuu-takeover",
+      "when": {
+        "act": 3,
+        "roomType": "ancient"
+      },
+      "set": {
+        "ancient": "VAKUU",
+        "ancientSlots": [
+          "WHISPERING_EARRING",
+          "CHOICES_PARADOX",
+          "JEWELED_MASK"
+        ]
+      }
+    },
+    {
+      "id": "act3-monster-1-lost-and-forgotten",
+      "when": {
+        "act": 3,
+        "roomType": "monster"
+      },
+      "set": {
+        "encounter": "THE_LOST_AND_FORGOTTEN_NORMAL",
+        "cards": [
+          "MAYHEM",
+          "ENTROPY",
+          "CALAMITY"
+        ],
+        "potion": "DISTILLED_CHAOS"
+      }
+    },
+    {
+      "id": "act3-monster-2-owl-magistrate",
+      "when": {
+        "act": 3,
+        "roomType": "monster"
+      },
+      "set": {
+        "encounter": "OWL_MAGISTRATE_NORMAL",
+        "cards": [
+          "ANOINTED",
+          "THE_GAMBIT",
+          "JACKPOT"
+        ],
+        "potion": "ENTROPIC_BREW"
+      }
+    },
+    {
+      "id": "act3-unknown-1-reflections",
+      "when": {
+        "act": 3,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "REFLECTIONS"
+      }
+    },
+    {
+      "id": "act3-unknown-2-trial",
+      "when": {
+        "act": 3,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "TRIAL"
+      }
+    },
+    {
+      "id": "act3-unknown-3-relic-trader",
+      "when": {
+        "act": 3,
+        "roomType": "unknown"
+      },
+      "set": {
+        "unknownOutcome": "event",
+        "event": "RELIC_TRADER"
+      }
+    },
+    {
+      "id": "act3-elite-1-soul-nexus",
+      "when": {
+        "act": 3,
+        "roomType": "elite"
+      },
+      "set": {
+        "encounter": "SOUL_NEXUS_ELITE",
+        "cards": [
+          "CALAMITY",
+          "AUTOMATION",
+          "THE_BOMB"
+        ],
+        "relic": "TINY_MAILBOX",
+        "potion": "LUCKY_TONIC"
+      }
+    },
+    {
+      "id": "act3-treasure-1-dollys-mirror",
+      "when": {
+        "act": 3,
+        "roomType": "treasure"
+      },
+      "set": {
+        "relic": "DOLLYS_MIRROR"
+      }
+    },
+    {
+      "id": "act3-shop-1-oracle-stall",
+      "when": {
+        "act": 3,
+        "roomType": "shop"
+      },
+      "set": {
+        "shop": {
+          "cards": [
+            { "id": "MAYHEM" },
+            { "id": "ENTROPY" },
+            { "id": "CALAMITY" },
+            { "id": "ANOINTED" },
+            { "id": "SCRAWL" },
+            { "id": "THE_GAMBIT" },
+            { "id": "JACKPOT" }
+          ],
+          "relics": [
+            { "id": "GAMBLING_CHIP" },
+            { "id": "WHITE_STAR" },
+            { "id": "ORRERY" }
+          ],
+          "potions": [
+            { "id": "DISTILLED_CHAOS" },
+            { "id": "ENTROPIC_BREW" },
+            { "id": "FAIRY_IN_A_BOTTLE" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "act3-boss-aeonglass",
+      "when": {
+        "act": 3,
+        "roomType": "boss"
+      },
+      "set": {
+        "boss": "AEONGLASS_BOSS",
+        "encounter": "AEONGLASS_BOSS",
+        "secondBoss": "TEST_SUBJECT_BOSS"
+      }
+    }
+  ]
+}

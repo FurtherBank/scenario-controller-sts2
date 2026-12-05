@@ -41,6 +41,8 @@ def test_randomization_runtime_and_schema_contract():
         "DollRoomSetEventStatePatch",
         "TinkerTimeChooseCardTypePatch",
         "TinkerTimeChooseRiderEffectPatch",
+        "CardFactoryTransformDefaultPatch",
+        "CardFactoryTransformWithOptionsPatch",
     ):
         assert marker in HOOKS, f"Missing patch {marker}"
 
@@ -51,6 +53,14 @@ def test_randomization_runtime_and_schema_contract():
     assert root_schema == skill_schema, "Root schema and skill schema must match"
     assert "relicRandomization" in root_schema["properties"]
     assert "relicRandomization" in root_schema["$defs"]["set"]["properties"]
+    assert "transformQueues" in root_schema["properties"]
+    assert set(root_schema["$defs"]["transformQueues"]["properties"].keys()) == {
+        "includeCombat",
+        "character",
+        "colorless",
+        "curse",
+        "status",
+    }
     assert "tinkerTimeCardTypes" in root_schema["$defs"]["eventRandomization"]["properties"]
     assert set(root_schema["$defs"]["eventRandomization"]["properties"]["dolls"]["items"]["enum"]) == {
         "DAUGHTER_OF_THE_WIND",

@@ -36,20 +36,43 @@
       color: var(--text);
       font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Source Sans 3", sans-serif;
     }
-    header {
-      display: flex;
-      justify-content: space-between;
+    header.topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: 16px;
       padding: 10px 18px;
       background: var(--surface);
       border-bottom: 1px solid var(--line);
-      flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.02em; }
-    .brand span { color: var(--muted); font-size: 12px; }
-    .run-bar { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.02em; white-space: nowrap; }
+    .brand span { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; justify-self: end; flex-wrap: wrap; }
+    @media (max-width: 1120px) {
+      header.topbar {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .brand span { display: none; }
+    }
+    .seed-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: 8px;
+      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .seed-panel .field { min-width: 0; }
+    .seed-panel input {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
     .field { display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
     input, select, button {
       font: inherit;
@@ -441,26 +464,27 @@
     .empty { color: var(--muted); padding: 14px 4px; font-size: 13px; }
     .workspace-tabs {
       display: flex;
-      gap: 8px;
-      padding: 4px;
-      background: var(--surface);
+      gap: 6px;
+      padding: 3px;
+      background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      margin-bottom: 12px;
+      justify-self: center;
     }
     .workspace-tab {
-      flex: 1;
+      flex: 0 0 auto;
       display: inline-flex;
       justify-content: center;
       align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
+      gap: 6px;
+      padding: 6px 14px;
       background: transparent;
       border: 1px solid transparent;
       border-radius: 7px;
       color: var(--muted);
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .workspace-tab.active {
       background: var(--accent-soft);
@@ -683,23 +707,39 @@
   </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div class="brand">
       <h1>杀戮尖塔 2 · 剧本编排台</h1>
       <span>先定节点类型，再按尖塔房间结构覆写内容</span>
     </div>
-    <form id="seedForm" class="run-bar">
-      <label class="field">本局种子<input id="seed" value="EXAMPLE" required></label>
-      <label class="field">进阶等级<input id="ascension" type="number" min="0" max="10" value="10" style="width:76px"></label>
-      <button type="submit" class="primary">生成地图</button>
+    <nav class="workspace-tabs" id="workspaceTabs" aria-label="编辑视图切换">
+      <button type="button" class="workspace-tab active" data-tab="node">
+        🗺️ 地图节点编排
+      </button>
+      <button type="button" class="workspace-tab" data-tab="randomization">
+        🎲 事件与遗物随机配置
+        <span class="count" id="randTotalBadge" hidden>0</span>
+      </button>
+    </nav>
+    <div class="topbar-actions">
       <button type="button" id="importButton">导入剧本</button>
       <input id="importInput" type="file" accept="application/json,.json" hidden>
-      <button type="button" id="download">导出 active.json</button>
-    </form>
+      <button type="button" id="download" class="primary">导出 active.json</button>
+    </div>
   </header>
 
   <main>
     <aside id="mapPane" class="pane">
+      <form id="seedForm" class="seed-panel">
+        <label class="field">
+          <span>本局种子</span>
+          <input id="seed" value="EXAMPLE" required autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>进阶等级</span>
+          <input id="ascension" type="number" min="0" max="10" value="10">
+        </label>
+      </form>
       <div class="pane-title">
         <span>尖塔攀登图</span>
         <span id="mapMeta">未生成</span>
@@ -714,24 +754,13 @@
     </aside>
 
     <section id="editorPane" class="pane">
-      <nav class="workspace-tabs" id="workspaceTabs" aria-label="编辑视图切换">
-        <button type="button" class="workspace-tab active" data-tab="node">
-          🗺️ 地图节点编排
-        </button>
-        <button type="button" class="workspace-tab" data-tab="randomization">
-          🎲 事件与遗物随机配置
-          <span class="count" id="randTotalBadge" hidden>0</span>
-        </button>
-      </nav>
-
       <div id="nodeEditorView">
         <div class="breadcrumb-bar">
           <div class="crumbs">
             <div class="path" id="crumbPath">等待生成地图</div>
-            <h2 id="crumbTitle">请在顶部输入种子并生成地图</h2>
+            <h2 id="crumbTitle">正在生成默认地图…</h2>
           </div>
           <div class="actions">
-            <button id="saveNode" class="primary" disabled>写入本格剧本</button>
             <button id="clearNode" class="danger" disabled>恢复种子默认</button>
           </div>
         </div>
@@ -748,7 +777,7 @@
           <section class="layer" style="margin-top:14px">
             <div class="layer-head">
               <div class="title"><span class="layer-step">2</span>节点内容覆写</div>
-              <div class="hint" id="contentHint">未覆写的部分继续沿用种子原版生成</div>
+              <div class="hint" id="contentHint">修改任意选项即自动写入剧本，未覆写的部分继续沿用种子原版生成</div>
             </div>
             <div id="unknownSubtypeHost"></div>
             <div class="summary-strip" id="summaryStrip"></div>
@@ -779,6 +808,9 @@
             </button>
             <button type="button" class="part-tab" data-subtab="relics">
               🏺 特殊遗物随机配置 <span class="count" id="randRelicsBadge" hidden>0</span>
+            </button>
+            <button type="button" class="part-tab" data-subtab="transforms">
+              🃏 卡牌变化队列 <span class="count" id="randTransformsBadge" hidden>0</span>
             </button>
           </div>
           <div id="randSubPanel" class="part-panel"></div>
@@ -903,6 +935,9 @@
       selected: null,
       steps: [],
       relicRandomization: {},
+      transformQueues: { includeCombat: false, character: [], colorless: [], curse: [], status: [] },
+      transformExpandedQueues: { character: true, colorless: false, curse: false, status: false },
+      transformPoolFilterAll: { character: false, colorless: false, curse: false, status: false },
       activePart: null,
       cardSlotFocus: 0,
       shopFocus: { bucket: "cards", index: 0 },
@@ -912,6 +947,8 @@
       encounterThemeFilter: null,
       ancientActFilter: null,
       draft: null,
+      loadedSeed: null,
+      loadedAscension: null,
       workspaceTab: "node",
       randSubTab: "events",
       randSelectedStepId: null,
@@ -1049,11 +1086,27 @@
       };
     }
 
+    const seedInputEl = document.querySelector("#seed");
+    const ascensionInputEl = document.querySelector("#ascension");
     document.querySelector("#seedForm").addEventListener("submit", async event => {
       event.preventDefault();
-      await loadMap();
+      await maybeReloadMap();
     });
-    document.querySelector("#saveNode").addEventListener("click", saveNode);
+    seedInputEl.addEventListener("blur", () => { void maybeReloadMap(); });
+    seedInputEl.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        void maybeReloadMap();
+      }
+    });
+    ascensionInputEl.addEventListener("blur", () => { void maybeReloadMap(); });
+    ascensionInputEl.addEventListener("change", () => { void maybeReloadMap(); });
+    ascensionInputEl.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        void maybeReloadMap();
+      }
+    });
     document.querySelector("#clearNode").addEventListener("click", clearNode);
     document.querySelector("#importButton").addEventListener("click", () => document.querySelector("#importInput").click());
     document.querySelector("#importInput").addEventListener("change", importScenarioFile);
@@ -1073,20 +1126,52 @@
     async function loadCatalog() {
       const response = await fetch("/api/catalog");
       state.catalog = await response.json();
-      renderAll();
+      await loadMap();
+    }
+
+    function normalizeAscension(raw) {
+      const parsed = Number.parseInt(String(raw ?? "").trim(), 10);
+      if (Number.isNaN(parsed)) return state.loadedAscension ?? 10;
+      return Math.min(10, Math.max(0, parsed));
+    }
+
+    async function maybeReloadMap() {
+      const seed = seedInputEl.value.trim();
+      if (!seed) {
+        if (state.loadedSeed) seedInputEl.value = state.loadedSeed;
+        return;
+      }
+      const ascension = normalizeAscension(ascensionInputEl.value);
+      ascensionInputEl.value = String(ascension);
+      if (state.map && seed === state.loadedSeed && ascension === state.loadedAscension) {
+        return;
+      }
+      await loadMap();
     }
 
     async function loadMap() {
-      const seed = document.querySelector("#seed").value.trim();
-      const ascension = document.querySelector("#ascension").value;
-      const response = await fetch(`/api/map?seed=${encodeURIComponent(seed)}&ascension=${ascension}`);
-      if (!response.ok) throw new Error(await response.text());
-      state.map = await response.json();
-      state.act = 0;
-      state.selected = null;
-      state.draft = null;
-      state.activePart = null;
-      renderAll();
+      const seed = seedInputEl.value.trim();
+      if (!seed) return;
+      const ascension = normalizeAscension(ascensionInputEl.value);
+      ascensionInputEl.value = String(ascension);
+      const prevSeed = state.loadedSeed;
+      const prevAsc = state.loadedAscension;
+      state.loadedSeed = seed;
+      state.loadedAscension = ascension;
+      try {
+        const response = await fetch(`/api/map?seed=${encodeURIComponent(seed)}&ascension=${ascension}`);
+        if (!response.ok) throw new Error(await response.text());
+        state.map = await response.json();
+        state.act = 0;
+        state.selected = null;
+        state.draft = null;
+        state.activePart = null;
+        renderAll();
+      } catch (error) {
+        state.loadedSeed = prevSeed;
+        state.loadedAscension = prevAsc;
+        throw error;
+      }
     }
 
     async function importScenarioFile(event) {
@@ -1097,11 +1182,21 @@
         const scenario = JSON.parse(await file.text());
         validateImportedScenario(scenario);
         const seedMatch = typeof scenario.id === "string" ? scenario.id.match(/^seed-(.+)$/) : null;
-        const currentSeed = document.querySelector("#seed").value.trim();
-        if (seedMatch && seedMatch[1] && seedMatch[1] !== currentSeed) {
-          document.querySelector("#seed").value = seedMatch[1];
+        const importedSeed = (typeof scenario.seed === "string" && scenario.seed.trim())
+          ? scenario.seed.trim()
+          : (seedMatch && seedMatch[1] && seedMatch[1] !== "draft" ? seedMatch[1] : null);
+        const currentSeed = seedInputEl.value.trim();
+        const currentAsc = normalizeAscension(ascensionInputEl.value);
+        let needReload = !state.map;
+        if (importedSeed && importedSeed !== currentSeed) {
+          seedInputEl.value = importedSeed;
+          needReload = true;
         }
-        if (!state.map || (seedMatch && seedMatch[1] && seedMatch[1] !== currentSeed)) {
+        if (typeof scenario.ascension === "number" && Number.isInteger(scenario.ascension) && scenario.ascension >= 0 && scenario.ascension <= 10) {
+          ascensionInputEl.value = String(scenario.ascension);
+          if (scenario.ascension !== currentAsc) needReload = true;
+        }
+        if (needReload) {
           await loadMap();
         }
         state.steps = scenario.steps.map(step => ({
@@ -1111,6 +1206,7 @@
           ...(step.branches ? { branches: step.branches } : {}),
         }));
         state.relicRandomization = serializeRelicRandomizationMap(scenario.relicRandomization) || {};
+        state.transformQueues = hydrateTransformQueues(scenario.transformQueues);
         hydrateRandomizationSelection();
         state.selected = null;
         state.draft = null;
@@ -1118,7 +1214,11 @@
         renderAll();
         const unmatched = state.map && state.steps.some(step => step.when.act && !state.map.acts.some(act => act.act === step.when.act));
         const relicCount = Object.keys(state.relicRandomization).length;
-        const suffix = relicCount ? `与 ${relicCount} 件特殊遗物随机配置` : "";
+        const transformCount = countConfiguredTransformQueues(state.transformQueues);
+        const extraParts = [];
+        if (relicCount) extraParts.push(`${relicCount} 件特殊遗物随机配置`);
+        if (transformCount) extraParts.push(`${transformCount} 条卡牌变化队列`);
+        const suffix = extraParts.length ? `与 ${extraParts.join("、")}` : "";
         window.alert(unmatched ? `剧本已导入（含 ${state.steps.length} 个步骤${suffix}），但部分步骤的幕次不在当前地图中。` : `已导入 ${state.steps.length} 个剧本步骤${suffix}。`);
       } catch (error) {
         window.alert(`导入失败：${error.message}`);
@@ -1138,6 +1238,9 @@
         for (const [relicId, cfg] of Object.entries(document.relicRandomization)) {
           validateRelicRandomizationObject(cfg, `relicRandomization.${relicId}`);
         }
+      }
+      if (document.transformQueues !== undefined) {
+        validateTransformQueuesObject(document.transformQueues, "transformQueues");
       }
       const ids = new Set();
       for (const [index, step] of document.steps.entries()) {
@@ -1393,24 +1496,21 @@
       const node = state.selected;
       const draft = state.draft;
       const workspace = document.querySelector("#workspace");
-      const saveBtn = document.querySelector("#saveNode");
       const clearBtn = document.querySelector("#clearNode");
       const crumbPath = document.querySelector("#crumbPath");
       const crumbTitle = document.querySelector("#crumbTitle");
 
       if (!act) {
         workspace.hidden = true;
-        saveBtn.disabled = true;
         clearBtn.disabled = true;
         crumbPath.textContent = "等待生成地图";
-        crumbTitle.textContent = "请在顶部输入种子并生成地图";
+        crumbTitle.textContent = "请在左侧输入种子以自动生成地图";
         return;
       }
 
       const themeTitle = ACT_THEMES[act.id]?.title || `第 ${act.act} 幕 · ${act.id}`;
       if (!node || !draft) {
         workspace.hidden = true;
-        saveBtn.disabled = true;
         clearBtn.disabled = true;
         crumbPath.textContent = `${themeTitle} · 种子首领 ${displayName("encounters", act.boss)}${act.secondBoss ? " / " + displayName("encounters", act.secondBoss) : ""} · 种子先古 ${displayName("events", act.ancient)}`;
         crumbTitle.textContent = "请在左侧攀登图中选择一个节点开始编排";
@@ -1418,7 +1518,6 @@
       }
 
       workspace.hidden = false;
-      saveBtn.disabled = false;
       clearBtn.disabled = !stepFor(node, act.act);
 
       const originMeta = NODE_TYPE_MAP[node.roomType];
@@ -1491,8 +1590,7 @@
           if (item.id !== "elite" && item.id !== "treasure" && item.id !== "unknown") draft.relic = null;
           const parts = partsForDraft(draft, act.act);
           state.activePart = parts[0]?.id || null;
-          renderMap();
-          renderEditor();
+          syncDraftToSteps();
         };
         strip.append(pill);
       }
@@ -1519,7 +1617,7 @@
           draft.unknownOutcome = item.id;
           const parts = partsForDraft(draft, act.act);
           state.activePart = parts[0]?.id || null;
-          renderEditor();
+          syncDraftToSteps();
         };
         bar.append(btn);
       }
@@ -1689,8 +1787,7 @@
         onFilterChange: ({ pool }) => { state.encounterThemeFilter = pool; },
         onChange: value => {
           draft.encounter = value;
-          renderSummaryStrip(state.selected, draft, act);
-          renderPartTabsAndPanel(state.selected, draft, act);
+          syncDraftToSteps();
         },
       }));
     }
@@ -1717,9 +1814,7 @@
         onFilterChange: ({ pool }) => { state.encounterThemeFilter = pool; },
         onChange: value => {
           draft.boss = value || act.boss;
-          renderMap();
-          renderSummaryStrip(state.selected, draft, act);
-          renderPartTabsAndPanel(state.selected, draft, act);
+          syncDraftToSteps();
         },
       }));
 
@@ -1738,9 +1833,7 @@
           defaultPool: act.id,
           onChange: value => {
             draft.secondBoss = value || act.secondBoss;
-            renderMap();
-            renderSummaryStrip(state.selected, draft, act);
-            renderPartTabsAndPanel(state.selected, draft, act);
+            syncDraftToSteps();
           },
         }));
       }
@@ -1807,8 +1900,7 @@
       clearBtn.disabled = !currentCardId;
       clearBtn.onclick = () => {
         draft.cards[focusIndex] = null;
-        renderSummaryStrip(state.selected, draft, currentAct());
-        renderPartTabsAndPanel(state.selected, draft, currentAct());
+        syncDraftToSteps();
       };
       bar.append(focusLabel, clearBtn);
       panel.append(bar);
@@ -1823,8 +1915,7 @@
         defaultRarity: rareOnlyDefault ? "rare" : "",
         onChange: value => {
           draft.cards[focusIndex] = value || null;
-          renderSummaryStrip(state.selected, draft, currentAct());
-          renderPartTabsAndPanel(state.selected, draft, currentAct());
+          syncDraftToSteps();
         },
       }));
     }
@@ -1846,8 +1937,7 @@
         btn.onclick = () => {
           draft.potionMode = m.id;
           if (m.id !== "custom") draft.potion = null;
-          renderSummaryStrip(state.selected, draft, currentAct());
-          renderPartTabsAndPanel(state.selected, draft, currentAct());
+          syncDraftToSteps();
         };
         bar.append(btn);
       }
@@ -1863,8 +1953,7 @@
           multiple: false,
           onChange: value => {
             draft.potion = value;
-            renderSummaryStrip(state.selected, draft, currentAct());
-            renderPartTabsAndPanel(state.selected, draft, currentAct());
+            syncDraftToSteps();
           },
         }));
       }
@@ -1882,8 +1971,7 @@
         defaultRarity: "standard",
         onChange: value => {
           draft.relic = value;
-          renderSummaryStrip(state.selected, draft, currentAct());
-          renderPartTabsAndPanel(state.selected, draft, currentAct());
+          syncDraftToSteps();
         },
       }));
     }
@@ -1913,7 +2001,7 @@
         goBtn.type = "button";
         goBtn.textContent = "前往事件随机配置 →";
         goBtn.onclick = () => {
-          saveNode();
+          syncDraftToSteps();
           const sid = stepId(act.act, state.selected);
           state.randSelectedStepId = sid;
           state.randSubTab = "events";
@@ -2025,8 +2113,7 @@
         btn.append(block);
         btn.onclick = () => {
           draft.event = draft.event === item.id ? null : item.id;
-          renderSummaryStrip(state.selected, draft, act);
-          renderPartTabsAndPanel(state.selected, draft, act);
+          syncDraftToSteps();
         };
         grid.append(btn);
       }
@@ -2146,7 +2233,7 @@
       checkbox.onchange = () => {
         if (!chosen) return;
         chosen.price = checkbox.checked ? (refInfo?.base ?? focus.fallbackPrice) : null;
-        renderPartTabsAndPanel(state.selected, draft, currentAct());
+        syncDraftToSteps();
       };
       checkWrap.append(checkbox, document.createTextNode("指定价格"));
 
@@ -2159,7 +2246,7 @@
       priceInput.onchange = () => {
         if (chosen && customPriceEnabled) {
           chosen.price = Math.max(0, Number(priceInput.value) || 0);
-          renderPartTabsAndPanel(state.selected, draft, currentAct());
+          syncDraftToSteps();
         }
       };
 
@@ -2170,8 +2257,7 @@
       clearSlot.disabled = !chosen;
       clearSlot.onclick = () => {
         draft.shop[focus.bucket][focus.index] = null;
-        renderSummaryStrip(state.selected, draft, currentAct());
-        renderPartTabsAndPanel(state.selected, draft, currentAct());
+        syncDraftToSteps();
       };
 
       priceBar.append(label, checkWrap, priceInput, clearSlot);
@@ -2227,8 +2313,7 @@
               price: keepCustom ? (nextRef?.base ?? chosen.price) : null,
             };
           }
-          renderSummaryStrip(state.selected, draft, currentAct());
-          renderPartTabsAndPanel(state.selected, draft, currentAct());
+          syncDraftToSteps();
         },
       }));
     }
@@ -2280,9 +2365,7 @@
         btn.onclick = () => {
           draft.ancient = item.id;
           draft.ancientSlots = [null, null, null];
-          renderMap();
-          renderSummaryStrip(state.selected, draft, act);
-          renderPartTabsAndPanel(state.selected, draft, act);
+          syncDraftToSteps();
         };
         grid.append(btn);
       }
@@ -2293,7 +2376,8 @@
         const titleRow = document.createElement("div");
         titleRow.className = "slot-title-row";
         const sh = document.createElement("h4");
-        sh.textContent = `${offer.label} · 祝福槽位 ${index + 1}`;
+        const slotDesc = offer.slotLabels?.[index];
+        sh.textContent = slotDesc ? `${offer.label} · 祝福槽位 ${index + 1}（${slotDesc}）` : `${offer.label} · 祝福槽位 ${index + 1}`;
         titleRow.append(sh);
         const slotted = draft.ancientSlots[index];
         if (slotted && SPECIAL_RELIC_MAP[slotted.toUpperCase()]) {
@@ -2312,7 +2396,7 @@
         }
         panel.append(titleRow);
         panel.append(buildPicker({
-          title: `${offer.label} 槽位 ${index + 1}`,
+          title: slotDesc ? `${offer.label} 槽位 ${index + 1}（${slotDesc}）` : `${offer.label} 槽位 ${index + 1}`,
           items: ancientRelicSource(slotKey),
           nameKey: "relics",
           imageKey: "relics",
@@ -2320,8 +2404,7 @@
           multiple: false,
           onChange: value => {
             draft.ancientSlots[index] = value;
-            renderSummaryStrip(state.selected, draft, act);
-            renderPartTabsAndPanel(state.selected, draft, act);
+            syncDraftToSteps();
           },
         }));
       });
@@ -2334,13 +2417,15 @@
       imageKey,
       selected,
       multiple,
+      allowDuplicates = false,
       defaultPool = "",
       defaultType = "",
       defaultRarity = "",
       onFilterChange,
       onChange,
     }) {
-      const selectedValues = new Set(Array.isArray(selected) ? selected : selected ? [selected] : []);
+      const selectedList = Array.isArray(selected) ? [...selected] : selected ? [selected] : [];
+      const selectedValues = new Set(selectedList.filter(Boolean));
       const wrap = document.createElement("div");
       wrap.className = "picker";
       const filters = document.createElement("div");
@@ -2420,12 +2505,19 @@
               const wasSelected = selectedValues.has(item.id);
               selectedValues.clear();
               if (!wasSelected) selectedValues.add(item.id);
+              const values = [...selectedValues];
+              onChange(values[0] || null);
+              return;
+            }
+            if (allowDuplicates) {
+              onChange([...selectedList, item.id]);
+              return;
             } else {
               if (selectedValues.has(item.id)) selectedValues.delete(item.id);
               else selectedValues.add(item.id);
             }
             const values = [...selectedValues];
-            onChange(multiple ? values : (values[0] || null));
+            onChange(values);
           };
           grid.append(btn);
         }
@@ -2511,7 +2603,7 @@
       };
     }
 
-    function saveNode() {
+    function syncDraftToSteps() {
       const act = currentAct();
       const node = state.selected;
       const draft = state.draft;
@@ -2621,22 +2713,53 @@
 
     function ancientOffer(id) {
       const offers = {
-        NEOW: ["neow", "neow", "neow"],
-        DARV: ["darv", "darv", "darv"],
-        VAKUU: ["vakuu-1", "vakuu-2", "vakuu-3"],
-        TEZCATARA: ["tezcatara-1", "tezcatara-2", "tezcatara-3"],
-        PAEL: ["pael-1", "pael-2", "pael-3"],
-        OROBAS: ["orobas-1", "orobas-2", "orobas-3"],
-        TANX: ["tanx", "tanx", "tanx"],
-        NONUPEIPE: ["nonupeipe", "nonupeipe", "nonupeipe"],
+        NEOW: {
+          slots: ["neow-positive", "neow-positive", "neow-curse"],
+          slotLabels: ["正面祝福池", "正面祝福池", "负面/高风险祝福池"],
+        },
+        DARV: {
+          slots: ["darv-common", "darv-common", "darv-3"],
+          slotLabels: ["通用遗物池", "通用遗物池", "通用池 / 尘封魔典"],
+        },
+        VAKUU: {
+          slots: ["vakuu-1", "vakuu-2", "vakuu-3"],
+          slotLabels: ["栏位 1 池", "栏位 2 池", "栏位 3 池"],
+        },
+        TEZCATARA: {
+          slots: ["tezcatara-1", "tezcatara-2", "tezcatara-3"],
+          slotLabels: ["栏位 1 池", "栏位 2 池", "栏位 3 池"],
+        },
+        PAEL: {
+          slots: ["pael-1", "pael-2", "pael-3"],
+          slotLabels: ["栏位 1 池", "栏位 2 池", "栏位 3 池"],
+        },
+        OROBAS: {
+          slots: ["orobas-1", "orobas-2", "orobas-3"],
+          slotLabels: ["栏位 1 池", "栏位 2 池", "初始升级池"],
+        },
+        TANX: {
+          slots: ["tanx", "tanx", "tanx"],
+          slotLabels: ["共享祝福池", "共享祝福池", "共享祝福池"],
+        },
+        NONUPEIPE: {
+          slots: ["nonupeipe", "nonupeipe", "nonupeipe"],
+          slotLabels: ["共享祝福池", "共享祝福池", "共享祝福池"],
+        },
       };
-      return { label: displayName("events", id || ""), slots: offers[id] || ["relics", "relics", "relics"] };
+      const entry = offers[id];
+      return {
+        label: displayName("events", id || ""),
+        slots: entry ? entry.slots : ["relics", "relics", "relics"],
+        slotLabels: entry ? entry.slotLabels : null,
+      };
     }
 
     function ancientRelicSource(slotKey) {
       const relicSets = {
-        neow: ["CURSED_PEARL","DOWSING_ROD","HEFTY_TABLET","LARGE_CAPSULE","LEAFY_POULTICE","NEOWS_BONES","NEOWS_SACRIFICE","PRECARIOUS_SHEARS","SILKEN_TRESS","SILVER_CRUCIBLE","ARCANE_SCROLL","BOOMING_CONCH","FISHING_ROD","GOLDEN_PEARL","KALEIDOSCOPE","LEAD_PAPERWEIGHT","LOST_COFFER","MASSIVE_SCROLL","NEOWS_TORMENT","NEW_LEAF","PHIAL_HOLSTER","PRECISE_SCISSORS","SCROLL_BOXES","WINGED_BOOTS","LAVA_ROCK","NEOWS_TALISMAN","NUTRITIOUS_OYSTER","POMANDER","SMALL_CAPSULE","STONE_HUMIDIFIER"],
-        darv: ["ASTROLABE","BLACK_STAR","CALLING_BELL","EMPTY_CAGE","PANDORAS_BOX","RUNIC_PYRAMID","SNECKO_EYE","ECTOPLASM","SOZU","PHILOSOPHERS_STONE","VELVET_CHOKER","DUSTY_TOME"],
+        "neow-positive": ["ARCANE_SCROLL","BOOMING_CONCH","FISHING_ROD","GOLDEN_PEARL","KALEIDOSCOPE","LEAD_PAPERWEIGHT","LOST_COFFER","MASSIVE_SCROLL","NEOWS_TORMENT","NEW_LEAF","PHIAL_HOLSTER","PRECISE_SCISSORS","SCROLL_BOXES","WINGED_BOOTS","LAVA_ROCK","SMALL_CAPSULE","NUTRITIOUS_OYSTER","STONE_HUMIDIFIER","NEOWS_TALISMAN","POMANDER"],
+        "neow-curse": ["CURSED_PEARL","DOWSING_ROD","HEFTY_TABLET","LARGE_CAPSULE","LEAFY_POULTICE","NEOWS_BONES","NEOWS_SACRIFICE","PRECARIOUS_SHEARS","SILKEN_TRESS","SILVER_CRUCIBLE"],
+        "darv-common": ["ASTROLABE","BLACK_STAR","CALLING_BELL","EMPTY_CAGE","PANDORAS_BOX","RUNIC_PYRAMID","SNECKO_EYE","ECTOPLASM","SOZU","PHILOSOPHERS_STONE","VELVET_CHOKER"],
+        "darv-3": ["ASTROLABE","BLACK_STAR","CALLING_BELL","EMPTY_CAGE","PANDORAS_BOX","RUNIC_PYRAMID","SNECKO_EYE","ECTOPLASM","SOZU","PHILOSOPHERS_STONE","VELVET_CHOKER","DUSTY_TOME"],
         "vakuu-1": ["BLOOD_SOAKED_ROSE","WHISPERING_EARRING","FIDDLE"],
         "vakuu-2": ["PRESERVED_FOG","SERE_TALON","DISTINGUISHED_CAPE"],
         "vakuu-3": ["CHOICES_PARADOX","MUSIC_BOX","LORDS_PARASOL","JEWELED_MASK"],
@@ -2684,12 +2807,18 @@
         schemaVersion: 1,
         id: `seed-${state.map?.seed || "draft"}`,
         gameVersion: "0.114.0",
+        ...(state.map?.seed ? { seed: state.map.seed } : {}),
+        ...(typeof state.map?.ascension === "number" ? { ascension: state.map.ascension } : {}),
         policy: { unmatched: "vanilla", conflict: "error", strictIds: true },
         steps: cleanSteps,
       };
       const cleanRelicRand = serializeRelicRandomizationMap(state.relicRandomization);
       if (cleanRelicRand) {
         doc.relicRandomization = cleanRelicRand;
+      }
+      const cleanTransformQueues = serializeTransformQueues(state.transformQueues);
+      if (cleanTransformQueues) {
+        doc.transformQueues = cleanTransformQueues;
       }
       return doc;
     }
@@ -2698,8 +2827,12 @@
       const doc = scenarioDocument();
       document.querySelector("#scenario").value = JSON.stringify(doc, null, 2);
       const relicCount = doc.relicRandomization ? Object.keys(doc.relicRandomization).length : 0;
-      document.querySelector("#stepCount").textContent = relicCount
-        ? `${doc.steps.length} 个步骤 · ${relicCount} 件特殊遗物`
+      const transformCount = countConfiguredTransformQueues(doc.transformQueues);
+      const summaryParts = [`${doc.steps.length} 个步骤`];
+      if (relicCount) summaryParts.push(`${relicCount} 件特殊遗物`);
+      if (transformCount) summaryParts.push(`${transformCount} 条变牌队列`);
+      document.querySelector("#stepCount").textContent = (relicCount || transformCount)
+        ? summaryParts.join(" · ")
         : `${doc.steps.length} 个已编排节点`;
       const list = document.querySelector("#stepsList");
       list.replaceChildren();
@@ -2878,6 +3011,111 @@
       }
     }
 
+    const TRANSFORM_QUEUE_DEFS = [
+      {
+        key: "character",
+        icon: "⚔️",
+        title: "角色牌变化队列 (character)",
+        desc: "覆盖打击/防御及各职业牌（潘多拉魔盒、星盘、事件变职业牌）。",
+        pools: new Set(["ironclad", "silent", "defect", "necrobinder", "regent"]),
+      },
+      {
+        key: "colorless",
+        icon: "✨",
+        title: "无色 / 事件 / 特殊牌变化队列 (colorless)",
+        desc: "覆盖无色牌以及 Event / Ancient / Token / Quest 牌（原版统一映射至无色池）。",
+        pools: new Set(["colorless"]),
+      },
+      {
+        key: "curse",
+        icon: "💀",
+        title: "诅咒牌变化队列 (curse)",
+        desc: "覆盖可移除的诅咒牌。",
+        pools: new Set(["curse"]),
+      },
+      {
+        key: "status",
+        icon: "⚡",
+        title: "状态牌变化队列 (status)",
+        desc: "覆盖状态牌（主要在开启「包含战斗内变牌」后的战斗内生效）。",
+        pools: new Set(["status"]),
+      },
+    ];
+
+    function emptyTransformQueues() {
+      return { includeCombat: false, character: [], colorless: [], curse: [], status: [] };
+    }
+
+    function hydrateTransformQueues(raw) {
+      const out = emptyTransformQueues();
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+      out.includeCombat = Boolean(raw.includeCombat);
+      for (const def of TRANSFORM_QUEUE_DEFS) {
+        if (Array.isArray(raw[def.key])) {
+          out[def.key] = raw[def.key]
+            .map(item => (item === null ? null : String(item || "").trim().toUpperCase()))
+            .filter(item => item === null || item.length > 0)
+            .slice(0, 50);
+        }
+      }
+      return out;
+    }
+
+    function serializeTransformQueues(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+      const out = {};
+      if (raw.includeCombat === true) {
+        out.includeCombat = true;
+      }
+      let hasQueue = false;
+      for (const def of TRANSFORM_QUEUE_DEFS) {
+        if (!Array.isArray(raw[def.key])) continue;
+        const cleaned = raw[def.key]
+          .map(item => (item === null ? null : String(item || "").trim().toUpperCase()))
+          .filter(item => item === null || item.length > 0)
+          .slice(0, 50);
+        if (cleaned.length) {
+          out[def.key] = cleaned;
+          hasQueue = true;
+        }
+      }
+      if (!hasQueue && !out.includeCombat) return null;
+      return out;
+    }
+
+    function validateTransformQueuesObject(raw, path) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        throw new Error(`${path} 必须是对象`);
+      }
+      const allowed = new Set(["includeCombat", ...TRANSFORM_QUEUE_DEFS.map(d => d.key)]);
+      for (const [key, val] of Object.entries(raw)) {
+        if (!allowed.has(key)) throw new Error(`${path}.${key} 是未定义字段`);
+        if (key === "includeCombat") {
+          if (typeof val !== "boolean") throw new Error(`${path}.includeCombat 必须是布尔值`);
+          continue;
+        }
+        if (!Array.isArray(val) || val.length === 0 || val.length > 50) {
+          throw new Error(`${path}.${key} 必须是长度 1~50 的数组`);
+        }
+        for (const [i, item] of val.entries()) {
+          if (item !== null && (typeof item !== "string" || !item.trim())) {
+            throw new Error(`${path}.${key}[${i}] 必须是 null 或非空卡牌 ID`);
+          }
+        }
+      }
+      const hasQueue = TRANSFORM_QUEUE_DEFS.some(d => Array.isArray(raw[d.key]) && raw[d.key].length > 0);
+      if (!hasQueue && raw.includeCombat !== true) {
+        throw new Error(`${path} 至少需要配置一个非空变化队列，或启用 includeCombat`);
+      }
+    }
+
+    function countConfiguredTransformQueues(raw) {
+      const clean = serializeTransformQueues(raw);
+      if (!clean) return 0;
+      const nonEmptyQueues = TRANSFORM_QUEUE_DEFS.filter(d => Array.isArray(clean[d.key]) && clean[d.key].length > 0).length;
+      return nonEmptyQueues > 0 ? nonEmptyQueues : (clean.includeCombat ? 1 : 0);
+    }
+
     function validateEventRandomization(raw) {
       const errors = [];
       const warnings = [];
@@ -2977,13 +3215,15 @@
       }).filter(step => Object.keys(step.set).length > 0);
       if (state.draft) state.draft.eventRandomization = null;
       state.relicRandomization = {};
+      state.transformQueues = emptyTransformQueues();
       renderAll();
     }
 
     function renderRandomization() {
       const configuredEventSteps = state.steps.filter(step => countEventRandomizationFields(step.set?.eventRandomization) > 0);
       const configuredRelicIds = Object.keys(serializeRelicRandomizationMap(state.relicRandomization) || {});
-      const total = configuredEventSteps.length + configuredRelicIds.length;
+      const configuredTransformCount = countConfiguredTransformQueues(state.transformQueues);
+      const total = configuredEventSteps.length + configuredRelicIds.length + configuredTransformCount;
 
       const totalBadge = document.querySelector("#randTotalBadge");
       totalBadge.textContent = String(total);
@@ -2997,9 +3237,13 @@
       relBadge.textContent = String(configuredRelicIds.length);
       relBadge.hidden = configuredRelicIds.length === 0;
 
+      const tfBadge = document.querySelector("#randTransformsBadge");
+      tfBadge.textContent = String(configuredTransformCount);
+      tfBadge.hidden = configuredTransformCount === 0;
+
       const statusBadge = document.querySelector("#randStatusBadge");
       statusBadge.textContent = total
-        ? `已覆写 ${configuredEventSteps.length} 个事件 · ${configuredRelicIds.length} 件特殊遗物`
+        ? `已覆写 ${configuredEventSteps.length} 个事件 · ${configuredRelicIds.length} 件特殊遗物 · ${configuredTransformCount} 条变牌队列`
         : "全部保持原版随机";
       document.querySelector("#clearAllRand").disabled = total === 0;
 
@@ -3032,6 +3276,8 @@
       }
       if (state.randSubTab === "relics") {
         renderSpecialRelicRandomizationView(panel);
+      } else if (state.randSubTab === "transforms") {
+        renderTransformQueuesView(panel);
       } else {
         renderEventRandomizationView(panel);
       }
@@ -3792,10 +4038,16 @@
         const idxSpan = document.createElement("span");
         idxSpan.className = "chip-index";
         idxSpan.textContent = `#${index + 1}`;
-        const icon = visual(imageKey, id);
-        const nameSpan = document.createElement("span");
-        nameSpan.textContent = displayName(nameKey, id);
-        chip.append(idxSpan, icon, nameSpan);
+        if (id === null) {
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = "🎲 原版随机占位";
+          chip.append(idxSpan, nameSpan);
+        } else {
+          const icon = visual(imageKey, id);
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = displayName(nameKey, id);
+          chip.append(idxSpan, icon, nameSpan);
+        }
         if (index > 0) {
           const leftBtn = document.createElement("button");
           leftBtn.type = "button";
@@ -3834,7 +4086,18 @@
       return wrap;
     }
 
-    function buildCandidatePoolEditor({ title, values, max, items, nameKey, imageKey, onChange }) {
+    function buildCandidatePoolEditor({
+      title,
+      values,
+      max,
+      items,
+      nameKey,
+      imageKey,
+      allowDuplicates = false,
+      allowNullSlot = false,
+      showPicker = true,
+      onChange,
+    }) {
       const wrap = document.createElement("div");
       const head = document.createElement("div");
       head.className = "rand-section-head";
@@ -3843,31 +4106,47 @@
       countEl.style.color = values.length >= max ? "var(--accent)" : "var(--muted)";
       countEl.textContent = values.length >= max
         ? `已达上限（${values.length} / ${max}），请先移除已有项后再添加`
-        : `已选 ${values.length} / ${max}（支持拖拽或 ←/→ 排序）`;
+        : `已选 ${values.length} / ${max}（支持拖拽或 ←/→ 排序${allowDuplicates ? " · 允许重复" : ""}）`;
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "6px";
+      if (allowNullSlot) {
+        const nullBtn = document.createElement("button");
+        nullBtn.type = "button";
+        nullBtn.className = "chip-btn";
+        nullBtn.textContent = "+ 原版占位";
+        nullBtn.disabled = values.length >= max;
+        nullBtn.onclick = () => onChange([...values, null].slice(0, max));
+        actions.append(nullBtn);
+      }
       const clearBtn = document.createElement("button");
       clearBtn.type = "button";
       clearBtn.className = "chip-btn";
       clearBtn.textContent = "清空恢复原版";
       clearBtn.disabled = values.length === 0;
       clearBtn.onclick = () => onChange([]);
-      head.append(countEl, clearBtn);
+      actions.append(clearBtn);
+      head.append(countEl, actions);
       wrap.append(head);
 
       wrap.append(buildOrderedChips(values, nameKey, imageKey, onChange));
 
-      const fallbackTitle = { relics: "遗物", cards: "卡牌", potions: "药水", events: "事件" }[nameKey] || "条目";
-      wrap.append(buildPicker({
-        title: title || fallbackTitle,
-        items,
-        nameKey,
-        imageKey,
-        multiple: true,
-        selected: values,
-        onChange: nextList => {
-          const trimmed = nextList.slice(0, max).map(x => String(x).toUpperCase());
-          onChange(trimmed);
-        },
-      }));
+      if (showPicker) {
+        const fallbackTitle = { relics: "遗物", cards: "卡牌", potions: "药水", events: "事件" }[nameKey] || "条目";
+        wrap.append(buildPicker({
+          title: title || fallbackTitle,
+          items,
+          nameKey,
+          imageKey,
+          multiple: true,
+          allowDuplicates,
+          selected: values,
+          onChange: nextList => {
+            const trimmed = nextList.slice(0, max).map(x => (x === null ? null : String(x).toUpperCase()));
+            onChange(trimmed);
+          },
+        }));
+      }
       return wrap;
     }
 
@@ -4033,8 +4312,15 @@
               }
               step.set.ancient = step.set.ancient || preset.ancientId;
               const slots = [step.set.ancientSlots?.[0] || null, step.set.ancientSlots?.[1] || null, step.set.ancientSlots?.[2] || null];
-              const emptyIdx = slots.findIndex(x => !x);
-              slots[emptyIdx >= 0 ? emptyIdx : 2] = relicId;
+              const offer = ancientOffer(step.set.ancient);
+              const allowedIndices = offer.slots
+                .map((slotKey, idx) => (ancientRelicSource(slotKey).some(item => item.id === relicId) ? idx : -1))
+                .filter(idx => idx >= 0);
+              const emptyAllowedIdx = allowedIndices.find(idx => !slots[idx]);
+              const targetIdx = emptyAllowedIdx >= 0
+                ? emptyAllowedIdx
+                : (allowedIndices.length ? allowedIndices[allowedIndices.length - 1] : Math.max(0, slots.findIndex(x => !x)));
+              slots[targetIdx] = relicId;
               step.set.ancientSlots = slots;
               renderAll();
             };
@@ -4138,6 +4424,129 @@
         detail.append(subBox);
       }
       host.append(detail);
+    }
+
+    // =========================================================================
+    // 二级视图 C：全局卡牌变化队列（读写顶层 state.transformQueues）
+    // =========================================================================
+
+    function renderTransformQueuesView(host) {
+      host.append(note("按游戏原版变牌目标池维护顺序队列：每次随机变牌依次取下一张，超出队列长度自动回退原版随机。支持重复添加同一张牌，也支持添加原版占位跳过某次变牌。"));
+
+      const toolbar = document.createElement("div");
+      toolbar.className = "rand-card";
+      toolbar.style.display = "flex";
+      toolbar.style.alignItems = "center";
+      toolbar.style.justifyContent = "space-between";
+      toolbar.style.gap = "12px";
+      toolbar.style.flexWrap = "wrap";
+
+      const combatLabel = document.createElement("label");
+      combatLabel.style.display = "flex";
+      combatLabel.style.alignItems = "center";
+      combatLabel.style.gap = "8px";
+      combatLabel.style.cursor = "pointer";
+      combatLabel.style.fontSize = "13px";
+      const combatCheck = document.createElement("input");
+      combatCheck.type = "checkbox";
+      combatCheck.id = "transformIncludeCombat";
+      combatCheck.checked = Boolean(state.transformQueues.includeCombat);
+      combatCheck.onchange = () => {
+        state.transformQueues.includeCombat = combatCheck.checked;
+        renderAll();
+      };
+      const combatText = document.createElement("span");
+      combatText.textContent = "同时作用于战斗内随机变牌（includeCombat，默认仅局外生效，避免战斗中误消耗局外队列）";
+      combatLabel.append(combatCheck, combatText);
+
+      const clearAllTf = document.createElement("button");
+      clearAllTf.type = "button";
+      clearAllTf.className = "chip-btn";
+      clearAllTf.textContent = "清空全部变化队列";
+      clearAllTf.disabled = countConfiguredTransformQueues(state.transformQueues) === 0;
+      clearAllTf.onclick = () => {
+        state.transformQueues = emptyTransformQueues();
+        renderAll();
+      };
+
+      toolbar.append(combatLabel, clearAllTf);
+      host.append(toolbar);
+
+      const allCards = (state.catalog?.cards || []).filter(c => !c.multiplayer);
+
+      for (const def of TRANSFORM_QUEUE_DEFS) {
+        const card = document.createElement("div");
+        card.className = "rand-card";
+        card.dataset.transformQueue = def.key;
+
+        const header = document.createElement("div");
+        header.className = "rand-section-head";
+        const titleWrap = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.style.fontSize = "14px";
+        strong.textContent = `${def.icon} ${def.title}`;
+        const desc = document.createElement("div");
+        desc.style.fontSize = "12px";
+        desc.style.color = "var(--muted)";
+        desc.style.marginTop = "2px";
+        desc.textContent = def.key === "status" && !state.transformQueues.includeCombat
+          ? `${def.desc}（当前未勾选「包含战斗内变牌」，游戏内暂不生效）`
+          : def.desc;
+        titleWrap.append(strong, desc);
+
+        const headerBtns = document.createElement("div");
+        headerBtns.style.display = "flex";
+        headerBtns.style.gap = "6px";
+        headerBtns.style.alignItems = "center";
+
+        const showAll = Boolean(state.transformPoolFilterAll[def.key]);
+        const poolToggleBtn = document.createElement("button");
+        poolToggleBtn.type = "button";
+        poolToggleBtn.className = "chip-btn";
+        poolToggleBtn.textContent = showAll ? "当前：全部卡牌（切回本池）" : "当前：本池卡牌（切换全部）";
+        poolToggleBtn.onclick = () => {
+          state.transformPoolFilterAll[def.key] = !showAll;
+          state.transformExpandedQueues[def.key] = true;
+          renderRandomization();
+        };
+
+        const expanded = Boolean(state.transformExpandedQueues[def.key]);
+        const expandBtn = document.createElement("button");
+        expandBtn.type = "button";
+        expandBtn.className = "chip-btn";
+        expandBtn.textContent = expanded ? "收起选牌器" : "展开选牌器";
+        expandBtn.onclick = () => {
+          state.transformExpandedQueues[def.key] = !expanded;
+          renderRandomization();
+        };
+
+        headerBtns.append(poolToggleBtn, expandBtn);
+        header.append(titleWrap, headerBtns);
+        card.append(header);
+
+        const poolItems = showAll
+          ? allCards
+          : allCards.filter(c => def.pools.has(String(c.pool || "").toLowerCase()));
+
+        const queueValues = state.transformQueues[def.key] || [];
+        card.append(buildCandidatePoolEditor({
+          title: def.title,
+          values: queueValues,
+          max: 50,
+          items: poolItems.length ? poolItems : allCards,
+          nameKey: "cards",
+          imageKey: "cards",
+          allowDuplicates: true,
+          allowNullSlot: true,
+          showPicker: expanded,
+          onChange: nextValues => {
+            state.transformQueues[def.key] = nextValues;
+            renderAll();
+          },
+        }));
+
+        host.append(card);
+      }
     }
   </script>
 </body>
