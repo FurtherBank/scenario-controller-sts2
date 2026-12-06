@@ -72,7 +72,21 @@ public sealed class ScenarioHooks : AbstractModel
             if (state == null || save == null) return;
             MainFile.Runtime.ObserveRun(state);
             var fingerprint = BuildRunFingerprint(state, save.StartTime);
-            MainFile.Runtime.OnSavedSingleplayerRunLoaded(fingerprint);
+            if (MainFile.Runtime.OnSavedSingleplayerRunLoaded(fingerprint))
+            {
+                var currentCoord = state.CurrentMapCoord
+                    ?? (save.VisitedMapCoords is { Count: > 0 } ? save.VisitedMapCoords[^1] : (MapCoord?)null);
+                if (currentCoord is { } coord)
+                {
+                    var act = state.CurrentActIndex + 1;
+                    var released = MainFile.Runtime.Engine.ReleaseStepsAtCoordinate(act, coord.row, coord.col);
+                    if (released > 0)
+                    {
+                        MainFile.Logger.Info(
+                            $"Released {released} scenario step(s) at act {act} ({coord.row},{coord.col}) for save/load replay.");
+                    }
+                }
+            }
         }
     }
 
@@ -191,11 +205,93 @@ public sealed class ScenarioHooks : AbstractModel
             if (decision?.Set.Relic is not { Length: > 0 } relicId) return;
             var field = __instance.GetType().GetField("_currentRelics", BindingFlags.Instance | BindingFlags.NonPublic);
             if (field?.GetValue(__instance) is not List<RelicModel> relics || relics.Count == 0) return;
-            var model = ModelDb.GetById<RelicModel>(new ModelId(
-                ModelId.SlugifyCategory<RelicModel>(), relicId.ToUpperInvariant())).ToMutable();
+            if (!TryGetCanonicalModel<RelicModel>(relicId, out var model)) return;
             relics[0] = model;
             MainFile.Runtime.Engine.MarkApplied(decision.Step.Id);
             MainFile.Logger.Info($"Applied treasure relic '{relicId}' at ({coord.Row},{coord.Column}).");
+        }
+    }
+
+    [HarmonyPatch(typeof(ActModel), nameof(ActModel.GenerateRooms), [typeof(RunState)])]
+    private static class ActModelGenerateRoomsPatch
+    {
+        private static readonly FieldInfo? RoomsField =
+            typeof(ActModel).GetField("_rooms", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static void Postfix(ActModel __instance, RunState runState)
+        {
+            try
+            {
+                if (runState == null || MainFile.Runtime.ActiveDocument == null) return;
+                var actIndex = -1;
+                for (var i = 0; i < runState.Acts.Count; i++)
+                {
+                    if (ReferenceEquals(runState.Acts[i], __instance))
+                    {
+                        actIndex = i;
+                        break;
+                    }
+                }
+                var actNumber = actIndex >= 0 ? actIndex + 1 : runState.CurrentActIndex + 1;
+                var step = MainFile.Runtime.ActiveDocument.Steps.FirstOrDefault(s =>
+                    (!s.When.Act.HasValue || s.When.Act.Value == actNumber) &&
+                    !string.IsNullOrWhiteSpace(s.Set.Ancient) &&
+                    (string.Equals(s.When.RoomType, "ancient", StringComparison.OrdinalIgnoreCase) || s.When.Row == 0));
+                var desiredAncientId = step?.Set.Ancient;
+                if (string.IsNullOrWhiteSpace(desiredAncientId)) return;
+                if (!TryGetCanonicalModel<AncientEventModel>(desiredAncientId, out var canonicalAncient)) return;
+
+                var roomsObj = RoomsField?.GetValue(__instance);
+                if (roomsObj == null) return;
+                var ancientProp = roomsObj.GetType().GetProperty("Ancient", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (ancientProp?.CanWrite == true)
+                {
+                    ancientProp.SetValue(roomsObj, canonicalAncient);
+                }
+                else
+                {
+                    var ancientField = roomsObj.GetType().GetField("_ancient", BindingFlags.Instance | BindingFlags.NonPublic);
+                    ancientField?.SetValue(roomsObj, canonicalAncient);
+                }
+                MainFile.Logger.Info($"Pre-applied act {actNumber} ancient '{desiredAncientId}' on map RoomSet.");
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"ActModelGenerateRoomsPatch skipped: {ex.Message}");
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(ActModel), nameof(ActModel.CreateMap), [typeof(RunState), typeof(bool)])]
+    private static class ActModelCreateMapPatch
+    {
+        private static void Postfix(ActModel __instance, RunState runState, ref ActMap __result)
+        {
+            try
+            {
+                if (runState == null || __result == null || MainFile.Runtime.ActiveDocument == null) return;
+                var actNumber = __instance.Index + 1;
+                var steps = MainFile.Runtime.ActiveDocument.Steps
+                    .Where(step => (!step.When.Act.HasValue || step.When.Act.Value == actNumber) &&
+                                   step.When.Row.HasValue && step.When.Column.HasValue &&
+                                   !string.IsNullOrWhiteSpace(step.Set.RoomType));
+                foreach (var step in steps)
+                {
+                    var targetType = step.Set.RoomType!;
+                    if (!TryParseMutablePointType(targetType, out var targetPointType)) continue;
+                    var point = __result.GetPoint(step.When.Row!.Value, step.When.Column!.Value);
+                    if (point == null || point.PointType is MapPointType.Ancient or MapPointType.Boss) continue;
+                    if (point.PointType == targetPointType) continue;
+                    var originalType = NormalizePointType(point.PointType);
+                    point.PointType = targetPointType;
+                    MainFile.Logger.Info(
+                        $"Pre-applied map point ({step.When.Row.Value},{step.When.Column.Value}) in act {actNumber} from {originalType} to {targetType}.");
+                }
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"ActModelCreateMapPatch skipped: {ex.Message}");
+            }
         }
     }
 
@@ -1374,7 +1470,7 @@ public sealed class ScenarioHooks : AbstractModel
     private static class ColorfulPhilosophersGenerateOptionsPatch
     {
         private static readonly PropertyInfo? CardPoolColorOrderProp =
-            typeof(ColorfulPhilosophers).GetProperty("CardPoolColorOrder", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            typeof(ColorfulPhilosophers).GetProperty("CardPoolColorOrder", BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         private static readonly MethodInfo? OfferRewardsMethod =
             typeof(ColorfulPhilosophers).GetMethod("OfferRewards", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, [typeof(CardPoolModel)], null);
 
@@ -1387,7 +1483,12 @@ public sealed class ScenarioHooks : AbstractModel
                     : RandomizationScopeContext.Current;
                 var desiredColors = scope?.EventPlan?.PhilosopherColors;
                 if (desiredColors == null || desiredColors.Count == 0 || __result == null) return;
-                if (CardPoolColorOrderProp?.GetValue(__instance) is not IEnumerable<CardPoolModel> allPools || OfferRewardsMethod == null)
+                var rawPools = CardPoolColorOrderProp == null
+                    ? null
+                    : CardPoolColorOrderProp.GetMethod?.IsStatic == true
+                        ? CardPoolColorOrderProp.GetValue(null)
+                        : CardPoolColorOrderProp.GetValue(__instance);
+                if (rawPools is not IEnumerable<CardPoolModel> allPools || OfferRewardsMethod == null)
                     return;
 
                 var ownerPool = __instance.Owner?.Character?.CardPool;

@@ -102,6 +102,27 @@ public sealed class ScenarioEngine
             _store.SaveState(State);
     }
 
+    public int ReleaseStepsAtCoordinate(int act, int row, int column)
+    {
+        if (_document == null) return 0;
+        var released = 0;
+        foreach (var step in _document.Steps)
+        {
+            var when = step.When;
+            var sameAct = !when.Act.HasValue || when.Act.Value == act;
+            if (!sameAct) continue;
+            var sameCoord = when.Row.HasValue && when.Column.HasValue &&
+                            when.Row.Value == row && when.Column.Value == column;
+            var ancientStart = row == 0 && !when.Row.HasValue && !when.Column.HasValue &&
+                               string.Equals(when.RoomType, "ancient", StringComparison.OrdinalIgnoreCase);
+            if ((sameCoord || ancientStart) && State.AppliedStepIds.Remove(step.Id))
+                released++;
+        }
+        if (released > 0)
+            _store.SaveState(State);
+        return released;
+    }
+
     private ScenarioMatchContext NormalizeContext(RunContext context) => new(
         context.Act,
         context.Floor,
