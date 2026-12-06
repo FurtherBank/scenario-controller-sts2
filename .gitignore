@@ -8,3 +8,4 @@ local.props
 dist/
 __pycache__/
 *.pyc
+workshop/content/

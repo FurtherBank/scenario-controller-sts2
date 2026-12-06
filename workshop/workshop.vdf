@@ -1,0 +1,11 @@
+"workshopitem"
+{
+    "appid"              "2868840"
+    "publishedfileid"    "0"
+    "contentfolder"      "/Users/a1111/Desktop/ai-workspace/scenario-controller-sts2/workshop/content"
+    "previewfile"        "/Users/a1111/Desktop/ai-workspace/scenario-controller-sts2/workshop/image.png"
+    "visibility"         "2"
+    "title"              "Scenario Controller - 剧本控制器"
+    "description"        "《杀戮尖塔 2》单局剧本控制器 Mod。支持在游戏主菜单进入「剧本模式」选择 JSON 剧本、指定角色/种子/进阶开局，控制地图节点改型、先古槽位、战斗遭遇、战利品、商店货架与价格、事件与遗物随机化以及变牌队列。\n\nSlay the Spire 2 Scenario Controller Mod. Launch custom JSON scenarios directly from the main menu to control map nodes, encounters, rewards, shops, events, relic randomization, and card transform queues."
+    "changenote"         "v0.1.1: 首次发布至 Steam 创意工坊，包含地图节点改型预览与问号房间原类型匹配修复、色彩哲学家随机化与完整剧本生命周期绑定。"
+}

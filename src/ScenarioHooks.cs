@@ -174,6 +174,26 @@ public sealed class ScenarioHooks : AbstractModel
                 Column = coord.Column,
                 RoomType = "unknown"
             });
+            if (decision == null)
+            {
+                // A node converted into "?" still carries its original room type in the
+                // scenario step. Match that original type before falling back to vanilla.
+                var state = RunManager.Instance.DebugOnlyGetState();
+                var point = state?.Map?.GetPoint(coord.Row, coord.Column);
+                if (point != null)
+                {
+                    decision = MainFile.Runtime.Engine.Peek(new RunContext
+                    {
+                        Act = MainFile.Runtime.CurrentAct,
+                        Floor = MainFile.Runtime.CurrentFloor,
+                        Row = coord.Row,
+                        Column = coord.Column,
+                        RoomType = NormalizePointType(point.PointType)
+                    });
+                    if (decision?.Set.RoomType?.Equals("unknown", StringComparison.OrdinalIgnoreCase) != true)
+                        decision = null;
+                }
+            }
             var outcome = decision?.Set.UnknownOutcome?.ToLowerInvariant();
             if (string.IsNullOrWhiteSpace(outcome)) return;
             __result = outcome switch
